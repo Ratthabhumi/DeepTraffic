@@ -21,6 +21,7 @@ Validation MAE excludes flagged hours, as the audit requires. The full output is
 - **Both beat the simple baselines** by about half. The FCNN shows no advantage over XGBoost in this setting.
 - **Average coverage hides weak spots.** FCNN coverage falls to 84.1% in December and 84.8% in January, 80.3% on US federal holidays (239 hours) and 79.8% at 06:00. It reaches 94.7% in August. The app warns where measured coverage is below 87%. Those warnings were added after the test and come from the same year being replayed, so they are hindsight.
 - **Newer calibration data did not fix winter.** Recalibrating each month on the previous 12 months gave 84.7% in December and 85.8% in January. The misses are spread over 62 days, so a few extreme days do not explain them.
+- **The FCNN's errors lean one way at some hours.** It forecasts 24 vehicles too low on average, 182 too high at 06:00 and 124 too low at 23:00. Its error now also says a little about its error a week later (correlation 0.17), so some weekly pattern is left.
 - **81 of 8,760 hours had no forecast** because a required input was missing.
 
 ## Run it
@@ -33,27 +34,19 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-On Linux, add `--extra-index-url https://download.pytorch.org/whl/cpu` to the install command to avoid the much larger GPU build of PyTorch. Then, from the repository root:
+Setup is tested on Windows only. Then, from the repository root:
 
 ```bash
 python -m scripts.setup_app               # download and check the data, train the models, about 1 minute
 python -m deeptraffic.evaluate --verify   # check the committed test results
-streamlit run app.py                      # open the replay app
+streamlit run app.py --server.address localhost   # open the replay app, on this computer only
 ```
 
 To download the data by hand, see [`data/README.md`](data/README.md). Run the tests with `python -m pytest`. To repeat model selection, run `python -m deeptraffic.select`. It takes a few minutes and overwrites `configs/frozen.json` and `results/validation.json`.
 
 ## Hosting
 
-The app needs no secrets or environment variables. On a host that runs Python 3.12:
-
-| Step | Command |
-|---|---|
-| Build | `pip install -r requirements.txt && python -m scripts.setup_app` |
-| Start | `streamlit run app.py --server.address 0.0.0.0 --server.port 8501` |
-| Health check | `GET /_stcore/health` returns `ok` |
-
-By default the app listens on this computer only. It is not deployed anywhere at the moment.
+The app is not deployed. It needs no secrets or environment variables, and it runs the setup step itself on first start when the data or models are missing. The recommended host, the steps and the checks to make after publishing are in [`docs/DEPLOYMENT_RECOMMENDATION.md`](docs/DEPLOYMENT_RECOMMENDATION.md).
 
 ## How it works
 
@@ -85,7 +78,7 @@ Later data is dropped when the file is loaded, so a step cannot see a period it 
 - The test year has 99.7% of its hours recorded and no flagged hours. Data with faulty sensors would be harder.
 - The models know nothing about crashes, roadworks or weather.
 - **User evidence is thin.** One person outside the project tried the app and understood the range, the missing-data message and the US limitation, but not which hour is less certain relative to its traffic ([findings](research/user_validation/findings_v1.md), [design decisions](research/user_validation/ux_requirements.md)). The current page and the CO₂e calculator have not been tested with anyone. The next session follows [`docs/user_validation.md`](docs/user_validation.md) (Thai).
-- There is no KMITL data. A request to the campus office is drafted but not sent ([`docs/opre_request.md`](docs/opre_request.md), Thai).
+- There is no KMITL data. A request to the campus office is drafted but not sent ([`docs/OPRE_DATA_REQUEST_DRAFT.md`](docs/OPRE_DATA_REQUEST_DRAFT.md), Thai). `python -m deeptraffic.local_data FILE.csv` checks a file against the [proposed format](docs/KMITL_DATA_DICTIONARY.md) when one arrives.
 - Normal traffic comes from 2012 to 2016, so it may lag later changes in traffic.
 
 The next step for the model is to test whether recent weather and the volume at T−2 improve winter and holiday intervals.

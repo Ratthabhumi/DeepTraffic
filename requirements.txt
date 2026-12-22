@@ -1,4 +1,5 @@
-# Python 3.12
+# Python 3.12. The extra index gives Linux the CPU build of PyTorch, without several GB of GPU files.
+--extra-index-url https://download.pytorch.org/whl/cpu
 numpy==2.5.5
 pandas==3.1.2
 scikit-learn==1.10.0

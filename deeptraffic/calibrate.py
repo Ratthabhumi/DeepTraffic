@@ -26,7 +26,7 @@ def main():
 
     jobs = [(name, {**params, **({"seed": config["seed"]} if params else {})}, (x, y), None)
             for name, params in config["models"].items()]
-    with ProcessPoolExecutor(4) as pool:
+    with ProcessPoolExecutor(2) as pool:  # only two models take time; more workers only cost memory
         fitted = dict(zip(config["models"], pool.map(fit_one, jobs)))
 
     spec = config["interval"]

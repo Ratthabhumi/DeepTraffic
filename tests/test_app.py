@@ -100,3 +100,22 @@ def test_carbon_scenario_updates_and_says_it_is_an_estimate():
     kg = lambda text: float(text.split()[0].replace(",", ""))
     assert kg(app.metric[2].value) == pytest.approx(2 * kg(base), abs=2)  # shown rounded
     assert kg(low) < kg(base) < kg(high)
+
+
+def test_app_explains_a_failed_first_start(monkeypatch, tmp_path):
+    import subprocess
+
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+
+    from scripts import audit_dataset
+
+    def fail(*args, **kwargs):
+        raise subprocess.CalledProcessError(1, "C:/private/setup")
+
+    monkeypatch.setattr(audit_dataset, "DEFAULT_CSV", tmp_path / "missing.csv")
+    monkeypatch.setattr(subprocess, "run", fail)
+    st.cache_resource.clear()
+    app = AppTest.from_file(str(Path(ROOT) / "app.py"), default_timeout=90).run()
+    assert not app.exception and len(app.error) == 1 and len(app.metric) == 0
+    assert "README.md" in app.error[0].value and "private" not in app.error[0].value
