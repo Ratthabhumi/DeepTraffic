@@ -1,0 +1,77 @@
+# DeepTraffic
+
+DeepTraffic forecasts traffic volume one hour ahead and shows a 90% prediction interval, so a reader can see how much to trust each number. When required history is missing, it says so instead of guessing.
+
+> **Historical US I-94 benchmark data — not live KMITL traffic.** The data comes from one direction of one US highway station. Nothing here applies to KMITL or Lat Krabang without local data and validation.
+
+## Results
+
+Test period: October 2017 to September 2018, 8,665 hours, scored once after all settings were committed. Volumes are vehicles per hour.
+
+| Model | Validation MAE | Test MAE | Test RMSE | Coverage (target 90%) | Mean interval width |
+|---|---|---|---|---|---|
+| Historical average | 300.0 | 288.0 | 497.4 | 91.3% | 1,154 |
+| Same hour last week | 311.1 | 343.8 | 658.9 | 88.7% | 1,360 |
+| **XGBoost** | 162.3 | **146.8** | **236.2** | 91.7% | 684 |
+| FCNN (PyTorch), used in the app | **155.1** | 152.0 | 240.0 | 90.3% | 671 |
+
+Validation MAE excludes flagged hours, as the audit requires. The full output is in [`results/`](results).
+
+- **XGBoost won the test.** Its MAE is 5.2 lower than the FCNN's (95% interval 2.2 to 8.3, resampling whole weeks). The FCNN won validation and was fixed as the app's model before the test was opened. Switching now would mean choosing a model on test data.
+- **Both beat the simple baselines** by about half. The FCNN shows no advantage over XGBoost in this setting.
+- **Average coverage hides weak spots.** FCNN coverage falls to 84.1% in December and 84.8% in January, 80.3% on US federal holidays (239 hours) and 79.8% at 06:00. It reaches 94.7% in August. The app warns where measured coverage is below 87%.
+- **Newer calibration data did not fix winter.** Recalibrating each month on the previous 12 months gave 84.7% in December and 85.8% in January. The misses are spread over 62 days, so a few extreme days do not explain them.
+- **81 of 8,760 hours had no forecast** because a required input was missing.
+
+## Run it
+
+You need Python 3.12.
+
+```bash
+python -m venv .venv
+.venv/Scripts/activate            # macOS or Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Download the dataset as described in [`data/README.md`](data/README.md). Then, from the repository root:
+
+```bash
+python -m deeptraffic.calibrate           # train the frozen models, about 1 minute
+python -m deeptraffic.evaluate --verify   # check the committed test results
+streamlit run app.py                      # open the replay app
+```
+
+Run the tests with `python -m pytest`. To repeat model selection, run `python -m deeptraffic.select`. It takes a few minutes and overwrites `configs/frozen.json` and `results/validation.json`.
+
+## How it works
+
+| Step | Data it can load | Output |
+|---|---|---|
+| `deeptraffic/select.py` | Train and validation | `configs/frozen.json`, `results/validation.json` |
+| `deeptraffic/calibrate.py` | Adds calibration | `models/models.pkl` (not in Git), `results/calibration.json` |
+| `deeptraffic/evaluate.py` | Adds test | `results/test.json`, `results/test_predictions.csv` |
+
+Later data is dropped when the file is loaded, so a step cannot see a period it should not use. The first test run refuses to start with uncommitted code or settings, or if results already exist.
+
+**Inputs.** The volumes at T−1, T−24 and T−168 hours, looked up by exact timestamp, plus the hour, weekday, month and US federal holidays. Weather is not used. If any of the three volumes is missing, the forecast is unavailable. If one is below 50 vehicles, the app warns that the sensor may be faulty.
+
+**FCNN.** 41 inputs, hidden layers of 128 and 64 with ReLU, and one linear output. It is trained with L1 loss, back-propagation and Adam at a learning rate of 0.001. Early stopping on validation chose 38 epochs. XGBoost and the FCNN each had 18 configurations to tune, the same samples and the same inputs.
+
+**Final fit.** Each model is refitted once on train plus validation with its fixed settings, then calibrated on October 2016 to September 2017.
+
+**Intervals.** Split conformal prediction. For each hour of day, separately for workdays and days off, the interval half-width is the 90% finite-sample quantile of absolute calibration errors. The standard guarantee needs exchangeable errors, which hourly traffic does not provide, so coverage is reported as measured and not promised.
+
+## Limitations
+
+- The test year has now been used. Any improvement needs new, unseen data for a fair final score.
+- The FCNN's validation MAE varied by about 2.4 between random seeds, so small gaps between models should be read with care.
+- Validation covers April to September only. In an earlier winter check, XGBoost was slightly ahead of the FCNN (166.9 against 168.3).
+- The test year has 99.7% of its hours recorded and no flagged hours. Data with faulty sensors would be harder.
+- The models know nothing about crashes, roadworks or weather.
+- **No user has tested this yet.** The interview and usability guide is in [`docs/user_validation.md`](docs/user_validation.md) (Thai). Until it is used, there is no evidence that people read the interval correctly or that the forecast helps a decision.
+
+The next step for the model is to test whether recent weather and the volume at T−2 improve winter and holiday intervals.
+
+## Data
+
+Hogue, J. (2019). *Metro Interstate Traffic Volume* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5X60B. Licensed under CC BY 4.0. The Phase 1 audit is in [`reports/dataset_audit.md`](reports/dataset_audit.md).
