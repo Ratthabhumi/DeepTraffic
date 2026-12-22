@@ -18,7 +18,7 @@ def test_app_states():
     app = AppTest.from_file(str(Path(ROOT) / "app.py"), default_timeout=90).run()
     page = lambda: " ".join(e.value for e in [*app.markdown, *app.caption])
     assert not app.exception
-    assert "not live KMITL traffic" in app.warning[0].value
+    assert "ไม่ใช่ข้อมูลสดของ KMITL" in app.warning[0].value
     assert app.slider[0].value == 8 and app.toggle[0].value is False
     assert "ค่าอ้างอิงจากข้อมูลฝึก" in page() and "จำนวนจริงของเวลานี้คือ" not in page()
 
@@ -30,8 +30,35 @@ def test_app_states():
     app.toggle[0].set_value(True).run()
     assert not app.exception and "จำนวนจริงของเวลานี้คือ" in page()
 
-    app.radio[0].set_value("English").run()
+    app.segmented_control(key="language").set_value("English").run()
     assert not app.exception and "Reference from training data" in page()
+    assert "not live KMITL traffic" in app.warning[0].value
+
+
+def test_app_hides_the_cause_when_the_model_fails(monkeypatch):
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+
+    from deeptraffic.forecast import Forecaster
+
+    def fail(self):
+        raise RuntimeError("C:/private/models.pkl")
+
+    monkeypatch.setattr(Forecaster, "__init__", fail)
+    st.cache_resource.clear()
+    app = AppTest.from_file(str(Path(ROOT) / "app.py"), default_timeout=90).run()
+    st.cache_resource.clear()
+    assert not app.exception and len(app.error) == 1 and len(app.metric) == 0
+    assert "private" not in app.error[0].value and app.slider[0].value == 8
+
+
+def test_texts_exist_in_both_languages():
+    import ast
+
+    tree = ast.parse((Path(ROOT) / "app.py").read_text(encoding="utf-8"))
+    text = next(n.value for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "TEXT")
+    thai, english = ([k.value for k in language.keys] for language in text.values)
+    assert sorted(thai) == sorted(english) and len(set(thai)) == len(thai)
 
 
 def test_app_shows_no_number_when_history_is_missing():
