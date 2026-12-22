@@ -9,7 +9,7 @@ Product decisions made from [`findings_v1.md`](findings_v1.md). They are design 
 | Relative uncertainty not noticed | P1 T3 | Start the range axis at zero and state the ± size in vehicles and percent |
 | Page hard to read | P1 T1, closing | One question per section; model metrics move into a closed section |
 | Too many clicks to explore a day | Owner's design request | Hour slider with four shortcuts |
-| Relative uncertainty still missed by P2, after the ± size had moved into a closed section | P2 T3 | Show the ± size in vehicles and percent directly under the range |
+| Relative uncertainty still missed by P2, although the tested build already showed the ± size in vehicles and percent under the range | P2 T3 | Not solved yet. The ± size, which a later redesign had moved into a closed section, is back under the range, with a new sentence saying that a higher percentage means more uncertainty. Test this again with new users |
 | Accuracy matters for trust | P2 I6 | Show measured past coverage for the selected hour, and warn where it was weak |
 | US limitation was understood | P1 T5 | Keep the notice at the top |
 | Missing data was understood | P1 T4 | Keep the unavailable state; never fill in a value |
