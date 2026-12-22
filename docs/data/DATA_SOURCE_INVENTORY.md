@@ -48,4 +48,4 @@ python scripts/acquisition/itic_feed_extract.py 2019-06 data/external/itic/links
 python scripts/acquisition/audit_external.py data/external   # recomputes the main report figures; needs pandas, h5py
 ```
 
-The scripts need Python 3.9 or later and no other packages. The BMA repositories are cloned at the commits in the manifest. Everything lands in `data/external/`, which Git ignores.
+The scripts need Python 3.9 or later. Only `audit_external.py` needs other packages. The BMA repositories are cloned at the commits in the manifest. Everything lands in `data/external/`, which Git ignores.
