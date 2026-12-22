@@ -88,7 +88,7 @@ TEXT = {
         "carbon_note": "**เป็นค่าประมาณจากสถานการณ์สมมติ ไม่ใช่ค่าที่วัดจริง** และไม่ได้ใช้จำนวนรถจากค่าคาดการณ์ด้านบน เพราะนั่นคือรถในสหรัฐฯ ส่วนค่าการปล่อยนี้เป็นของรถในไทย",
         "carbon_ask": "ใส่จำนวนรถและระยะทาง (ค่าเริ่มต้นเป็นตัวเลขสมมติ แก้ได้)",
         "motorcycle": "มอเตอร์ไซค์ (คัน)", "car": "รถยนต์นั่ง (คัน)", "pickup": "กระบะ (คัน)", "bus": "รถโดยสาร (คัน)", "km": "ระยะทางต่อคัน (กม.)",
-        "low_case": "ต่ำ", "base_case": "กลาง", "high_case": "สูง", "case": "{name} · {km:g} กม.", "kg": "{v:,.1f} กก.",
+        "low_case": "ต่ำ", "base_case": "กลาง", "high_case": "สูง", "case": "CO₂e {name} · {km:g} กม.", "kg": "{v} กก.",
         "carbon_cols": ["ประเภทรถ", "กรัม CO₂e ต่อ กม.", "กก. CO₂e (กรณีกลาง)"],
         "carbon_how": "- **วิธีคิด:** จำนวนรถ × ระยะทาง × ค่าการปล่อยต่อกิโลเมตร\n"
                       "- **ต่ำและสูง:** ใช้ระยะทางครึ่งหนึ่งและ 1.5 เท่าของที่ใส่ ไม่ใช่ช่วงความเชื่อมั่น\n"
@@ -158,7 +158,7 @@ TEXT = {
         "carbon_note": "**This is a scenario estimate, not a measurement.** It does not use the forecast above, because that counts US vehicles and these emission factors describe Thai ones.",
         "carbon_ask": "Enter vehicles and distance (the starting values are made-up assumptions; change them)",
         "motorcycle": "Motorcycles", "car": "Passenger cars", "pickup": "Pickups", "bus": "Buses", "km": "Distance per vehicle (km)",
-        "low_case": "Low", "base_case": "Base", "high_case": "High", "case": "{name} · {km:g} km", "kg": "{v:,.1f} kg",
+        "low_case": "Low", "base_case": "Base", "high_case": "High", "case": "{name} CO₂e · {km:g} km", "kg": "{v} kg",
         "carbon_cols": ["Vehicle type", "g CO₂e per km", "kg CO₂e (base case)"],
         "carbon_how": "- **Method:** vehicles × distance × emissions per kilometre\n"
                       "- **Low and High:** half and 1.5 times the distance you entered. They are not a confidence interval.\n"
@@ -333,8 +333,9 @@ def show_carbon():
     result = carbon.scenario(counts, km)
     with st.container().grid(3, min_column_width=150, gap="small"):
         for name, by_type in result.items():
+            total = sum(by_type.values())
             st.metric(T["case"].format(name=T[f"{name}_case"], km=km * carbon.SPREAD[name]),
-                      T["kg"].format(v=sum(by_type.values())) + " CO₂e")
+                      T["kg"].format(v=f"{total:,.0f}" if total >= 10 else f"{total:.1f}"))
     rows = [[T[kind], round(carbon.grams_per_km(kind), 1), round(kg, 1)] for kind, kg in result["base"].items()]
     st.dataframe(pd.DataFrame(rows, columns=T["carbon_cols"]), hide_index=True, width="stretch", alt=T["carbon"])
     st.markdown(T["carbon_how"])
