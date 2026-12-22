@@ -9,13 +9,14 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from deeptraffic import data
+from deeptraffic import data, features
 from deeptraffic.calibrate import MODELS
 from deeptraffic.forecast import Forecaster
 from deeptraffic.select import ROOT
 from scripts.audit_dataset import DEFAULT_CSV
 
 LABEL = "Historical US I-94 benchmark data — not live KMITL traffic."
+WEAK = 0.87  # warn where measured coverage fell clearly below the 90% target
 BLUE, ORANGE = "#257de0", "#f47230"
 NAMES = {"historical_average": "Historical average", "last_week": "Same hour last week",
          "xgboost": "XGBoost", "fcnn": "FCNN (PyTorch)"}
@@ -25,20 +26,22 @@ TEXT = {
         "intro": "พยากรณ์จำนวนรถในอีก 1 ชั่วโมงข้างหน้า พร้อมช่วงที่ควรเผื่อไว้ โดยย้อนเล่นข้อมูลจริงในอดีตที่โมเดลไม่เคยเห็น",
         "date": "วันที่", "hour": "ชั่วโมงที่ต้องการพยากรณ์", "examples": "ตัวอย่าง",
         "rush": "เช้าวันทำงาน", "night": "กลางดึก", "gap": "ข้อมูลไม่ครบ",
-        "issued": "พยากรณ์สำหรับ {t:%d/%m/%Y %H:%M} น. (เวลาท้องถิ่นสหรัฐฯ) ใช้ข้อมูลถึงชั่วโมงก่อนหน้าเท่านั้น",
+        "issued": "พยากรณ์สำหรับ {t:%d/%m/%Y %H:%M} น. (เวลาท้องถิ่นสหรัฐฯ) ใช้ข้อมูลถึงชั่วโมงก่อนหน้าเท่านั้น โมเดล: {m}",
         "forecast": "ค่าพยากรณ์", "range": "ช่วงพยากรณ์ 90%", "unit": "คัน/ชม.",
-        "last": "ชั่วโมงก่อนหน้า",
         "meaning": "ค่าที่คาดคือประมาณ **{p:,.0f} คัน** แต่จำนวนจริงอาจอยู่ระหว่าง **{lo:,.0f} ถึง {hi:,.0f} คัน** "
                    "ช่วงแบบนี้ตั้งเป้าให้ครอบคลุมค่าจริง 9 ใน 10 ครั้ง และเมื่อทดสอบกับข้อมูล 1 ปีที่โมเดลไม่เคยเห็น "
                    "ช่วงเวลา {h:02d}:00 น. ครอบคลุมจริง **{c:.0f} ใน 100 ครั้ง** จึงมีโอกาสที่ค่าจริงจะหลุดออกนอกช่วง",
         "wide": "ช่วงนี้กว้างเมื่อเทียบกับค่าพยากรณ์ ควรใช้ตัวเลขนี้อย่างระมัดระวัง",
+        "weak": "ช่วงเวลาที่ควรระวังเป็นพิเศษ: {items}",
+        "weak_month": "เดือนนี้ช่วงครอบคลุมจริงเพียง {c:.0f}%", "weak_hour": "ชั่วโมงนี้ครอบคลุมจริงเพียง {c:.0f}%",
+        "weak_holiday": "วันหยุดราชการสหรัฐฯ ครอบคลุมจริงเพียง {c:.0f}%",
         "unavailable": "ยังพยากรณ์ชั่วโมงนี้ไม่ได้",
         "why": "ระบบต้องใช้ข้อมูลจริงของชั่วโมงก่อนหน้า เวลาเดียวกันเมื่อวาน และเวลาเดียวกันสัปดาห์ก่อน แต่ไม่มีข้อมูลของ: {m} ระบบจะไม่เดาค่าแทน",
         "suspect": "ข้อมูลล่าสุดต่ำผิดปกติ (น้อยกว่า 50 คัน) เซนเซอร์อาจมีปัญหา ไม่ควรเชื่อค่าพยากรณ์นี้",
         "reveal": "เฉลยค่าจริง", "actual": "ค่าจริงคือ {a:,.0f} คัน ซึ่ง{where}ช่วงพยากรณ์", "in": "อยู่ใน", "out": "อยู่นอก",
         "no_actual": "ไม่มีข้อมูลจริงของชั่วโมงนี้", "observed": "ค่าที่วัดได้", "axis": "คันต่อชั่วโมง", "time": "เวลา",
         "evidence": "เชื่อถือได้แค่ไหน", "month": "สัดส่วนที่ช่วงครอบคลุมค่าจริง แยกตามเดือน (เป้าหมาย 90%)",
-        "table": "ผลทดสอบกับข้อมูล ต.ค. 2017 ถึง ก.ย. 2018 จำนวน {n:,} ชั่วโมง โดยเปิดชุดทดสอบครั้งเดียว ระบบนี้ใช้ {m} ซึ่งเลือกจากผล validation",
+        "table": "ผลทดสอบกับข้อมูล ต.ค. 2017 ถึง ก.ย. 2018 จำนวน {n:,} ชั่วโมง โดยเปิดชุดทดสอบครั้งเดียว ระบบนี้ใช้ {m} ซึ่งเลือกจากผล validation ก่อนเปิดชุดทดสอบ แม้ {b} จะคลาดเคลื่อนน้อยที่สุดในชุดทดสอบ",
         "cols": ["โมเดล", "คลาดเคลื่อนเฉลี่ย (MAE)", "RMSE", "ครอบคลุมจริง (%)", "ความกว้างช่วงเฉลี่ย"],
         "limits": "ข้อจำกัด",
         "limits_text": "- ข้อมูลมาจากทางหลวงสหรัฐฯ จุดเดียว ทิศทางเดียว ใช้แทน KMITL หรือลาดกระบังไม่ได้\n"
@@ -50,20 +53,22 @@ TEXT = {
         "intro": "Forecasts traffic one hour ahead, with the range to allow for. It replays real past data the model never saw.",
         "date": "Date", "hour": "Hour to forecast", "examples": "Examples",
         "rush": "Workday morning", "night": "Late night", "gap": "Missing data",
-        "issued": "Forecast for {t:%d %b %Y, %H:%M} (US local time), using data up to the previous hour only",
+        "issued": "Forecast for {t:%d %b %Y, %H:%M} (US local time), using data up to the previous hour only. Model: {m}",
         "forecast": "Forecast", "range": "90% prediction interval", "unit": "vehicles/h",
-        "last": "Previous hour",
         "meaning": "About **{p:,.0f} vehicles** are expected, but the real number could be anywhere from **{lo:,.0f} to {hi:,.0f}**. "
                    "Ranges like this aim to contain the real number 9 times in 10. In a one-year test on unseen data, "
                    "ranges for {h:02d}:00 contained it **{c:.0f} times in 100**, so a miss is possible.",
         "wide": "This range is wide compared with the forecast. Treat the number with caution.",
+        "weak": "Take extra care here: {items}",
+        "weak_month": "in this month, intervals contained the actual volume only {c:.0f}% of the time",
+        "weak_hour": "at this hour, only {c:.0f}%", "weak_holiday": "on US federal holidays, only {c:.0f}%",
         "unavailable": "This hour cannot be forecast",
         "why": "The system needs the measured volume one hour, one day and one week earlier. Not recorded: {m}. It does not guess a replacement.",
         "suspect": "A recent reading is unusually low (under 50 vehicles). The sensor may be faulty, so do not rely on this forecast.",
         "reveal": "Reveal the actual volume", "actual": "The actual volume was {a:,.0f} vehicles, {where} the interval.", "in": "inside", "out": "outside",
         "no_actual": "The actual volume for this hour was not recorded.", "observed": "Measured", "axis": "Vehicles per hour", "time": "Time",
         "evidence": "How reliable is it?", "month": "Share of intervals that contained the actual volume, by month (target 90%)",
-        "table": "Tested once on {n:,} hours from October 2017 to September 2018. This app uses {m}, chosen on validation data.",
+        "table": "Tested once on {n:,} hours from October 2017 to September 2018. This app uses {m}, chosen on validation data before the test. {b} had the lowest test error.",
         "cols": ["Model", "Mean error (MAE)", "RMSE", "Actual coverage (%)", "Mean interval width"],
         "limits": "Limitations",
         "limits_text": "- One direction at one US highway station. It does not represent KMITL or Lat Krabang.\n"
@@ -117,7 +122,7 @@ for column, key, example in zip(st.columns(3), ("rush", "night", "gap"),
 target = pd.Timestamp(day) + pd.Timedelta(hours=hour)
 result = forecaster.forecast(volume, target)
 st.divider()
-st.caption(T["issued"].format(t=target))
+st.caption(T["issued"].format(t=target, m=NAMES[forecaster.name]))
 
 if result["status"] == "unavailable":
     st.error(f"**{T['unavailable']}**\n\n" + T["why"].format(m=", ".join(f"{t:%d/%m/%Y %H:%M}" for t in result["missing"])))
@@ -129,6 +134,12 @@ else:
     one.metric(f"{T['forecast']} ({T['unit']})", f"{p:,.0f}")
     two.metric(f"{T['range']} ({T['unit']})", f"{lo:,.0f} – {hi:,.0f}")
     st.write(T["meaning"].format(p=p, lo=lo, hi=hi, h=hour, c=100 * product["by_hour"][str(hour)]["coverage"]))
+    checks = [("weak_month", product["by_month"][f"{target:%Y-%m}"]), ("weak_hour", product["by_hour"][str(hour)])]
+    if features.build_features(volume, [target])["holiday"].iloc[0]:
+        checks.append(("weak_holiday", product["by_federal_holiday"]["1"]))
+    weak = [T[k].format(c=100 * m["coverage"]) for k, m in checks if m["coverage"] < WEAK]
+    if weak:
+        st.warning(T["weak"].format(items=", ".join(weak)))
     if hi - lo > p:
         st.info(T["wide"])
 
@@ -158,7 +169,8 @@ else:
             st.write(T["no_actual"])
 
 with st.expander(T["evidence"]):
-    st.write(T["table"].format(n=evidence["samples"], m=NAMES[forecaster.name]))
+    st.write(T["table"].format(n=evidence["samples"], m=NAMES[forecaster.name],
+                               b=NAMES[min(evidence["models"], key=lambda n: evidence["models"][n]["point"]["mae"])]))
     rows = [[NAMES[n], round(m["point"]["mae"]), round(m["point"]["rmse"]),
              round(100 * m["interval"]["coverage"], 1), round(m["interval"]["mean_width"])]
             for n, m in evidence["models"].items()]
@@ -168,7 +180,7 @@ with st.expander(T["evidence"]):
     bars = alt.Chart(months).mark_bar(color=BLUE, size=22, cornerRadiusEnd=4).encode(
         x=alt.X("month:N", title=None, axis=alt.Axis(labelAngle=-45)),
         y=alt.Y("c:Q", title="%", scale=alt.Scale(domain=[0, 100])), tooltip=["month", "c"])
-    labels = bars.mark_text(dy=-8, fontSize=11, color="gray").encode(text=alt.Text("c:Q", format=".0f"))
+    labels = bars.mark_text(dy=12, fontSize=11, color="white").encode(text=alt.Text("c:Q", format=".0f"))
     st.altair_chart(bars + labels + alt.Chart(pd.DataFrame({"t": [90]})).mark_rule(strokeDash=[4, 4], color="gray").encode(y="t:Q"),
                     width="stretch")
 with st.expander(T["limits"], expanded=True):
