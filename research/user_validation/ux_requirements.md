@@ -1,6 +1,6 @@
 # UX requirements v1
 
-Product decisions made from [`findings_v1.md`](findings_v1.md). They are design choices, not participant statements, and have not been tested with a new user.
+Product decisions made from [`findings_v1.md`](findings_v1.md). They are design choices, not participant statements. The current page has not been tested with a new user.
 
 | Problem | Source | Decision |
 |---|---|---|
@@ -9,6 +9,7 @@ Product decisions made from [`findings_v1.md`](findings_v1.md). They are design 
 | Relative uncertainty not noticed | P1 T3 | Start the range axis at zero and state the ± size in vehicles and percent |
 | Page hard to read | P1 T1, closing | One question per section; model metrics move into a closed section |
 | Too many clicks to explore a day | Owner's design request | Hour slider with four shortcuts |
+| Relative uncertainty still missed by P2, after the ± size had moved into a closed section | P2 T3 | Show the ± size in vehicles and percent directly under the range |
 | Accuracy matters for trust | P2 I6 | Show measured past coverage for the selected hour, and warn where it was weak |
 | US limitation was understood | P1 T5 | Keep the notice at the top |
 | Missing data was understood | P1 T4 | Keep the unavailable state; never fill in a value |
@@ -17,4 +18,4 @@ Product decisions made from [`findings_v1.md`](findings_v1.md). They are design 
 
 **Why the median, when P1 suggested a mean:** a few unusual days, such as storms or closures, move a mean more than a median. The interface calls it the normal value.
 
-**Out of scope:** live data, maps, cameras, routes, travel time and carbon. Travel time (P2 I7) is a real need this dataset cannot meet.
+**Out of scope:** live data, maps, cameras, routes, and travel time. Travel time (P2 I7) is a real need this dataset cannot meet. Carbon was added later, at the owner's request, as a separate calculator on assumed inputs.
