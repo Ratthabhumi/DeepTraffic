@@ -1,0 +1,61 @@
+# Raw and generated data (only data/README.md is tracked)
+/data/*
+!/data/README.md
+*.csv
+*.csv.gz
+*.parquet
+*.feather
+*.npy
+*.npz
+
+# Generated audit and experiment outputs
+/reports/*.json
+/outputs/
+/runs/
+/mlruns/
+/wandb/
+
+# Model checkpoints
+/checkpoints/
+/models/
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.joblib
+*.onnx
+*.safetensors
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+/venv/
+/env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets.*
+
+# Temporary, OS and local tool files
+*.tmp
+*.log
+*.bak
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+.claude/
+.omc/
