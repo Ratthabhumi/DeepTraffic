@@ -1,10 +1,12 @@
 """DeepTraffic replay: explore forecasts for the held-out test year.
 
-    streamlit run app.py
+    streamlit run app.py --server.address localhost
 """
 
 import json
 import logging
+import subprocess
+import sys
 from pathlib import Path
 
 import altair as alt
@@ -33,7 +35,8 @@ TEXT = {
         "months": "ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.".split(),
         "loading": "กำลังโหลดข้อมูลและโมเดล…",
         "failed": "แสดงค่าคาดการณ์ไม่ได้", "failed_body": "โหลดข้อมูลหรือโมเดลไม่สำเร็จ ลองเปิดหน้านี้ใหม่ ถ้ายังไม่ได้ ให้แจ้งผู้ดูแลระบบ",
-        "setup_body": "ยังไม่มีข้อมูลหรือโมเดลในเครื่องนี้ ให้ทำตามขั้นตอนติดตั้งใน README.md ก่อน",
+        "preparing": "เปิดครั้งแรก กำลังดาวน์โหลดข้อมูลและฝึกโมเดล อาจใช้เวลาหลายนาที…",
+        "setup_body": "เตรียมข้อมูลหรือโมเดลไม่สำเร็จ ลองเปิดหน้านี้ใหม่ ถ้ายังไม่ได้ ให้ผู้ดูแลทำตามขั้นตอนติดตั้งใน README.md",
         "explain": "อ่านช่วงคาดการณ์และค่าปกติอย่างไร",
         "explain_range": "- ค่าจริงหลุดออกนอกช่วงได้ และแต่ละค่าในช่วงมีโอกาสเกิดไม่เท่ากัน\n"
                          "- ตัวเลข {all:.0f}% คือสัดส่วนครั้งที่ค่าจริงอยู่ในช่วงเมื่อทดสอบย้อนหลังทั้งปี ไม่ใช่ความแม่นของตัวเลขคาดการณ์ และไม่รับประกันสำหรับครั้งนี้\n"
@@ -102,7 +105,8 @@ TEXT = {
         "months": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(),
         "loading": "Loading data and model…",
         "failed": "The forecast cannot be shown", "failed_body": "The data or model did not load. Reload the page. If it still fails, tell the person who runs this app.",
-        "setup_body": "The data or model is not on this machine yet. Follow the setup steps in README.md first.",
+        "preparing": "First start: downloading the data and training the models. This can take several minutes…",
+        "setup_body": "The data or model could not be prepared. Reload the page. If it still fails, the person who runs this app should follow the setup steps in README.md.",
         "explain": "How to read the range and the normal value",
         "explain_range": "- The real number can fall outside it, and values inside it are not equally likely.\n"
                          "- {all:.0f}% is how often the real number was in the range over a one-year test. It is not the accuracy of the forecast number and not a guarantee for this forecast.\n"
@@ -169,6 +173,15 @@ TEXT = {
 }
 
 st.set_page_config(page_title="DeepTraffic: traffic forecast replay", layout="wide")
+
+
+@st.cache_resource(show_spinner=False)
+def prepare():
+    """First start on a new host: get the data and train, once for all visitors.
+
+    A failure is not cached, so the next visit tries again.
+    """
+    subprocess.run([sys.executable, "-m", "scripts.setup_app"], cwd=ROOT, check=True)
 
 
 @st.cache_resource(show_spinner=False)
@@ -380,7 +393,12 @@ hours = pd.date_range(day, periods=24, freq="h")
 when = T["selected"].format(d=target.day, m=T["months"][target.month - 1], y=target.year, h=hour)
 
 with main.container(border=True, height="stretch"), st.skeleton(height=360), st.container(gap="xsmall"):
-    if not all(path.is_file() for path in (DEFAULT_CSV, MODELS, EVIDENCE)):
+    try:
+        if not (DEFAULT_CSV.is_file() and MODELS.is_file()):
+            with st.spinner(T["preparing"]):
+                prepare()
+    except Exception:
+        logging.getLogger("deeptraffic").exception("first-start setup failed")
         st.error(T["setup_body"], title=T["failed"], icon=":material/error:")
         st.stop()
     try:

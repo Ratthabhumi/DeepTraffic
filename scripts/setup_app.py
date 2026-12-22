@@ -39,7 +39,7 @@ def main():
     if not calibrate.MODELS.is_file():
         print("Training the models, about 1 minute...")
         calibrate.main()
-    print("Ready. Start the app with: streamlit run app.py")
+    print("Ready. Start the app with: streamlit run app.py --server.address localhost")
 
 
 if __name__ == "__main__":
