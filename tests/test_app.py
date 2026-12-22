@@ -98,5 +98,5 @@ def test_carbon_scenario_updates_and_says_it_is_an_estimate():
     app.number_input(key="km").set_value(4.0).run()
     assert not app.exception and app.metric[0].value == forecast
     kg = lambda text: float(text.split()[0].replace(",", ""))
-    assert kg(app.metric[2].value) == pytest.approx(2 * kg(base), abs=0.2)
+    assert kg(app.metric[2].value) == pytest.approx(2 * kg(base), abs=2)  # shown rounded
     assert kg(low) < kg(base) < kg(high)
