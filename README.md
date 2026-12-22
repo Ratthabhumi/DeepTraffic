@@ -19,7 +19,7 @@ Validation MAE excludes flagged hours, as the audit requires. The full output is
 
 - **XGBoost won the test.** Its MAE is 5.2 lower than the FCNN's (95% interval 2.2 to 8.3, resampling whole weeks). The FCNN won validation and was fixed as the app's model before the test was opened. Switching now would mean choosing a model on test data.
 - **Both beat the simple baselines** by about half. The FCNN shows no advantage over XGBoost in this setting.
-- **Average coverage hides weak spots.** FCNN coverage falls to 84.1% in December and 84.8% in January, 80.3% on US federal holidays (239 hours) and 79.8% at 06:00. It reaches 94.7% in August. The app warns where measured coverage is below 87%.
+- **Average coverage hides weak spots.** FCNN coverage falls to 84.1% in December and 84.8% in January, 80.3% on US federal holidays (239 hours) and 79.8% at 06:00. It reaches 94.7% in August. The app warns where measured coverage is below 87%. Those warnings were added after the test and come from the same year being replayed, so they are hindsight.
 - **Newer calibration data did not fix winter.** Recalibrating each month on the previous 12 months gave 84.7% in December and 85.8% in January. The misses are spread over 62 days, so a few extreme days do not explain them.
 - **81 of 8,760 hours had no forecast** because a required input was missing.
 
@@ -64,7 +64,7 @@ Later data is dropped when the file is loaded, so a step cannot see a period it 
 ## Limitations
 
 - The test year has now been used. Any improvement needs new, unseen data for a fair final score.
-- The FCNN's validation MAE varied by about 2.4 between random seeds, so small gaps between models should be read with care.
+- The FCNN's validation MAE varied by about 2.4 between random seeds, so small gaps between models should be read with care. The final models use one seed each.
 - Validation covers April to September only. In an earlier winter check, XGBoost was slightly ahead of the FCNN (166.9 against 168.3).
 - The test year has 99.7% of its hours recorded and no flagged hours. Data with faulty sensors would be harder.
 - The models know nothing about crashes, roadworks or weather.
