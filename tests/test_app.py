@@ -1,7 +1,9 @@
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
+from deeptraffic import data
 from deeptraffic.calibrate import MODELS
 from deeptraffic.select import ROOT
 from scripts.audit_dataset import DEFAULT_CSV
@@ -14,18 +16,44 @@ def test_app_states():
     from streamlit.testing.v1 import AppTest
 
     app = AppTest.from_file(str(Path(ROOT) / "app.py"), default_timeout=90).run()
+    page = lambda: " ".join(e.value for e in [*app.markdown, *app.caption])
     assert not app.exception
     assert "not live KMITL traffic" in app.warning[0].value
-    assert len(app.metric) == 2
+    assert app.slider[0].value == 8 and app.toggle[0].value is False
+    assert "ค่าอ้างอิงจากข้อมูลฝึก" in page() and "จำนวนจริงของเวลานี้คือ" not in page()
 
-    app.button[1].click().run()  # late night
-    assert not app.exception and len(app.metric) == 2
-    app.toggle[0].set_value(True).run()  # reveal the actual volume
-    assert not app.exception
-
-    app.button[2].click().run()  # missing data
-    assert not app.exception
-    assert len(app.metric) == 0 and len(app.error) == 1
+    before = app.metric[0].value
+    app.slider[0].set_value(3).run()  # moving the slider changes the forecast
+    assert not app.exception and app.metric[0].value != before
+    app.button(key="evening").click().run()
+    assert not app.exception and app.slider[0].value == 17
+    app.toggle[0].set_value(True).run()
+    assert not app.exception and "จำนวนจริงของเวลานี้คือ" in page()
 
     app.radio[0].set_value("English").run()
-    assert "cannot be forecast" in app.error[0].value
+    assert not app.exception and "Reference from training data" in page()
+
+
+def test_app_shows_no_number_when_history_is_missing():
+    from streamlit.testing.v1 import AppTest
+
+    volume = data.load_volume("test")
+    start, end = data.bounds("test")
+    grid = pd.date_range(start, end, freq="h", inclusive="left")
+    hour = grid[~grid.isin(volume.index)][0] + pd.Timedelta(hours=1)
+    app = AppTest.from_file(str(Path(ROOT) / "app.py"), default_timeout=90).run()
+    app.date_input[0].set_value(hour.date()).run()
+    app.slider[0].set_value(hour.hour).run()
+    assert not app.exception
+    assert len(app.error) == 1 and len(app.metric) == 0 and len(app.toggle) == 0
+
+
+def test_app_keeps_warnings_for_weak_conditions():
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file(str(Path(ROOT) / "app.py"), default_timeout=90).run()
+    assert len(app.warning) == 1  # only the data notice
+    app.date_input[0].set_value(pd.Timestamp("2017-12-25").date()).run()
+    app.slider[0].set_value(6).run()
+    assert not app.exception
+    assert all(text in app.warning[1].value for text in ("84%", "80%", "วันหยุดราชการสหรัฐฯ"))
