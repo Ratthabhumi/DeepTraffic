@@ -12,6 +12,8 @@ Product decisions made from [`findings_v1.md`](findings_v1.md). They are design 
 | Accuracy matters for trust | P2 I6 | Show measured past coverage for the selected hour, and warn where it was weak |
 | US limitation was understood | P1 T5 | Keep the notice at the top |
 | Missing data was understood | P1 T4 | Keep the unavailable state; never fill in a value |
+| Narrow column and long scroll on desktop | Owner's review of the redesign | Two columns up to 1,160 px: time and comparison on the left, forecast and day chart on the right |
+| Too many numbers before the main point | Owner's review of the redesign | Show forecast, range and comparison only; hourly coverage, method and model results move into closed sections |
 
 **Why the median, when P1 suggested a mean:** a few unusual days, such as storms or closures, move a mean more than a median. The interface calls it the normal value.
 
