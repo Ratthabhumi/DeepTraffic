@@ -3,3 +3,14 @@ address = "localhost"
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
+primaryColor = "#1f6fd1"
+baseFontSize = 17
+metricValueFontSize = "3.25rem"
+metricValueFontWeight = 700
+paddingTop = "2.5rem"

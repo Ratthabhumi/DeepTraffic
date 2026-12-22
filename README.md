@@ -1,6 +1,6 @@
 # DeepTraffic
 
-DeepTraffic forecasts traffic volume one hour ahead and shows a 90% prediction interval, so a reader can see how much to trust each number. When required history is missing, it says so instead of guessing.
+DeepTraffic forecasts traffic volume one hour ahead, shows the range the real number may fall in, and compares the forecast with normal traffic for that hour. When required history is missing, it says so instead of guessing.
 
 > **Historical US I-94 benchmark data — not live KMITL traffic.** The data comes from one direction of one US highway station. Nothing here applies to KMITL or Lat Krabang without local data and validation.
 
@@ -61,6 +61,8 @@ Later data is dropped when the file is loaded, so a step cannot see a period it 
 
 **Intervals.** Split conformal prediction. For each hour of day, separately for workdays and days off, the interval half-width is the 90% finite-sample quantile of absolute calibration errors. The standard guarantee needs exchangeable errors, which hourly traffic does not provide, so coverage is reported as measured and not promised.
 
+**Normal traffic.** The app compares each forecast with the training-split median for the same hour and day type (workday, or weekend and US holiday), without the hours the audit flagged. "More" or "less than normal" means the forecast is outside the middle half of those training values. Validation, calibration and test volumes are never used ([`deeptraffic/reference.py`](deeptraffic/reference.py)).
+
 ## Limitations
 
 - The test year has now been used. Any improvement needs new, unseen data for a fair final score.
@@ -68,7 +70,8 @@ Later data is dropped when the file is loaded, so a step cannot see a period it 
 - Validation covers April to September only. In an earlier winter check, XGBoost was slightly ahead of the FCNN (166.9 against 168.3).
 - The test year has 99.7% of its hours recorded and no flagged hours. Data with faulty sensors would be harder.
 - The models know nothing about crashes, roadworks or weather.
-- **No user has tested this yet.** The interview and usability guide is in [`docs/user_validation.md`](docs/user_validation.md) (Thai). Until it is used, there is no evidence that people read the interval correctly or that the forecast helps a decision.
+- **The redesigned app has not been tested with users.** Two people were interviewed, and the project owner tried the first version and did not understand the interval ([findings](research/user_validation/findings_v1.md), [design decisions](research/user_validation/ux_requirements.md)). There is no evidence yet that anyone else reads the page correctly or that the forecast helps a decision. The next session follows [`docs/user_validation.md`](docs/user_validation.md) (Thai).
+- Normal traffic comes from 2012 to 2016, so it may lag later changes in traffic.
 
 The next step for the model is to test whether recent weather and the volume at T−2 improve winter and holiday intervals.
 
