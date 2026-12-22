@@ -84,3 +84,19 @@ def test_app_keeps_warnings_for_weak_conditions():
     app.slider[0].set_value(6).run()
     assert not app.exception
     assert all(text in app.warning[1].value for text in ("84%", "80%", "วันหยุดราชการสหรัฐฯ"))
+
+
+def test_carbon_scenario_updates_and_says_it_is_an_estimate():
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file(str(Path(ROOT) / "app.py"), default_timeout=90)
+    app.session_state["carbon"] = True
+    app.run()
+    assert not app.exception
+    assert any("ไม่ใช่ค่าที่วัดจริง" in w.value for w in app.warning)
+    forecast, low, base, high = (m.value for m in app.metric)
+    app.number_input(key="km").set_value(4.0).run()
+    assert not app.exception and app.metric[0].value == forecast
+    kg = lambda text: float(text.split()[0].replace(",", ""))
+    assert kg(app.metric[2].value) == pytest.approx(2 * kg(base), abs=0.2)
+    assert kg(low) < kg(base) < kg(high)

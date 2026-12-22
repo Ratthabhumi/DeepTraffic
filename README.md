@@ -1,6 +1,6 @@
 # DeepTraffic
 
-DeepTraffic forecasts traffic volume one hour ahead, shows the range the real number may fall in, and compares the forecast with normal traffic for that hour. When required history is missing, it says so instead of guessing.
+DeepTraffic forecasts traffic volume one hour ahead, shows the range the real number may fall in, and compares the forecast with normal traffic for that hour. When required history is missing, it says so instead of guessing. A separate calculator gives a CO₂e scenario from assumed vehicle counts and distance.
 
 > **Historical US I-94 benchmark data — not live KMITL traffic.** The data comes from one direction of one US highway station. Nothing here applies to KMITL or Lat Krabang without local data and validation.
 
@@ -33,15 +33,27 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Download the dataset as described in [`data/README.md`](data/README.md). Then, from the repository root:
+On Linux, add `--extra-index-url https://download.pytorch.org/whl/cpu` to the install command to avoid the much larger GPU build of PyTorch. Then, from the repository root:
 
 ```bash
-python -m deeptraffic.calibrate           # train the frozen models, about 1 minute
+python -m scripts.setup_app               # download and check the data, train the models, about 1 minute
 python -m deeptraffic.evaluate --verify   # check the committed test results
 streamlit run app.py                      # open the replay app
 ```
 
-Run the tests with `python -m pytest`. To repeat model selection, run `python -m deeptraffic.select`. It takes a few minutes and overwrites `configs/frozen.json` and `results/validation.json`.
+To download the data by hand, see [`data/README.md`](data/README.md). Run the tests with `python -m pytest`. To repeat model selection, run `python -m deeptraffic.select`. It takes a few minutes and overwrites `configs/frozen.json` and `results/validation.json`.
+
+## Hosting
+
+The app needs no secrets or environment variables. On a host that runs Python 3.12:
+
+| Step | Command |
+|---|---|
+| Build | `pip install -r requirements.txt && python -m scripts.setup_app` |
+| Start | `streamlit run app.py --server.address 0.0.0.0 --server.port 8501` |
+| Health check | `GET /_stcore/health` returns `ok` |
+
+By default the app listens on this computer only. It is not deployed anywhere at the moment.
 
 ## How it works
 
@@ -63,6 +75,8 @@ Later data is dropped when the file is loaded, so a step cannot see a period it 
 
 **Normal traffic.** The app compares each forecast with the training-split median for the same hour and day type (workday, or weekend and US holiday), without the hours the audit flagged. "More" or "less than normal" means the forecast is outside the middle half of those training values. Validation, calibration and test volumes are never used ([`deeptraffic/reference.py`](deeptraffic/reference.py)).
 
+**CO₂e scenario.** Vehicles × distance × a published Thai emission factor per km, shown for a low, base and high distance. It does not use the forecast, because the forecast counts US vehicles. The result is an estimate under assumptions, never a measurement ([`docs/carbon_method.md`](docs/carbon_method.md)).
+
 ## Limitations
 
 - The test year has now been used. Any improvement needs new, unseen data for a fair final score.
@@ -70,7 +84,8 @@ Later data is dropped when the file is loaded, so a step cannot see a period it 
 - Validation covers April to September only. In an earlier winter check, XGBoost was slightly ahead of the FCNN (166.9 against 168.3).
 - The test year has 99.7% of its hours recorded and no flagged hours. Data with faulty sensors would be harder.
 - The models know nothing about crashes, roadworks or weather.
-- **The redesigned app has not been tested with users.** Two people were interviewed, and the project owner tried the first version and did not understand the interval ([findings](research/user_validation/findings_v1.md), [design decisions](research/user_validation/ux_requirements.md)). There is no evidence yet that anyone else reads the page correctly or that the forecast helps a decision. The next session follows [`docs/user_validation.md`](docs/user_validation.md) (Thai).
+- **User evidence is thin.** One person outside the project tried the app and understood the range, the missing-data message and the US limitation, but not which hour is less certain relative to its traffic ([findings](research/user_validation/findings_v1.md), [design decisions](research/user_validation/ux_requirements.md)). The current page and the CO₂e calculator have not been tested with anyone. The next session follows [`docs/user_validation.md`](docs/user_validation.md) (Thai).
+- There is no KMITL data. A request to the campus office is drafted but not sent ([`docs/opre_request.md`](docs/opre_request.md), Thai).
 - Normal traffic comes from 2012 to 2016, so it may lag later changes in traffic.
 
 The next step for the model is to test whether recent weather and the volume at T−2 improve winter and holiday intervals.

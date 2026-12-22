@@ -11,7 +11,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from deeptraffic import data, features
+from deeptraffic import carbon, data, features
 from deeptraffic.reference import Reference, level
 from scripts.audit_dataset import DEFAULT_CSV
 
@@ -35,8 +35,7 @@ TEXT = {
         "failed": "แสดงค่าคาดการณ์ไม่ได้", "failed_body": "โหลดข้อมูลหรือโมเดลไม่สำเร็จ ลองเปิดหน้านี้ใหม่ ถ้ายังไม่ได้ ให้แจ้งผู้ดูแลระบบ",
         "setup_body": "ยังไม่มีข้อมูลหรือโมเดลในเครื่องนี้ ให้ทำตามขั้นตอนติดตั้งใน README.md ก่อน",
         "explain": "อ่านช่วงคาดการณ์และค่าปกติอย่างไร",
-        "explain_range": "- ช่วงนี้เผื่อไว้ราว ±{w:,.0f} คัน หรือ {r:.0f}% ของค่าคาดการณ์\n"
-                         "- ค่าจริงหลุดออกนอกช่วงได้ และแต่ละค่าในช่วงมีโอกาสเกิดไม่เท่ากัน\n"
+        "explain_range": "- ค่าจริงหลุดออกนอกช่วงได้ และแต่ละค่าในช่วงมีโอกาสเกิดไม่เท่ากัน\n"
                          "- ตัวเลข {all:.0f}% คือสัดส่วนครั้งที่ค่าจริงอยู่ในช่วงเมื่อทดสอบย้อนหลังทั้งปี ไม่ใช่ความแม่นของตัวเลขคาดการณ์ และไม่รับประกันสำหรับครั้งนี้\n"
                          "- เฉพาะเวลา {h:02d}:00 น. ช่วงครอบคลุมค่าจริง {c:.0f}% (จาก {n} ครั้ง)",
         "weak_list": "**จุดที่ช่วงคาดการณ์พลาดบ่อยกว่าเป้าหมาย 90%:** {items}", "weak_day": "วันหยุดราชการสหรัฐฯ",
@@ -48,6 +47,7 @@ TEXT = {
         "range": "ช่วงที่ค่าจริงอาจอยู่", "low": "ขอบล่าง", "high": "ขอบบน", "point": "คาดการณ์",
         "range_alt": "คาดการณ์ {p:,.0f} คัน ช่วงที่ค่าจริงอาจอยู่ {lo:,.0f} ถึง {hi:,.0f} คัน",
         "range_note": "ค่าจริงอาจอยู่ในช่วงนี้ แต่ไม่จำเป็นต้องอยู่ในช่วงทุกครั้ง",
+        "allow": "เผื่อไว้ราว **±{w:,.0f} คัน** คิดเป็น **{r:.0f}%** ของค่าคาดการณ์ ยิ่งเปอร์เซ็นต์สูง ยิ่งไม่แน่นอนเมื่อเทียบกับจำนวนรถ",
         "coverage": "จากการทดสอบย้อนหลัง ช่วงลักษณะนี้ครอบคลุมค่าจริงประมาณ {all:.0f}% ของตัวอย่างทั้งหมด",
         "wide": "ช่วงนี้กว้างมากเมื่อเทียบกับค่าคาดการณ์ ควรใช้ตัวเลขนี้อย่างระมัดระวัง",
         "weak": "ช่วงคาดการณ์นี้พลาดบ่อยกว่าที่ตั้งเป้าไว้", "weak_body": "ผลทดสอบทั้งปีพบว่า {items} ซึ่งต่ำกว่าเป้าหมาย 90% (รู้จากการดูย้อนหลัง)",
@@ -79,6 +79,22 @@ TEXT = {
                        "- บอกได้แค่จำนวนรถต่อชั่วโมง ไม่ได้บอกเวลาเดินทางหรือเส้นทางที่ควรไป\n"
                        "- โมเดลไม่รู้เรื่องอุบัติเหตุ งานก่อสร้าง หรือสภาพอากาศ",
         "data": "ที่มาข้อมูล",
+        "data_text": "- **ชุดข้อมูล:** Metro Interstate Traffic Volume ทางหลวง I-94 ขาไปทิศตะวันตก รัฐมินนิโซตา สหรัฐฯ\n"
+                     "- **ช่วงเวลา:** ต.ค. 2012 – ก.ย. 2018 หน้านี้แสดงเฉพาะปีทดสอบ ต.ค. 2017 – ก.ย. 2018\n"
+                     "- **อัปเดตล่าสุด:** ข้อมูลสิ้นสุดเดือน ก.ย. 2018 และไม่มีการอัปเดตเพิ่ม\n"
+                     "- **ข้อมูลที่ขาด:** มี {n} ชั่วโมงในปีทดสอบที่ออกค่าคาดการณ์ไม่ได้\n"
+                     "- **ข้อมูล KMITL:** ยังไม่มีในระบบนี้",
+        "carbon": "ลองคำนวณ CO₂e แบบสมมติ",
+        "carbon_note": "**เป็นค่าประมาณจากสถานการณ์สมมติ ไม่ใช่ค่าที่วัดจริง** และไม่ได้ใช้จำนวนรถจากค่าคาดการณ์ด้านบน เพราะนั่นคือรถในสหรัฐฯ ส่วนค่าการปล่อยนี้เป็นของรถในไทย",
+        "carbon_ask": "ใส่จำนวนรถและระยะทาง (ค่าเริ่มต้นเป็นตัวเลขสมมติ แก้ได้)",
+        "motorcycle": "มอเตอร์ไซค์ (คัน)", "car": "รถยนต์นั่ง (คัน)", "pickup": "กระบะ (คัน)", "bus": "รถโดยสาร (คัน)", "km": "ระยะทางต่อคัน (กม.)",
+        "low_case": "ต่ำ", "base_case": "กลาง", "high_case": "สูง", "case": "{name} · {km:g} กม.", "kg": "{v:,.1f} กก.",
+        "carbon_cols": ["ประเภทรถ", "กรัม CO₂e ต่อ กม.", "กก. CO₂e (กรณีกลาง)"],
+        "carbon_how": "- **วิธีคิด:** จำนวนรถ × ระยะทาง × ค่าการปล่อยต่อกิโลเมตร\n"
+                      "- **ต่ำและสูง:** ใช้ระยะทางครึ่งหนึ่งและ 1.5 เท่าของที่ใส่ ไม่ใช่ช่วงความเชื่อมั่น\n"
+                      "- **ขอบเขต:** ไอเสียขณะวิ่งเท่านั้น (CO₂, CH₄, N₂O) ไม่รวมการสตาร์ตรถและการผลิตเชื้อเพลิง\n"
+                      "- **จุดที่ไม่แน่นอน:** งานเดียวกันอ้างงานก่อนหน้าที่ได้ CO₂ ของรถยนต์นั่ง 153.8 กรัมต่อ กม. หรือราวครึ่งหนึ่งของค่าที่ใช้ (309.5) ผลจริงจึงอาจต่างได้มากกว่าช่วงที่แสดง",
+        "carbon_source": "ค่าการปล่อย: Thanatrakolsri และ Sirithian (2025), Clean Technologies 7(3), 60 ข้อมูลรถไทยปีฐาน 2018",
     },
     "English": {
         "notice": "**Historical US I-94 benchmark data — not live KMITL traffic.** From 2017–2018. It cannot be used to plan a trip.",
@@ -88,8 +104,7 @@ TEXT = {
         "failed": "The forecast cannot be shown", "failed_body": "The data or model did not load. Reload the page. If it still fails, tell the person who runs this app.",
         "setup_body": "The data or model is not on this machine yet. Follow the setup steps in README.md first.",
         "explain": "How to read the range and the normal value",
-        "explain_range": "- The range allows about ±{w:,.0f} vehicles, or {r:.0f}% of the forecast.\n"
-                         "- The real number can fall outside it, and values inside it are not equally likely.\n"
+        "explain_range": "- The real number can fall outside it, and values inside it are not equally likely.\n"
                          "- {all:.0f}% is how often the real number was in the range over a one-year test. It is not the accuracy of the forecast number and not a guarantee for this forecast.\n"
                          "- At {h:02d}:00 the range contained the real number {c:.0f}% of the time (of {n} cases).",
         "weak_list": "**Where ranges miss more often than the 90% target:** {items}", "weak_day": "US federal holidays",
@@ -101,6 +116,7 @@ TEXT = {
         "range": "Where the real number may be", "low": "Lower", "high": "Upper", "point": "Forecast",
         "range_alt": "Forecast {p:,.0f} vehicles. The real number may be between {lo:,.0f} and {hi:,.0f}.",
         "range_note": "The real number may be in this range, but it will not be every time.",
+        "allow": "This allows about **±{w:,.0f} vehicles**, or **{r:.0f}%** of the forecast. A higher percentage means more uncertainty for the amount of traffic.",
         "coverage": "In a test on past data, ranges like this contained the real number in about {all:.0f}% of all cases.",
         "wide": "This range is very wide compared with the forecast. Treat the number with caution.",
         "weak": "This range misses more often than intended", "weak_body": "In the one-year test, {items}, below the 90% target (known only in hindsight).",
@@ -133,6 +149,22 @@ TEXT = {
                        "- It gives vehicles per hour only, not travel time or which route to take.\n"
                        "- The model knows nothing about crashes, roadworks or weather.",
         "data": "Data source",
+        "data_text": "- **Dataset:** Metro Interstate Traffic Volume, westbound Interstate 94, Minnesota, USA\n"
+                     "- **Period:** October 2012 to September 2018. This page shows only the test year, October 2017 to September 2018.\n"
+                     "- **Last update:** the data ends in September 2018 and is not being updated.\n"
+                     "- **Missing data:** no forecast can be issued for {n} hours of the test year.\n"
+                     "- **KMITL data:** none in this app yet.",
+        "carbon": "Try a CO₂e scenario",
+        "carbon_note": "**This is a scenario estimate, not a measurement.** It does not use the forecast above, because that counts US vehicles and these emission factors describe Thai ones.",
+        "carbon_ask": "Enter vehicles and distance (the starting values are made-up assumptions; change them)",
+        "motorcycle": "Motorcycles", "car": "Passenger cars", "pickup": "Pickups", "bus": "Buses", "km": "Distance per vehicle (km)",
+        "low_case": "Low", "base_case": "Base", "high_case": "High", "case": "{name} · {km:g} km", "kg": "{v:,.1f} kg",
+        "carbon_cols": ["Vehicle type", "g CO₂e per km", "kg CO₂e (base case)"],
+        "carbon_how": "- **Method:** vehicles × distance × emissions per kilometre\n"
+                      "- **Low and High:** half and 1.5 times the distance you entered. They are not a confidence interval.\n"
+                      "- **Boundary:** exhaust while driving only (CO₂, CH₄, N₂O). Engine starts and fuel production are excluded.\n"
+                      "- **Uncertainty:** the same paper cites an earlier study with 153.8 g CO₂ per km for passenger cars, about half the value used here (309.5). The true figure may differ by more than the range shown.",
+        "carbon_source": "Emission factors: Thanatrakolsri and Sirithian (2025), Clean Technologies 7(3), 60. Thai fleet, base year 2018.",
     },
 }
 
@@ -222,6 +254,7 @@ def show_forecast():
     st.markdown(f"**{T['range']}**")
     st.altair_chart(range_chart(p, lo, hi), width="stretch", alt=T["range_alt"].format(p=p, lo=lo, hi=hi))
     st.write(T["range_note"])
+    st.write(T["allow"].format(w=hi - p, r=100 * (hi - p) / max(p, 1)))
     st.caption(T["coverage"].format(all=100 * product["interval"]["coverage"]))
     if hi - p > p / 2:
         st.info(T["wide"])
@@ -287,6 +320,25 @@ def show_evidence():
     st.altair_chart(bars + labels + alt.Chart(pd.DataFrame({"t": [90]})).mark_rule(strokeDash=[4, 4], color="gray").encode(y="t:Q"),
                     width="stretch", alt=T["month"])
     st.write(T["inputs"])
+
+
+def show_carbon():
+    """A calculator on assumed inputs. It never reads the forecast."""
+    st.warning(T["carbon_note"], icon=":material/calculate:")
+    st.write(T["carbon_ask"])
+    with st.container().grid(5, min_column_width=150, gap="small"):
+        counts = {kind: st.number_input(T[kind], 0, 1_000_000, n, step=10, key=f"n_{kind}")
+                  for kind, n in carbon.DEFAULT_COUNTS.items()}
+        km = st.number_input(T["km"], 0.1, 100.0, carbon.DEFAULT_KM, step=0.5, format="%.1f", key="km")
+    result = carbon.scenario(counts, km)
+    with st.container().grid(3, min_column_width=150, gap="small"):
+        for name, by_type in result.items():
+            st.metric(T["case"].format(name=T[f"{name}_case"], km=km * carbon.SPREAD[name]),
+                      T["kg"].format(v=sum(by_type.values())) + " CO₂e")
+    rows = [[T[kind], round(carbon.grams_per_km(kind), 1), round(kg, 1)] for kind, kg in result["base"].items()]
+    st.dataframe(pd.DataFrame(rows, columns=T["carbon_cols"]), hide_index=True, width="stretch", alt=T["carbon"])
+    st.markdown(T["carbon_how"])
+    st.caption(f"[{T['carbon_source']}]({carbon.SOURCE})")
 
 
 start, end = data.bounds("test")
@@ -362,11 +414,15 @@ if issued:
         show_day()
     with page.expander(T["explain"]):
         at_hour = product["by_hour"][str(hour)]
-        st.markdown(T["explain_range"].format(w=hi - p, r=100 * (hi - p) / p, h=hour, c=100 * at_hour["coverage"],
+        st.markdown(T["explain_range"].format(h=hour, c=100 * at_hour["coverage"],
                                               n=at_hour["n"], all=100 * product["interval"]["coverage"]))
         if verdict:
             st.write(T["source"].format(h=hour, d=day_type, n=now["n"]))
 
+scenario = page.expander(T["carbon"], key="carbon", on_change="rerun")
+if scenario.open:
+    with scenario:
+        show_carbon()
 # Built only when open, so moving the slider stays quick.
 details = page.expander(T["evidence"], key="evidence", on_change="rerun")
 if details.open:
@@ -374,4 +430,5 @@ if details.open:
         show_evidence()
 with page.expander(T["limits"]):
     st.markdown(T["limits_text"])
+    st.markdown(T["data_text"].format(n=evidence["forecast_unavailable_hours"]))
     st.caption(f"{T['data']}: Hogue, J. (2019), Metro Interstate Traffic Volume, UCI Machine Learning Repository, CC BY 4.0.")
