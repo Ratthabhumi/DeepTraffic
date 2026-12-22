@@ -1,0 +1,91 @@
+{
+  "horizon_hours": 1,
+  "lags_hours": [
+    1,
+    24,
+    168
+  ],
+  "features": [
+    "lag_1",
+    "lag_24",
+    "lag_168",
+    "hour",
+    "weekday",
+    "hour_0",
+    "hour_1",
+    "hour_2",
+    "hour_3",
+    "hour_4",
+    "hour_5",
+    "hour_6",
+    "hour_7",
+    "hour_8",
+    "hour_9",
+    "hour_10",
+    "hour_11",
+    "hour_12",
+    "hour_13",
+    "hour_14",
+    "hour_15",
+    "hour_16",
+    "hour_17",
+    "hour_18",
+    "hour_19",
+    "hour_20",
+    "hour_21",
+    "hour_22",
+    "hour_23",
+    "weekday_0",
+    "weekday_1",
+    "weekday_2",
+    "weekday_3",
+    "weekday_4",
+    "weekday_5",
+    "weekday_6",
+    "month_sin",
+    "month_cos",
+    "holiday",
+    "holiday_lag_24",
+    "holiday_lag_168"
+  ],
+  "split_start_dates": [
+    "2012-10-01",
+    "2016-04-01",
+    "2016-10-01",
+    "2017-10-01",
+    "2018-10-01"
+  ],
+  "seed": 0,
+  "models": {
+    "historical_average": {},
+    "last_week": {},
+    "xgboost": {
+      "max_depth": 3,
+      "learning_rate": 0.2,
+      "objective": "reg:absoluteerror",
+      "steps": 1707
+    },
+    "fcnn": {
+      "hidden": [
+        128,
+        64
+      ],
+      "learning_rate": 0.001,
+      "loss": "mae",
+      "steps": 38
+    }
+  },
+  "product_model": "fcnn",
+  "refit_on": [
+    "train",
+    "validation"
+  ],
+  "interval": {
+    "method": "split conformal, absolute residuals",
+    "grouping": "hour_daytype",
+    "nominal_coverage": 0.9,
+    "alpha": 0.1,
+    "calibrated_on": "calibration"
+  },
+  "secondary_diagnostic": "recalibrate each test month on the previous 12 months of residuals"
+}
