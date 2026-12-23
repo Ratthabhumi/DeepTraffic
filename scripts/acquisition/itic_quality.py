@@ -90,6 +90,8 @@ def month_frames(month, pts):
                         "mean_ping_speed": g.speed.mean(),
                         # each vehicle counts once an hour, so one busy tracker cannot dominate
                         "mean_vehicle_speed": mv.groupby(["hour", "vehicle"]).speed.mean().groupby("hour").mean(),
+                        # ping-weighted, and "local" is every point not matched to Motorway 7,
+                        # unmatched ones included: a screening series, not a forecast target
                         "motorway_share": g.road.apply(lambda s: (s == "motorway_7").mean()),
                         "local_speed": mv[mv.road != "motorway_7"].groupby("hour").speed.mean(),
                         "local_vehicles": mv[mv.road != "motorway_7"].groupby("hour").vehicle.nunique()})
