@@ -38,7 +38,7 @@ If skills disagree, `.interface-design/system.md` decides.
 
 ## Audit and fixes
 
-Scope: all eight pages at 320 to 1440px, in Thai and English, on commit `COMMIT` and later. Evidence: source, screenshots, axe and browser tests.
+Scope: all eight pages at 320 to 1440px, in Thai and English during development, before commit `b75fbd7`. Evidence: source, screenshots, axe and browser tests.
 
 | Severity | Area | Finding | Fix |
 |---|---|---|---|

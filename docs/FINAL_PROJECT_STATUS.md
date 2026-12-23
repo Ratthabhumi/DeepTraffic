@@ -1,5 +1,7 @@
 # Project status
 
+> **Update, 23 December 2026.** The browser app in `web/` is built and checked but not published. See [`WEB_APP.md`](WEB_APP.md). The rest of this page describes Release 1.
+
 As of 22 December 2026.
 
 | Question | Answer |

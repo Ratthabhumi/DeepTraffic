@@ -2,7 +2,13 @@
 
 DeepTraffic forecasts traffic volume one hour ahead, shows the range the real number may fall in, and compares the forecast with normal traffic for that hour. When required history is missing, it says so instead of guessing. A separate calculator gives a CO₂e scenario from assumed vehicle counts and distance.
 
-> **Historical US I-94 benchmark data — not live KMITL traffic.** The data comes from one direction of one US highway station. Nothing here applies to KMITL or Lat Krabang without local data and validation.
+> **Historical US I-94 benchmark data, not live KMITL traffic.** The volume data comes from one direction of one US highway station. Nothing here applies to KMITL or Lat Krabang without local data and validation.
+
+**New: a browser app in [`web/`](web).** It runs the same tested models without a server and adds a separate study of traffic speed on main roads near KMITL. See [`docs/WEB_APP.md`](docs/WEB_APP.md).
+
+```bash
+python -m http.server 8123 --bind 127.0.0.1 --directory web   # then open http://127.0.0.1:8123
+```
 
 ## Results
 
@@ -34,7 +40,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Setup is tested on Windows only. Then, from the repository root:
+These steps run the original Streamlit app. Then, from the repository root:
 
 ```bash
 python -m scripts.setup_app               # download and check the data, train the models, about 1 minute
@@ -78,7 +84,7 @@ Later data is dropped when the file is loaded, so a step cannot see a period it 
 - The test year has 99.7% of its hours recorded and no flagged hours. Data with faulty sensors would be harder.
 - The models know nothing about crashes, roadworks or weather.
 - **User evidence is thin.** One person outside the project tried the app and understood the range, the missing-data message and the US limitation, but not which hour is less certain relative to its traffic ([findings](research/user_validation/findings_v1.md), [design decisions](research/user_validation/ux_requirements.md)). The current page and the CO₂e calculator have not been tested with anyone. The next session follows [`docs/user_validation.md`](docs/user_validation.md) (Thai).
-- There is no KMITL data. A request to the campus office is drafted but not sent ([`docs/OPRE_DATA_REQUEST_DRAFT.md`](docs/OPRE_DATA_REQUEST_DRAFT.md), Thai). `python -m deeptraffic.local_data FILE.csv` checks a file against the [proposed format](docs/KMITL_DATA_DICTIONARY.md) when one arrives.
+- There are no vehicle counts for KMITL, only average speeds of GPS-tracked vehicles nearby. A request to the campus office is drafted but not sent ([`docs/OPRE_DATA_REQUEST_DRAFT.md`](docs/OPRE_DATA_REQUEST_DRAFT.md), Thai). `python -m deeptraffic.local_data FILE.csv` checks a file against the [proposed format](docs/KMITL_DATA_DICTIONARY.md) when one arrives.
 - Normal traffic comes from 2012 to 2016, so it may lag later changes in traffic.
 
 The next step for the model is to test whether recent weather and the volume at T−2 improve winter and holiday intervals.
