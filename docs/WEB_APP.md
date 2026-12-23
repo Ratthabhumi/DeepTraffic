@@ -2,7 +2,7 @@
 
 `web/` is the product: ten pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
 
-**Status on 23 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The owner approved publishing.
+**Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The version with the image classifier was built from commit `42c2378` (PR 7). All 34 browser tests passed on the live address and every file in `web/` matched the repository. To go back, promote deployment `dpl_APhHZpxd3tkvMF43LBpmJEiWu59h` in Vercel.
 
 ## Why a second front end
 
@@ -75,7 +75,8 @@ SITE_URL=https://example.org/ npm run e2e                     # check a publishe
 | `deeptraffic.evaluate --verify` and `scripts.scene.evaluate --verify` | Both reproduced |
 | Lint and types | No errors |
 | Engine and file tests | 17 passed |
-| Browser tests in Chromium, including sideways scrolling and axe on the two new pages | 34 passed |
+| Browser tests in Chromium, including sideways scrolling and axe on the two new pages | 34 passed, locally and on the live site |
+| The same browser tests in Chromium, Firefox and WebKit on GitHub | Passed |
 
 | Check before the classifier, 23 December 2026, Linux | Result |
 |---|---|
