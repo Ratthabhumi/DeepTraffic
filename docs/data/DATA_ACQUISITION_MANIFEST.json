@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-22",
- "storage": "data/external/ (ignored by Git)",
+ "generated": "2026-12-23",
+ "storage": "<data dir>/raw, outside Git; see scripts/acquisition/paths.py",
  "files": [
   {
    "source": "tomtom",
@@ -245,7 +245,8 @@
    "license": "CC BY 4.0",
    "retrieved": "2026-12-22",
    "large": true,
-   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data",
+   "md5_publisher": "24bac95c6de37e378560fa08ed9bfb9d"
   },
   {
    "source": "dcrnn",
@@ -282,6 +283,313 @@
    "sha256": "8faedcf1bc7fecf011e6e7fb115307eb25afe2f8b69b657d6e425b96fb034c4c",
    "license": "CC BY-NC-SA 4.0",
    "retrieved": "2026-12-22"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202401.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202401.tar.bz2",
+   "bytes": 1086814265,
+   "sha256": "543196f38ef3ce5c77fad2d233191df26c0094c8345b09ce3d9ce5c78a93a03d",
+   "md5_publisher": "14627574234edb8b4019301bb985551a",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202402.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202402.tar.bz2",
+   "bytes": 1035135772,
+   "sha256": "1d154e8eb49094b4c651412adce50a0b72af36434df62f4101c893752881dd56",
+   "md5_publisher": "1b3f25a24b50f72060c85df3f3c27d29",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202403.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202403.tar.bz2",
+   "bytes": 1122943238,
+   "sha256": "b953a48171ab8cdb2d898ca2ed51634bc80d9a186fcc476546b61ea9de17319e",
+   "md5_publisher": "233981096991445e7580c438b144038c",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202404.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202404.tar.bz2",
+   "bytes": 1084277979,
+   "sha256": "32cbb5c9ace06f2887db967b67f2d671e18b97ac9551a8b65875b1d61f6c8d77",
+   "md5_publisher": "9b978e1782c73f7447090c0e862a1fcf",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202405.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202405.tar.bz2",
+   "bytes": 1137656744,
+   "sha256": "62b9584e567a2af40ad9a22b72202b523f2335df9a6bdafd8826ab47b368c5f1",
+   "md5_publisher": "4ca3a46e0fe785be3fd08694d25b0cc9",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202406.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202406.tar.bz2",
+   "bytes": 1117638432,
+   "sha256": "73be7519726918fc06b6f7e181bd9d81dd29bb50ef6d2d03cdcaa07bba1748a8",
+   "md5_publisher": "20ff70ea756a18097dc2cef10a8347d7",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202407.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202407.tar.bz2",
+   "bytes": 1170812140,
+   "sha256": "c569448526656d242aac30f664766391e02b030cc84499369390a5ecd69a37d6",
+   "md5_publisher": "7070ab481c583ee4ef7d4a9718cda3ad",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202408.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202408.tar.bz2",
+   "bytes": 1101418330,
+   "sha256": "48a95f2f241dc5c28825ce544d8b4b4b683822e92b8c2f590f5255c559a6a217",
+   "md5_publisher": "447adda029a45b1c609a9e48e882161d",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202409.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202409.tar.bz2",
+   "bytes": 973970410,
+   "sha256": "045b4f70956dfc71a7be428aa51ee34ae80435380a07fe392505410e3a8c06ed",
+   "md5_publisher": "477cded05b30f91e5f69c5996a37d8d2",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202410.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202410.tar.bz2",
+   "bytes": 1014905041,
+   "sha256": "475f28fb2eab8e87f08e88d6c8bf1eab9607fd808ee92b52af177ab410c2880b",
+   "md5_publisher": "154c6b337e7450bc86eb3769c2a706e0",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202411.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202411.tar.bz2",
+   "bytes": 1012730102,
+   "sha256": "aea4cfe2b20c4a489024694f879643c8313d9a2ba409f32c445f8ba2f2b3b7a0",
+   "md5_publisher": "ad6119819c96f59ad9db2f8c2d94b119",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202412.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202412.tar.bz2",
+   "bytes": 1094989079,
+   "sha256": "300c410c37594cff045f1c2ac6352e4526f061a92266be74c2c3cdad46f78b03",
+   "md5_publisher": "223276d4df9925056bceccbb229e861d",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202501.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202501.tar.bz2",
+   "bytes": 1113318748,
+   "sha256": "36f8d0c9918132fbb7ecc5c6128978691ccf1670c865015a65a98b51d8722164",
+   "md5_publisher": "6597cca034b3de41ae0e4595d85418bb",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202502.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202502.tar.bz2",
+   "bytes": 1226000184,
+   "sha256": "44a0764a2eb1774d85c83cad1518dc1ccf5f661f7700bd370c42c7fd6349ee90",
+   "md5_publisher": "692f4a08333ae586dba7880aabb52e0f",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202503.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202503.tar.bz2",
+   "bytes": 1343442964,
+   "sha256": "6440d8e3b3a18264b862db2203d336d1b7951e38d27b0be6a43feae5701fc6c8",
+   "md5_publisher": "02aea84fefc0cef3c03d93935d830969",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202504.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202504.tar.bz2",
+   "bytes": 1406224627,
+   "sha256": "4d89f95152f6999b86d0bdc90cd7b589b149a259be6812e46a576cd46fefdacd",
+   "md5_publisher": "4d32b55c2f45ffcc947381b59d2f99ab",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202505.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202505.tar.bz2",
+   "bytes": 1449190242,
+   "sha256": "6a0f9eb848c842b95ca3d022cc20effa8ff50cd78ec3ad9fb4fe5abc734c21aa",
+   "md5_publisher": "26b055b7a30c596f381118e7f4812f8a",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202506.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202506.tar.bz2",
+   "bytes": 1421074783,
+   "sha256": "86ba129abebceb5a44e72a74001cdbdc5ceaaa5fdd4b536afe72a943d1f2a163",
+   "md5_publisher": "46946e6e3e0e14d33ea8f9ac3e975979",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202507.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202507.tar.bz2",
+   "bytes": 1462964532,
+   "sha256": "51b392c3e1e0467e198b982359fa5c14d53cfa2a917acdaa5cbf33a87252833a",
+   "md5_publisher": "1cab2f6469694352965a9c705698fb08",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202508.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202508.tar.bz2",
+   "bytes": 1421100819,
+   "sha256": "58d700bbcfc8aef358b02af17d2b5d06fa940c94b6ff1f0ca1a97f0764a7aa38",
+   "md5_publisher": "451239bf37d986da40c412483b9dc988",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202509.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202509.tar.bz2",
+   "bytes": 1400722936,
+   "sha256": "cad2ace063e606bec6d8578959b1c0bdaaeadd625bd3eacfe53d71b0b8dad9ab",
+   "md5_publisher": "32ae4130020b48316d820d57b99e6a09",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202510.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202510.tar.bz2",
+   "bytes": 1447653080,
+   "sha256": "14bf93d9d24a8c8d904e570df9bf7ccdcb3f1f3a1dbfd30de22fd328d8d3674e",
+   "md5_publisher": "eab6e9a448c1755e7c598ad67f7f9c24",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "itic-probe",
+   "path": "itic/PROBE-202512.tar.bz2",
+   "url": "https://itic.longdo.com/opendata/probe-data/PROBE-202512.tar.bz2",
+   "bytes": 1609595936,
+   "sha256": "33c65b0e2591e45a94ecfa81cf399508d8c299f623a1f92417daf2aa94f34745",
+   "md5_publisher": "56f6eaf4bf03352302d951939b18a951",
+   "license": "CC BY 4.0",
+   "retrieved": "2026-12-23",
+   "large": true,
+   "note": "GPS traces with persistent vehicle IDs: never commit or share row-level data"
+  },
+  {
+   "source": "utd19-measurements",
+   "path": "utd19/utd19_u.csv",
+   "url": "https://www.research-collection.ethz.ch/server/api/core/bitstreams/e4a8f42a-15fb-42f0-9d1b-bbd1b01a4107/content",
+   "bytes": 6978610359,
+   "sha256": "35572c6f21b03b9653e6a93aea00fe711c70472e7ea60e8477c4be99bc243fd2",
+   "md5_publisher": "04d6bd3766239bbb4a8faab66a376ccd",
+   "license": "CC BY-NC-SA 4.0",
+   "retrieved": "2026-12-23",
+   "large": true
+  },
+  {
+   "source": "utd19",
+   "path": "utd19/detectors_public.csv",
+   "url": "https://www.research-collection.ethz.ch/server/api/core/bitstreams/c8b49420-4f45-4746-8844-777d3bf7ca11/content",
+   "bytes": 2583332,
+   "sha256": "6794bb40e89168fe4332f7963f3e5592327b05117bf19d2ea35c1ab813866450",
+   "md5_publisher": "2091539e8249dd10f1424a6edb19ba3d",
+   "license": "CC BY-NC-SA 4.0",
+   "retrieved": "2026-12-22"
+  },
+  {
+   "source": "utd19",
+   "path": "utd19/links.csv",
+   "url": "https://www.research-collection.ethz.ch/server/api/core/bitstreams/c23f6088-6cab-4a0f-9dce-044834e41ba5/content",
+   "bytes": 7530485,
+   "sha256": "b935c5bcdc0d949870bf8b3152e4cec0a55696d1fbe53c19261601b50fead35f",
+   "md5_publisher": "3e1f0ffbb6db03e97a22f80e9b83f198",
+   "license": "CC BY-NC-SA 4.0",
+   "retrieved": "2026-12-23"
   }
  ],
  "git_repositories": [
@@ -347,13 +655,6 @@
      "step_min": 60
     }
    ]
-  },
-  {
-   "source": "utd19",
-   "url": "https://www.research-collection.ethz.ch/server/api/core/bitstreams/e4a8f42a-15fb-42f0-9d1b-bbd1b01a4107/content",
-   "bytes": 6978610359,
-   "license": "CC BY-NC-SA 4.0",
-   "method": "24 range samples of 12 KB; full file NOT downloaded (about 19 KB/s observed)"
   }
  ],
  "not_downloaded": [
@@ -370,6 +671,19 @@
   {
    "source": "mot-catalog, bem",
    "status": "named in the brief text, not in the inspection list; not inspected"
+  }
+ ],
+ "query_snapshots": [
+  {
+   "source": "osm",
+   "path": "osm/roads-latkrabang.json",
+   "url": "https://overpass-api.de/api/interpreter",
+   "query": "[out:json][timeout:50];way[\"highway\"~\"motorway|trunk|primary|secondary|tertiary\"](13.65,100.70,13.85,100.90);out tags geom;",
+   "bytes": 1794694,
+   "sha256": "24744a53f976c0fe772c1ab9fd5aecf28b7e3067caff41c6cb7d64a513537150",
+   "license": "ODbL 1.0, OpenStreetMap contributors",
+   "retrieved": "2026-12-23",
+   "note": "live query: a later run returns newer map data and a different hash"
   }
  ]
 }

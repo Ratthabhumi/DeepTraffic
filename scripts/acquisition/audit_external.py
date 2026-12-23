@@ -1,6 +1,6 @@
 """Recompute the main figures in docs/data/DATASET_QUALITY_REPORT.md.
 
-  python scripts/acquisition/audit_external.py data/external
+  python scripts/acquisition/audit_external.py [folder]   # default: <data dir>/raw
 
 Needs pandas and h5py. Reads files only; parts whose files are absent are skipped.
 """
@@ -11,7 +11,9 @@ import zipfile
 import h5py
 import pandas as pd
 
-ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "data/external")
+from paths import data_dir
+
+ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else data_dir() / "raw")
 
 
 def read(path):
