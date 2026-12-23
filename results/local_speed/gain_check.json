@@ -1,0 +1,67 @@
+{
+ "validation": {
+  "hours": 2123,
+  "weekday_hour_mae": 3.1572,
+  "level_rule_7d_mae": 3.0938,
+  "level_rule_28d_mae": 3.1102
+ },
+ "test": {
+  "hours": 2176,
+  "weekday_hour_mae": 3.1671,
+  "level_rule_7d_mae": 2.9109,
+  "level_rule_28d_mae": 2.9125
+ },
+ "rule_chosen_on_validation": "7d",
+ "xgboost_gain": {
+  "over_weekday_hour": {
+   "kmh": 0.231,
+   "ci95_weeks": [
+    0.0942,
+    0.3985
+   ]
+  },
+  "over_level_rule": {
+   "kmh": -0.0253,
+   "pct": -0.8694,
+   "ci95_days": [
+    -0.0656,
+    0.0085
+   ],
+   "ci95_weeks": [
+    -0.0909,
+    0.0241
+   ],
+   "by_month": {
+    "2025-10": 0.0097,
+    "2025-11": 0.0169,
+    "2025-12": -0.0996
+   }
+  }
+ },
+ "fcnn_gain": {
+  "over_weekday_hour": {
+   "kmh": 0.2522,
+   "ci95_weeks": [
+    0.1252,
+    0.4141
+   ]
+  },
+  "over_level_rule": {
+   "kmh": -0.004,
+   "pct": -0.1389,
+   "ci95_days": [
+    -0.0493,
+    0.039
+   ],
+   "ci95_weeks": [
+    -0.0705,
+    0.0597
+   ],
+   "by_month": {
+    "2025-10": 0.0361,
+    "2025-11": 0.0532,
+    "2025-12": -0.0975
+   }
+  }
+ }
+}
