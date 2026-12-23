@@ -23,7 +23,8 @@ export function chart(draw, attributes = {}) {
   const paint = () => { if (width) fill(box, draw(width)); };
   new ResizeObserver(([entry]) => {
     const next = Math.floor(entry.contentRect.width);
-    if (next !== width) { width = next; paint(); }
+    // Drawing changes the height, so it waits a frame. Otherwise Safari reports a ResizeObserver loop.
+    if (next !== width) { width = next; requestAnimationFrame(paint); }
   }).observe(box);
   box.redraw = paint;
   return box;
