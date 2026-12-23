@@ -109,15 +109,17 @@ test("the two studies switch without sharing a unit", async ({ page }) => {
 test("the KMITL page forecasts, reveals and explains a gap", async ({ page }) => {
   await page.goto("./#/kmitl");
   await expect(verdict(page).locator(".number")).toHaveText("30");
-  await expect(verdict(page)).toContainText("24 to 37 km/h");
+  await expect(verdict(page)).toContainText("24 to 36 km/h");
   await expect(verdict(page)).not.toContainText("32.9");
   await page.getByRole("button", { name: "Reveal the measured speeds" }).click();
   await expect(verdict(page)).toContainText("Measured: 32.9 km/h. Inside the range.");
   await page.locator("#day").fill("2025-12-20");
+  await expect(verdict(page)).not.toContainText("in Dec 25");
+  await page.getByRole("radio", { name: "Weekday and hour average" }).check({ force: true });
   await expect(verdict(page)).toContainText("85.4% in Dec 25");
   await page.locator("#day").fill("2026-01-01");
   await expect(page.locator("#day-note")).toContainText("Choose a date from 2025-10-01 to 2025-12-31");
-  await page.goto("./#/kmitl?d=2025-10-16&h=0&m=previous_day"); // 15 October 00:00 had too few vehicles
+  await page.goto("./#/kmitl?d=2025-10-16&h=0"); // 15 October 00:00 had too few vehicles
   await expect(verdict(page)).toContainText("No forecast");
 });
 
