@@ -684,6 +684,17 @@
    "license": "ODbL 1.0, OpenStreetMap contributors",
    "retrieved": "2026-12-23",
    "note": "live query: a later run returns newer map data and a different hash"
+  },
+  {
+   "source": "osm",
+   "path": "osm/roads-latkrabang-minor.json",
+   "url": "https://overpass-api.de/api/interpreter",
+   "query": "[out:json][timeout:90];way[\"highway\"~\"^(unclassified|residential|living_street|service|road)$\"](13.70,100.75,13.79,100.82);out tags geom;",
+   "bytes": 3375187,
+   "sha256": "4dab7be3f107e802866439010febc03ad0382b93c1f7b32d37b3a2576032da1a",
+   "license": "ODbL 1.0, OpenStreetMap contributors",
+   "retrieved": "2026-12-23",
+   "note": "used only to explain GPS points that match no main road"
   }
  ]
 }
