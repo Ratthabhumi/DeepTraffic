@@ -1,17 +1,17 @@
 # Dataset quality report
 
-Measured on 2026-12-22 from the files in the [manifest](DATA_ACQUISITION_MANIFEST.json). Source links and licences are in the [inventory](DATA_SOURCE_INVENTORY.md). "KMITL area" is the box 13.715-13.775 N, 100.765-100.805 E.
+Measured on 2026-12-22 and 2026-12-23 from the files in the [manifest](DATA_ACQUISITION_MANIFEST.json). Source links and licences are in the [inventory](DATA_SOURCE_INVENTORY.md). "KMITL area" is the box 13.715-13.775 N, 100.765-100.805 E.
 
 ## Summary
 
 | Dataset | Target type | Rows | Dates | Interval | Missing | Duplicates | Chronological split possible? |
 |---|---|---|---|---|---|---|---|
-| iTIC probe, 2025-11 | Point speed | 72,647,359 | 2025-11, 30 daily files (archive: 2017-01 to 2025-12) | About 1-3 min per vehicle | 218,741 invalid GPS fixes, 31 malformed lines | 0 exact in 2 days checked; 833 and 668 repeated vehicle-time pairs | Yes, after hourly aggregation |
+| iTIC probe, 2024-01 to 2025-12 | Point speed | 1.59 billion | 24 months, 731 daily files (archive: 2017-01 to 2025-12) | About 1-3 min per vehicle | 0.24-0.32% invalid GPS fixes a month | 0.05-0.07% exact duplicates in the Lat Krabang area | Yes, after hourly aggregation |
 | iTIC link speeds, samples | Link speed and level | See below | Archive: 2017-01 to 2023-07 | 10 min | 17-55% of link-hours on Chalong Krung Road | 0 exact in the sampled roads | Yes, with gap handling |
 | TomTom Bangkok | City speed, congestion, travel time | 4,344 | 2025-01-01 to 2025-06-30 | 1 hour | 0% | 0 | Short only: 181 days |
 | METR-LA | Speed | 34,272 × 207 sensors | 2012-03-01 to 2012-06-27 | 5 min | 8.11% zeros, normally treated as missing | 0 | Yes |
 | PEMS-BAY | Speed | 52,116 × 325 sensors | 2017-01-01 to 2017-06-30 | 5 min | 12 missing timestamps, 0.003% zeros | 0 | Yes |
-| UTD19 | Flow (veh/h per lane), occupancy, some speed | About 170 million (publisher's figure) | Varies by city | 3-5 min in most samples, 1 hour in Paris | Not measured | Not measured | Likely for long cities, not verified |
+| UTD19 | Flow (veh/h per lane), occupancy, some speed | 134,380,371 | 1 to 365 days by city, 2008 to 2018 | 3-5 min in most cities, 15 min or 1 hour in some | See below | 304,287 repeated keys found, 97% in Augsburg | Lucerne and Paris only for a year-long split |
 | Highways plaza counts | **Vehicle count** | 1,554 | 2017-01 to 2025-12 | 1 month | 0% after one blank row | 0 | No, for hourly use |
 | Highways AADT | Average daily count by class | About 2,700 a year | 2017 to 2025 | 1 year | 0% (2024 file has 2,130 blank rows) | 0 | No |
 | Highways density index | Density and level | 18,965 | 2017 to 2025 | 1 year | 3 missing names | 0 | No |
@@ -27,7 +27,7 @@ These quantities are different things: a count or flow says how many vehicles pa
 
 | Dataset | Finding |
 |---|---|
-| iTIC probe | **Yes, measured.** All 720 hours of November 2025 have at least 5 moving vehicles in the KMITL area; 96.4% have 10 or more; the median is 26 |
+| iTIC probe | **Yes, measured over 24 months.** 98.4% of hours have at least 5 moving vehicles in the KMITL area; the monthly median is 19 to 29 vehicles an hour |
 | iTIC link speeds | **Yes, measured.** Links are named for Chalong Krung, Luang Phaeng, Khum Klao, Rom Klao and Soi Chaokhun Thahan; coordinates come from the location table |
 | Highways plaza counts | **Yes.** Lat Krabang plaza on Motorway 7, 108 of 108 months, 855,902 to 1,832,906 vehicles a month |
 | BMA congestion list | **Yes.** 5 entries in Lat Krabang district, one at Chaokhun Thahan / Chalong Krung |
@@ -36,15 +36,68 @@ These quantities are different things: a count or flow says how many vehicles pa
 | TomTom Bangkok | Not separable: one city-wide value |
 | BMA travel time | No Lat Krabang road among the 51 |
 
-## iTIC probe, November 2025
+## iTIC probe, January 2024 to December 2025
 
-- Fields: vehicle ID, GPS valid flag, latitude, longitude, time (GMT+7), speed, heading, for-hire light, engine status. No header row.
-- About 3,900 vehicles a day nationwide in the two days checked. About 63% of points have zero speed, so parked vehicles must be removed before averaging.
-- 3,000-3,400 points a day carry a date other than the file's date, and a few hours far outside the month appear (as early as 2006). Filter on the timestamp.
-- Hourly mean speed in the KMITL area falls to about 33 km/h at 17:00-18:00 and rises to about 43 km/h at night (medians by hour). The correlation with the same hour one day earlier is 0.37, and one week earlier 0.32. The signal is there but noisy.
-- **A single road is much thinner.** Within 100 m of the straight line between location points on Chalong Krung Road, the two days checked had 1 to 11 moving vehicles an hour, with some hours empty. An area average is supportable; a road-level hourly forecast is not yet.
-- The box mixes the motorway with local roads, so its mean speed also moves with the mix of roads driven.
-- The vehicles are those carrying trackers, such as taxis and trucks. They are not a random sample of traffic.
+All 24 archives match iTIC's published MD5 sums. All 731 daily files are present. Fields: vehicle ID, GPS valid flag, latitude, longitude, time (GMT+7), speed, heading, for-hire light, engine status. No header row.
+
+### Coverage of the KMITL area
+
+| Check | Result |
+|---|---|
+| Hours with 5 or more moving vehicles | 98.4% of 17,544 |
+| Worst month | 96.8% (2024-10) |
+| Hours with 10 or more, 20 or more | 88.4%, 58.3% |
+| Weakest hours of the day | 02:00 (88.0%) and 03:00 (89.1%) |
+| Longest gap | 22 hours, 2025-08-29 from 00:00, with no vehicle at all |
+
+By year, usable hours run from 96.8% to 98.2% a month in 2024, and from 96.9% to 100% in 2025.
+
+### Area level against road level
+
+Points were matched to OpenStreetMap roads within 25 m. Hours need 5 or more moving vehicles.
+
+| Target | Usable hours | Worst month | Mean speed (SD) | Weekday-hour average explains |
+|---|---|---|---|---|
+| Whole box | 98.4% | 96.8% | 46.1 (7.5) km/h | 18% |
+| Local roads (box without Motorway 7) | 96.7% | 93.3% | 32.8 (5.2) | 48% |
+| Lat Krabang Road | 88.5% | 77.8% | 25.3 (6.4) | 57% |
+| Lat Krabang Road, 06:00-22:59 | 96.6% | 90.0% | 23.1 (5.1) | 32% |
+| Chalong Krung Road | 63.6% | 52.2% | 34.0 (6.0) | 39% |
+| Chao Khun Thahan Road | 51.0% | 39.9% | | |
+| Luang Phaeng Road | 14.8% | 2.8% | | |
+
+An area average is supportable. Among single roads only Lat Krabang Road comes close, and only by day. "Explains" is R² measured on the same data. It describes the series and is not evidence of forecasting skill.
+
+**How these speeds were computed.** Every speed in this table except the whole box is an average over GPS points, so vehicles that report more often weigh more. "Local roads" means every point not matched to Motorway 7, including points matched to no named road. Both are fine for screening, but a forecast target needs equal weight per vehicle and an explicit road class.
+
+**Motorway mixing.** The whole-box speed correlates 0.57 with the share of points on Motorway 7. Much of its movement is therefore a change in which road was sampled.
+
+### Is the hourly average stable?
+
+Each hour's vehicles were split at random into halves (20 repeats, hours with 6 or more vehicles) and the two averages compared. 1 would mean no sampling noise. This measures how consistent the hourly estimate is. It is not a proven upper limit on forecast R².
+
+| Month | Whole box | Local roads | Lat Krabang Road | Chalong Krung Road |
+|---|---|---|---|---|
+| 2024-03 | 0.29 | 0.46 | 0.70 | 0.43 |
+| 2024-09 | 0.25 | 0.46 | 0.62 | 0.35 |
+| 2025-03 | 0.23 | 0.39 | 0.58 | 0.29 |
+| 2025-11 | 0.28 | 0.55 | 0.66 | 0.42 |
+
+These are estimates from four months. The local-road series also repeats well from day to day (correlation 0.53 at 24 hours, 0.52 at 168 hours).
+
+### Changes in the fleet
+
+- The national fleet grew from 3,428 vehicles in January 2024 to 4,286 in December 2025. Vehicles seen in the KMITL box went from 1,760 to 2,129.
+- Between 69% and 80% of one month's vehicles in the box return the next month.
+- Vehicles that show a for-hire light at some point fell from 75% to 63% of those in the box. Their local speed was 1.4 to 2.3 km/h higher than the others in the four sampled months, so the fleet change can move the average a little.
+- Local-road speed averaged 32.2 km/h in 2024 and 33.3 in 2025; Lat Krabang Road 23.9 and 26.5. This audit cannot separate real change from fleet change.
+
+### Cleaning needed
+
+- 60-70% of points have zero speed. Parked vehicles must be removed before averaging; this also removes vehicles stopped in a jam, so averages lean high in heavy congestion.
+- About 0.1% of points carry a date other than the file's date. Filter on the timestamp.
+- Speeds above 160 km/h are rare (4 to 21 points a month in the area) and were removed.
+- A README inside each archive must not be read as data. The earlier November figure of 31 malformed lines was that file.
 
 ## iTIC link speeds near KMITL
 
@@ -74,7 +127,23 @@ Fields: region, time, speed, free-flow speed, congestion level, travel time per 
 
 METR-LA zeros are normally treated as missing. The PEMS-BAY gap is one missing hour on a regular 5-minute grid.
 
-**UTD19 was sampled, not audited.** Twenty-four range requests of 12 KB across the file showed 12 cities, with readings dated from 2008 to 2017. The manual defines flow as vehicles per hour, adjusted to one lane. Lucerne samples run from January to September 2015, which suggests a long series. The error flag must be handled. Row counts, gaps and duplicates are unknown.
+### UTD19, full file
+
+The 6.98 GB file matches ETH's published MD5 and was read in chunks.
+
+- **Size differs from the manual.** The file has 134,380,371 rows and 39 cities; the manual states 169,032,955 rows and 40 cities. Tokyo has 1,887 detectors in the detector list but no measurements. Los Angeles is spelled differently in the two files.
+- **Most cities are short.** Only Lucerne (365 days), Paris (336), Hamburg (105) and Toronto (61) have 60 days or more. Seventeen have 10 days or fewer.
+- **Variables.** Flow is vehicles per hour per lane; occupancy is time a detector is covered. Speed is missing entirely in most cities. Melbourne, Utrecht, Innsbruck and Birmingham have no occupancy.
+- **Links.** 20,466 of 23,021 detectors with a link ID match the links file. The links file fetched on 2026-12-22 was incomplete; it was replaced and now has the 140,858 points the manual states.
+
+| City | Days | Step | Detectors | Rows present against a full grid | Flagged as error |
+|---|---|---|---|---|---|
+| Lucerne | 365 (2015) | 3 min | 158 | 97.1% | 33.7% |
+| Paris | 336 (2016) | 1 hour | 208 | 92.3% | 6.9% |
+| Hamburg | 105 (2016) | 3 min | 418 | 96.9% | 48.5% |
+| Toronto | 61, spread over 153 | 15 min | 188 | 94.7% | 27.0% |
+
+In Lucerne the flags are most common at night (57% at 04:00, 25% by day). After removing flagged readings, 46 of 158 detectors have a usable hourly value (15 or more of 20 readings) in at least 80% of the year, and 5 in at least 90%. The flag needs a stated rule before use, because dropping every flagged reading removes many quiet night hours.
 
 ## Yearly road counts
 
