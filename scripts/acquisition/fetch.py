@@ -1,10 +1,10 @@
 """Download the files listed in docs/data/DATA_ACQUISITION_MANIFEST.json and check them.
 
-  python scripts/acquisition/fetch.py --dest data/external            # download + verify
-  python scripts/acquisition/fetch.py --dest data/external --verify   # verify only
-  python scripts/acquisition/fetch.py --dest data/external --only tomtom doh
+  python scripts/acquisition/fetch.py            # download + verify
+  python scripts/acquisition/fetch.py --verify   # verify only
+  python scripts/acquisition/fetch.py --only tomtom doh
 
-Files go outside Git (data/ is ignored). Entries with "large": true are skipped
+Files go to <data dir>/raw, outside Git (see paths.py), unless --dest says otherwise. Entries with "large": true are skipped
 unless named with --only. Uses the standard library only.
 """
 import argparse
@@ -13,6 +13,8 @@ import json
 import pathlib
 import sys
 import urllib.request
+
+from paths import data_dir
 
 MANIFEST = pathlib.Path(__file__).parents[2] / "docs" / "data" / "DATA_ACQUISITION_MANIFEST.json"
 
@@ -37,7 +39,7 @@ def download(url, path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dest", type=pathlib.Path, required=True)
+    ap.add_argument("--dest", type=pathlib.Path, default=data_dir() / "raw")
     ap.add_argument("--only", nargs="*", help="source ids")
     ap.add_argument("--verify", action="store_true", help="check existing files, download nothing")
     a = ap.parse_args()
