@@ -8,5 +8,5 @@ export default defineConfig({
   use: { baseURL: live ?? "http://127.0.0.1:8124/", locale: "en-US" },
   // CI also runs the Firefox and WebKit (Safari) engines. Locally, install them first and set ALL_BROWSERS=1.
   projects: (process.env.CI || process.env.ALL_BROWSERS ? ["Desktop Chrome", "Desktop Firefox", "Desktop Safari"] : ["Desktop Chrome"]).map((name) => ({ name, use: { browserName: devices[name].defaultBrowserType } })),
-  webServer: live ? undefined : { command: "python3 -m http.server 8124 --bind 127.0.0.1 --directory web", stderr: "ignore", url: "http://127.0.0.1:8124/" },
+  webServer: live ? undefined : { command: `${process.platform === "win32" ? "python" : "python3"} tests/web/serve.py`, url: "http://127.0.0.1:8124/" },
 });
