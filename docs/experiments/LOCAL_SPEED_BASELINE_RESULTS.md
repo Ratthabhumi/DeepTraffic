@@ -63,4 +63,4 @@ About **61% of the squared test error is sampling noise in the observed hourly m
 | Coverage 87-93%, no month under 85% | 89.1%, lowest 85.4% | Yes, narrowly |
 | Reliability after removing the pattern above 0.10 | 0.20 at the low end | Yes |
 
-**Decision: CONDITIONAL GO for one controlled trial of XGBoost and FCNN.** Expect a small gain at best. Models must be chosen on validation, use the same hours and splits, and answer the December drift. If neither beats the weekday-hour average clearly, the average stays. No model has been trained on this data.
+**Decision: CONDITIONAL GO for one controlled trial of XGBoost and FCNN.** Expect a small gain at best. Models must be chosen on validation, use the same hours and splits, and answer the December drift. If neither beats the weekday-hour average clearly, the average stays. The trial has since been run: [LOCAL_SPEED_MODEL_TRIAL.md](LOCAL_SPEED_MODEL_TRIAL.md).

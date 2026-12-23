@@ -2,10 +2,12 @@
 
   python scripts/local_speed/models.py --stage validation   # choose settings, never reads test
   python scripts/local_speed/models.py --stage final        # refit, calibrate, score test
+  python scripts/local_speed/models.py --stage explain      # where the gain comes from
 
 Follows docs/experiments/LOCAL_SPEED_MODEL_TRIAL.md. Reads results/local_speed/hourly.csv,
 so it runs without the GPS archive. Needs numpy, pandas, xgboost and torch (CPU).
-Writes model_selection.json, models.json, test_predictions.csv and forecast_table.json there.
+Writes model_selection.json, models.json, test_predictions.csv,
+forecast_table.json, fcnn.json (network weights) and gain_check.json there.
 """
 import argparse
 import json
@@ -250,6 +252,8 @@ def final(y, vehicles, chosen):
     ok = [m for m in ("xgboost", "fcnn") if result["models"][m]["qualifies_before_reproduction_check"]]
     winner = min(ok, key=lambda m: chosen[m]["chosen"]["mae"]) if ok else "weekday_hour"
     result["selected"] = winner
+    result["selected_reason"] = (f"qualified: {', '.join(ok)}; lowest validation MAE among them" if ok
+                                 else "no model met every criterion, so the weekday-hour average stays")
     head_to_head = (f.fcnn[ta.index] - ta).abs() - (f.xgboost[ta.index] - ta).abs()
     result["fcnn_minus_xgboost_mae"] = {"kmh": head_to_head.mean(), "ci95": day_bootstrap(head_to_head, rng)}
     result["xgboost_importance"] = dict(sorted(zip(x.columns, trees.feature_importances_.astype(float)), key=lambda t: -t[1]))
@@ -264,7 +268,42 @@ def final(y, vehicles, chosen):
         low, high = (pd.Series(result["models"][m]["ranges"]["fixed_half_width"], index),) * 2 if result["selected_range"] == "fixed" else (
             s.reindex(index) for s in range_for(m, index))
         out[f"{m}_forecast"], out[f"{m}_low"], out[f"{m}_high"] = f[m][index], f[m][index] - low, f[m][index] + high
-    return result, out, table, constant, round(seconds, 1)
+    network = {"inputs": list(x.columns), "mean": scale.mean.to_list(), "sd": scale.sd.to_list(), "activation": "relu",
+               "adds_to": "weekday_hour", "half_width": result["models"]["fcnn"]["ranges"]["fixed_half_width"],
+               "networks": [[{"weight": l.weight.detach().numpy().astype(float).tolist(), "bias": l.bias.detach().numpy().astype(float).tolist()}
+                             for l in (*n.hidden, n.out)] for n in nets]}
+    return result, out, table, constant, round(seconds, 1), network
+
+
+def explain(y, vehicles):
+    """After the trial: is the gain more than following the recent speed level? Not a candidate.
+
+    The level rule adds one number to the weekday-hour average: how far the mean of the last
+    N days (known 24 h earlier) sits from the mean of the fitting period.
+    """
+    p = pd.read_csv(RESULTS / "test_predictions.csv", index_col=0, parse_dates=True)
+    rng, out = np.random.default_rng(SEED), {}
+    for name, first in (("validation", "train"), ("test", "validation")):
+        table, constant = fit(y.loc[SPLITS["train"][0]:SPLITS[first][1]])
+        x = features(y, vehicles, part(y, name).index, table)
+        a = part(y, name)[x.notna().all(axis=1)].dropna()
+        x, base = x.loc[a.index], (x.weekday_hour[a.index] - a).abs()
+        out[name] = {"hours": len(a), "weekday_hour_mae": base.mean()}
+        for days in ("7d", "28d"):
+            out[name][f"level_rule_{days}_mae"] = (x.weekday_hour + x[f"level_{days}"] - constant - a).abs().mean()
+        if name == "test":
+            rule = min(("7d", "28d"), key=lambda d: out["validation"][f"level_rule_{d}_mae"])
+            simple = (x.weekday_hour + x[f"level_{rule}"] - constant - a).abs()
+            out["rule_chosen_on_validation"] = rule
+            week = lambda d: d.set_axis(d.index.to_period("W").start_time)   # resample whole weeks
+            for m in ("xgboost", "fcnn"):
+                err = (p[f"{m}_forecast"][a.index] - a).abs()
+                out[f"{m}_gain"] = {
+                    "over_weekday_hour": {"kmh": (base - err).mean(), "ci95_weeks": day_bootstrap(week(base - err), rng)},
+                    "over_level_rule": {"kmh": (simple - err).mean(), "pct": 100 * (1 - err.mean() / simple.mean()),
+                                        "ci95_days": day_bootstrap(simple - err, rng), "ci95_weeks": day_bootstrap(week(simple - err), rng),
+                                        "by_month": (simple - err).groupby(a.index.strftime("%Y-%m")).mean().to_dict()}}
+    return out
 
 
 def dump(name, value):
@@ -282,9 +321,13 @@ def main(stage):
         print(dump("model_selection.json", select(h.speed, h.vehicles)))
         return
     chosen = json.loads((RESULTS / "model_selection.json").read_text())
-    result, out, table, constant, seconds = final(h.speed, h.vehicles, chosen)
+    if stage == "explain":
+        print(dump("gain_check.json", explain(h.speed, h.vehicles)))
+        return
+    result, out, table, constant, seconds, network = final(h.speed, h.vehicles, chosen)
     print(dump("models.json", result), f"\ntraining took {seconds} s")
     out.rename_axis("hour").round(2).to_csv(RESULTS / "test_predictions.csv", lineterminator="\n")
+    (RESULTS / "fcnn.json").write_text(json.dumps(json.loads(json.dumps(network), parse_float=lambda s: float(f"{float(s):.8g}"))) + "\n", newline="\n")
     dump("forecast_table.json", {
         "fitted_on": [SPLITS["train"][0], SPLITS["validation"][1]], "unit": "km/h", "constant": constant,
         "weekday_hour": {str(d): [float(table[d, i]) for i in range(24)] for d in range(7)}, "weekday_0": "Monday"})
@@ -292,5 +335,5 @@ def main(stage):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stage", choices=["validation", "final"], required=True)
+    ap.add_argument("--stage", choices=["validation", "final", "explain"], required=True)
     main(ap.parse_args().stage)
