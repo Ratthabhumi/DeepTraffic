@@ -138,3 +138,10 @@ def test_splits_are_ordered_and_do_not_overlap(series):
 def test_conformal_width():
     assert baselines.half_width(range(1, 100)) == 90
     assert baselines.half_width([1, 2, 3]) == float("inf")
+
+
+def test_noise_share():
+    i = pd.date_range("2025-10-01", periods=4, freq="h")
+    y = pd.Series([30., 32., 34., 36.], i)
+    got = baselines.noise_share(y + 2, y, pd.Series(1., i))
+    assert (got["mse"], got["share"], got["bias_by_month"]) == (4, .25, {"2025-10": 2})
