@@ -16,7 +16,9 @@ Facts below come from [`results/scene/dataset.json`](../../results/scene/dataset
 
 - The dataset is published under the **GNU Free Documentation License 1.3**. Commercial use is allowed. Copies and modified versions must stay under the same licence. For that reason no dataset picture is in this repository or on the site.
 - The camera pictures come from LTA through data.gov.sg under the [Singapore Open Data Licence](https://data.gov.sg/open-data-licence), which allows commercial use with attribution.
-- **Open question before selling the project:** whether weights trained on GFDL material count as a modified version is not settled law. This is a note, not legal advice. Training again on pictures taken straight from data.gov.sg, with our own labels, would avoid the question.
+- **Open questions before selling the project.** These are notes, not legal advice.
+  - Whether weights trained on GFDL material count as a modified version is not settled. Training again on pictures taken straight from data.gov.sg, with our own labels, would avoid the question.
+  - Both networks start from torchvision weights trained on ImageNet. The torchvision code is BSD licensed, but ImageNet offers its pictures for non-commercial research. Many companies use such weights; a buyer may still ask.
 - The three example pictures in `web/samples/` come from data.gov.sg, not from the dataset. They are unlabelled.
 
 ## From five levels to three classes

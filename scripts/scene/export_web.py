@@ -3,11 +3,12 @@
     python -m scripts.scene.export_web
 
 Weights are stored as 16-bit floats and widened to 32 bits when loaded, which halves
-the download. The export stops unless ONNX Runtime gives the published answer for
-every test image. Models go to web/models/ (not in Git); configs/scene_web.json holds
+the download. The export reruns every test image and stops if an answer changes, except
+where the two best classes were within 0.01 of each other. Models go to web/models/ (not in Git); configs/scene_web.json holds
 their hashes and scripts/fetch_web_assets.mjs downloads them for a deployment.
 """
 
+import collections
 import csv
 import hashlib
 import json
@@ -24,6 +25,7 @@ from scripts.scene.train import CHECKPOINTS
 
 WEB = ROOT / "web"
 RELEASE = "https://github.com/Ratthabhumi/DeepTraffic/releases/download/scene-models-v1"
+NEAR_TIE = 0.01  # rounding to 16 bits moves a probability by up to 0.007
 LOCK = ROOT / "configs" / "scene_web.json"
 
 
@@ -55,7 +57,9 @@ def main():
     with open(OUT / "test_predictions.csv", encoding="utf-8") as f:
         published = list(csv.DictReader(f))
     with open(OUT / "manifest.csv", encoding="utf-8") as f:
-        where = {r["file"]: IMAGES / r["original_split"] / r["original_label"] / r["file"] for r in csv.DictReader(f)}
+        manifest = list(csv.DictReader(f))
+    where = {r["file"]: IMAGES / r["original_split"] / r["original_label"] / r["file"] for r in manifest}
+    heavy = collections.Counter(r["camera"] for r in manifest if r["split"] == "test_new_cameras" and r["label"] == "heavy")
     lock = json.loads(LOCK.read_text(encoding="utf-8")) if LOCK.exists() else {"files": {}}
     (WEB / "models").mkdir(exist_ok=True)
     samples = sorted((WEB / "samples").glob("*.jpg"))
@@ -80,13 +84,16 @@ def main():
         temperature = test["models"][name]["temperature"]
         predict = lambda p: softmax(session.run(None, {"image": normalise(load_square(p)[None])})[0][0] / temperature)  # noqa: E731
         rows = [r for r in published if r["model"] == name]
-        difference = 0.0
+        difference, changed = 0.0, 0
         for r in rows:
             p = predict(where[r["file"]])
             if CLASSES[int(p.argmax())] != r["predicted"]:
-                raise SystemExit(f"{name}: the browser file changes the answer for {r['file']}")
-            difference = max(difference, max(abs(p[i] - float(r[c])) for i, c in enumerate(CLASSES)))
-        print(f"{name}: {len(rows)} test answers match, largest probability difference {difference:.4f}, {len(data) / 1e6:.1f} MB")
+                second, first = sorted(float(r[c]) for c in CLASSES)[1:]
+                if first - second > NEAR_TIE:
+                    raise SystemExit(f"{name}: the browser file changes the answer for {r['file']}")
+                changed += 1
+            difference = max(difference, *(float(abs(p[i] - float(r[c]))) for i, c in enumerate(CLASSES)))
+        print(f"{name}: {len(rows) - changed} of {len(rows)} test answers match, largest probability difference {difference:.4f}, {len(data) / 1e6:.1f} MB")
 
         for key in [k for k in lock["files"] if k.startswith(f"web/models/{name}-")]:
             del lock["files"][key]
@@ -97,12 +104,12 @@ def main():
             "history": [{k: h[k] for k in ("stage", "epoch", "train_loss", "val_loss", "val_macro_f1")} for h in trained["history"]],
             "pretrained": trained["pretrained"], "trained_in_stage2": trained["parameters_trained_in_stage2"],
             "samples": {s.stem: [round(float(v), 4) for v in predict(s)] for s in samples},
-            "largest_probability_difference": round(difference, 4),
+            "largest_probability_difference": round(difference, 4), "near_ties_changed": changed,
         }
     LOCK.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8", newline="\n")
     dataset = json.loads((OUT / "dataset.json").read_text(encoding="utf-8"))
     site = {"classes": CLASSES, "size": SIZE, "mean": CONFIG["preprocess"]["mean"], "std": CONFIG["preprocess"]["std"], "samples": [s.name for s in samples],
-            "models": models, "test": test, "dataset": dataset, "train": CONFIG["train"]}
+            "models": models, "test": test, "dataset": dataset, "new_camera_heavy_from_one_camera": max(heavy.values()), "train": CONFIG["train"]}
     out = WEB / "data" / "scene.json"
     out.write_text(json.dumps(site, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     accepted = ROOT / "configs" / "web_artifacts.json"
