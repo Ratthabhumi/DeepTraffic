@@ -82,7 +82,7 @@ After publishing again, run the browser tests with `SITE_URL` and open the page 
 - `volume.bin`: hourly totals from a public sensor. UCI, CC BY 4.0.
 - `local.json`: hour, mean speed, number of vehicles, scores and network weights. No position, vehicle ID or road. Hours with fewer than 5 vehicles have no speed. iTIC, CC BY 4.0.
 - The page sets no cookie and sends nothing about the visitor. It stores the chosen language in the browser.
-- Fonts: SIL Open Font License, texts in `web/fonts/`. The source code has no licence yet; the owner decides.
+- Fonts: SIL Open Font License, texts in `web/fonts/`. The source code is all rights reserved, see [`LICENSE`](../LICENSE).
 
 ## Limits
 

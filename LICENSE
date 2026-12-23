@@ -1,0 +1,19 @@
+Copyright (c) 2026 Ratthabhumi Peansukmanee. All rights reserved.
+
+The source code and documentation in this repository may be viewed on GitHub,
+and forked there as GitHub's Terms of Service allow. No other permission is
+granted. You may not use, copy, modify, publish, distribute, sublicense or sell
+any part of them without prior written permission from the copyright holder.
+
+This notice does not cover third-party material, which stays under its owners'
+terms:
+
+- Metro Interstate Traffic Volume dataset (UCI, J. Hogue): CC BY 4.0
+- Probe data (iTIC Foundation): CC BY 4.0
+- Road data (c) OpenStreetMap contributors: ODbL
+- Archivo and Anuphan fonts: SIL Open Font License, see web/fonts/
+- Any other third-party data, software or text referenced or included here
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
