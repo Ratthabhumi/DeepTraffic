@@ -1,0 +1,69 @@
+{
+  "source": "https://www.kaggle.com/datasets/rahat52/traffic-density-singapore",
+  "zip_sha256": "ad75df3e1145ab73cf7b4de274562703807301c2046147d84d9d73105a272cdb",
+  "files_in_download": 4038,
+  "removed": {
+    "not a traffic camera frame (web pictures in other sizes)": 102,
+    "extra copy of an identical image": 161,
+    "identical image filed under two different classes": 6
+  },
+  "used": 3769,
+  "identical_images_across_the_original_splits": 104,
+  "class_map": {
+    "Empty": "free_flow",
+    "Low": "free_flow",
+    "Medium": "moderate",
+    "High": "heavy",
+    "Traffic Jam": "heavy"
+  },
+  "original_labels_used": {
+    "Empty": 1320,
+    "High": 443,
+    "Low": 1058,
+    "Medium": 784,
+    "Traffic Jam": 164
+  },
+  "splits": {
+    "train": {
+      "images": 2011,
+      "cameras": 58,
+      "scenes": 1533,
+      "classes": {
+        "free_flow": 1268,
+        "moderate": 423,
+        "heavy": 320
+      }
+    },
+    "val": {
+      "images": 503,
+      "cameras": 39,
+      "scenes": 374,
+      "classes": {
+        "free_flow": 317,
+        "moderate": 106,
+        "heavy": 80
+      }
+    },
+    "test": {
+      "images": 503,
+      "cameras": 40,
+      "scenes": 385,
+      "classes": {
+        "free_flow": 317,
+        "moderate": 105,
+        "heavy": 81
+      }
+    },
+    "test_new_cameras": {
+      "images": 752,
+      "cameras": 17,
+      "scenes": 554,
+      "classes": {
+        "free_flow": 476,
+        "moderate": 150,
+        "heavy": 126
+      }
+    }
+  },
+  "largest_scene": 40
+}

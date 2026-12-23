@@ -1,0 +1,9 @@
+# Extra packages for training and exporting the image classifiers (scripts/scene). The site and the app do not need them.
+#   uv pip install -r requirements-scene.txt --index-strategy unsafe-best-match
+-r requirements.txt
+torchvision==0.29.2
+onnx==1.24.0
+onnxruntime==1.32.0
+onnxscript==0.7.2
+opencv-python-headless==5.1.0.95
+matplotlib==3.11.2
