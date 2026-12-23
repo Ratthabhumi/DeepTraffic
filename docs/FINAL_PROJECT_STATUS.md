@@ -38,10 +38,9 @@ Both are in the browser app at <https://deeptraffic.vercel.app> ([details](WEB_A
 
 ## Release checklist, for the owner
 
-1. Merge [PR 2](https://github.com/Ratthabhumi/DeepTraffic/pull/2) into `main` with **Create a merge commit**. A squash makes the later PRs conflict.
-2. Point [PR 3](https://github.com/Ratthabhumi/DeepTraffic/pull/3) at `main` and merge it the same way. Then [PR 4](https://github.com/Ratthabhumi/DeepTraffic/pull/4).
-3. Point [PR 5](https://github.com/Ratthabhumi/DeepTraffic/pull/5) at `main` and merge it the same way. It contains all of [PR 1](https://github.com/Ratthabhumi/DeepTraffic/pull/1), so PR 1 needs no merge of its own.
-4. Publish again if the live site is older than `main`, then run the browser tests against it ([steps](WEB_APP.md#publish)).
-5. Back up `models/models.pkl`.
-6. Choose a licence for the source code, or leave it unlicensed as the README says.
-7. Run the user test before sharing the link widely.
+Done on 23 December 2026: PRs 1 to 5 are merged into `main`, the web checks pass there, and the live site serves the same files. The source code is all rights reserved ([`LICENSE`](../LICENSE)).
+
+Still open:
+
+1. Back up `models/models.pkl`.
+2. Run the user test before sharing the link widely.
