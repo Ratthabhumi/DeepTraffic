@@ -15,6 +15,16 @@
       "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.wasm",
       "bytes": 14848852,
       "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+    },
+    "web/models/resnet50-2ffa03e2.onnx": {
+      "url": "https://github.com/Ratthabhumi/DeepTraffic/releases/download/scene-models-v1/resnet50-2ffa03e2.onnx",
+      "bytes": 47204059,
+      "sha256": "2ffa03e21d827ae6d1740a9b369d53e133681196bc673b0815448d4400d251a6"
+    },
+    "web/models/efficientnet_b0-01218970.onnx": {
+      "url": "https://github.com/Ratthabhumi/DeepTraffic/releases/download/scene-models-v1/efficientnet_b0-01218970.onnx",
+      "bytes": 8594754,
+      "sha256": "012189700aa40030ea8c98cb517c8987fba745757b06d2aeafcb8a6a4d1d4d85"
     }
   }
 }

@@ -1,5 +1,5 @@
 import { C, bars, chart, hourLines, legend, path, scale } from "../charts.js";
-import { L, clock, day, fill, h, int, link, modelName, pct, reducedMotion, s } from "../ui.js";
+import { L, clock, cnnName, day, fill, h, int, link, modelName, pct, reducedMotion, s } from "../ui.js";
 import { yearMap } from "../yearmap.js";
 
 /** @param {any} app */
@@ -11,6 +11,16 @@ export function overview(app) {
   const order = ["xgboost", "fcnn", "historical_average", "last_week"];
   return [
     hero(app),
+    h("section", { class: "band mist" }, h("div", { class: "wrap split" },
+      h("div", { class: "stack" },
+        h("h2", { class: "display" }, L("Show it a road", "ให้ AI ดูภาพถนน")),
+        h("p", { class: "lede" }, L("Upload one picture from a traffic camera. ResNet50 or EfficientNet-B0 sorts it into free flow, moderate or heavy traffic, inside your browser.", "อัปโหลดภาพจากกล้องจราจรหนึ่งภาพ แล้วให้ ResNet50 หรือ EfficientNet-B0 จำแนกว่ารถน้อย ปานกลาง หรือหนาแน่น โดยทำงานในเบราว์เซอร์ของคุณ")),
+        h("div", { class: "actions" }, h("a", { class: "button", href: link("scene") }, L("Classify a picture", "จำแนกภาพ")), h("a", { class: "button plain", href: link("cnns") }, L("See how the two compare", "ดูผลเทียบสองโมเดล")))),
+      h("div", { class: "stack" },
+        h("h3", {}, L("Correct answers on cameras never seen before", "สัดส่วนที่ตอบถูก บนกล้องที่ไม่เคยเห็น")),
+        bars(Object.keys(app.scene.site.models).map((name, i) => { const r = app.scene.site.test.models[name].test_new_cameras; return { label: cnnName(name), value: r.accuracy, text: pct(r.accuracy, 1), color: i ? C.ink : C.royal, ci: r.accuracy_ci95 }; }),
+          { max: 1, label: L("Correct answers on cameras never seen before", "สัดส่วนที่ตอบถูก บนกล้องที่ไม่เคยเห็น") }),
+        h("p", { class: "note" }, L("Learned from Singapore expressway cameras. A separate study from the forecasts on this site.", "เรียนรู้จากกล้องทางด่วนสิงคโปร์ เป็นการศึกษาแยกจากส่วนพยากรณ์ในเว็บนี้"))))),
     h("section", { class: "band stack" }, h("div", { class: "wrap stack" },
       h("h2", { class: "display" }, L("How far should you trust it?", "เชื่อได้แค่ไหน")),
       h("p", { class: "lede" }, L(

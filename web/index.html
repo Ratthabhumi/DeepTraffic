@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>DeepTraffic: see traffic before it happens</title>
-<meta name="description" content="Forecast hourly traffic on a US highway with a PyTorch network and XGBoost, see the uncertainty of every forecast, and check the test results yourself. Historical data, 2017 to 2018.">
+<meta name="description" content="Classify traffic camera pictures with ResNet50 or EfficientNet-B0 in your browser. Forecast hourly traffic on a US highway with a PyTorch network and XGBoost, see the uncertainty of every forecast, and check the test results yourself. Historical data, 2017 to 2018.">
 <meta name="theme-color" content="#1f3fe0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,18 +15,22 @@
 <link rel="preload" href="data/models.json" as="fetch" crossorigin>
 <link rel="preload" href="data/evidence.json" as="fetch" crossorigin>
 <link rel="preload" href="data/local.json" as="fetch" crossorigin>
+<link rel="preload" href="data/scene.json" as="fetch" crossorigin>
 <link rel="modulepreload" href="js/engine.js">
 <link rel="modulepreload" href="js/local.js">
+<link rel="modulepreload" href="js/scene.js">
 <link rel="modulepreload" href="js/ui.js">
 <link rel="modulepreload" href="js/charts.js">
 <link rel="modulepreload" href="js/yearmap.js">
 <link rel="modulepreload" href="js/views/carbon.js">
+<link rel="modulepreload" href="js/views/cnns.js">
 <link rel="modulepreload" href="js/views/forecast.js">
 <link rel="modulepreload" href="js/views/kmitl.js">
 <link rel="modulepreload" href="js/views/method.js">
 <link rel="modulepreload" href="js/views/models.js">
 <link rel="modulepreload" href="js/views/overview.js">
 <link rel="modulepreload" href="js/views/patterns.js">
+<link rel="modulepreload" href="js/views/scene.js">
 <link rel="modulepreload" href="js/views/uncertainty.js">
 <script type="module" src="js/main.js"></script>
 </head>
