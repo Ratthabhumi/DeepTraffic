@@ -1,7 +1,7 @@
 name: Web app
 on:
   pull_request:
-    paths: ["web/**", "tests/web/**", "results/**", "configs/**", "package*.json", "*.config.js", "tsconfig.json", ".github/workflows/web.yml"]
+    paths: ["web/**", "tests/web/**", "results/**", "configs/**", "scripts/fetch_web_assets.mjs", "package*.json", "*.config.js", "tsconfig.json", ".github/workflows/web.yml"]
   push:
     branches: [main]
   # Publishing is a deliberate act: run this workflow by hand and tick "publish".
@@ -22,6 +22,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npm run assets # image models and ONNX Runtime, checked by hash
       - run: npm run lint
       - run: npm run types
       - run: npm test
