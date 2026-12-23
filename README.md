@@ -48,11 +48,13 @@ python -m deeptraffic.evaluate --verify   # check the committed test results
 streamlit run app.py --server.address localhost   # open the replay app, on this computer only
 ```
 
+Setup trains new models for the Streamlit app. They are close to the published ones but not identical, so they cannot be exported to `web/`.
+
 To download the data by hand, see [`data/README.md`](data/README.md). Run the tests with `python -m pytest`. To repeat model selection, run `python -m deeptraffic.select`. It takes a few minutes and overwrites `configs/frozen.json` and `results/validation.json`.
 
 ## Hosting
 
-The app is not deployed. It needs no secrets or environment variables, and it runs the setup step itself on first start when the data or models are missing. The recommended host, the steps and the checks to make after publishing are in [`docs/DEPLOYMENT_RECOMMENDATION.md`](docs/DEPLOYMENT_RECOMMENDATION.md).
+The browser app is live on Vercel; [`docs/WEB_APP.md`](docs/WEB_APP.md#publish) says how to publish it again. The Streamlit app is not deployed. It needs no secrets or environment variables, and it runs the setup step itself on first start when the data or models are missing. The recommended host, the steps and the checks to make after publishing are in [`docs/DEPLOYMENT_RECOMMENDATION.md`](docs/DEPLOYMENT_RECOMMENDATION.md).
 
 ## How it works
 
@@ -83,7 +85,7 @@ Later data is dropped when the file is loaded, so a step cannot see a period it 
 - Validation covers April to September only. In an earlier winter check, XGBoost was slightly ahead of the FCNN (166.9 against 168.3).
 - The test year has 99.7% of its hours recorded and no flagged hours. Data with faulty sensors would be harder.
 - The models know nothing about crashes, roadworks or weather.
-- **User evidence is thin.** One person outside the project tried the app and understood the range, the missing-data message and the US limitation, but not which hour is less certain relative to its traffic ([findings](research/user_validation/findings_v1.md), [design decisions](research/user_validation/ux_requirements.md)). The current page and the CO₂e calculator have not been tested with anyone. The next session follows [`docs/user_validation.md`](docs/user_validation.md) (Thai).
+- **User evidence is thin.** One person outside the project tried the app and understood the range, the missing-data message and the US limitation, but not which hour is less certain relative to its traffic ([findings](research/user_validation/findings_v1.md), [design decisions](research/user_validation/ux_requirements.md)). The browser app and the CO₂e calculator have not been tested with anyone. A five-minute test for 5 to 8 people is ready in [`docs/user_validation.md`](docs/user_validation.md) (Thai).
 - There are no vehicle counts for KMITL, only average speeds of GPS-tracked vehicles nearby. A request to the campus office is drafted but not sent ([`docs/OPRE_DATA_REQUEST_DRAFT.md`](docs/OPRE_DATA_REQUEST_DRAFT.md), Thai). `python -m deeptraffic.local_data FILE.csv` checks a file against the [proposed format](docs/KMITL_DATA_DICTIONARY.md) when one arrives.
 - Normal traffic comes from 2012 to 2016, so it may lag later changes in traffic.
 
@@ -92,3 +94,9 @@ The next step for the model is to test whether recent weather and the volume at 
 ## Data
 
 Hogue, J. (2019). *Metro Interstate Traffic Volume* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5X60B. Licensed under CC BY 4.0. The Phase 1 audit is in [`reports/dataset_audit.md`](reports/dataset_audit.md).
+
+Speeds near KMITL: iTIC Foundation, [probe data](https://itic.longdo.com/opendata/probe-data/), CC BY 4.0, reduced to hourly averages. Roads: © OpenStreetMap contributors, ODbL. Fonts in `web/fonts/`: Archivo and Anuphan, SIL Open Font License.
+
+## Source code licence
+
+None has been chosen, so the code is not licensed for reuse. The data licences above apply to the data only.

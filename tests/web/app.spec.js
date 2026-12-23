@@ -101,7 +101,7 @@ test("the two studies switch without sharing a unit", async ({ page }) => {
   await expect(page.locator("main h1")).toHaveText("Traffic speed near KMITL");
   await expect(verdict(page)).toContainText("km/h");
   await expect(verdict(page)).not.toContainText("vehicles per hour");
-  await expect(page.getByText("Not live, and not a vehicle count.")).toBeVisible();
+  await expect(page.getByText("Data ends 31 December 2025. Not live, not a vehicle count, and not for planning a trip.")).toBeVisible();
   await studies.getByRole("link", { name: /US highway/ }).click();
   await expect(verdict(page)).toContainText("vehicles per hour");
 });
@@ -121,6 +121,15 @@ test("the KMITL page forecasts, reveals and explains a gap", async ({ page }) =>
   await expect(page.locator("#day-note")).toContainText("Choose a date from 2025-10-01 to 2025-12-31");
   await page.goto("./#/kmitl?d=2025-10-16&h=0"); // 15 October 00:00 had too few vehicles
   await expect(verdict(page)).toContainText("No forecast");
+});
+
+test("an hour that usually has few vehicles carries its own warning", async ({ page }) => {
+  await page.goto("./#/kmitl?d=2025-10-17&h=2");
+  await expect(verdict(page)).toContainText("Few vehicles");
+  await expect(verdict(page)).toContainText("81.2%, not 90%");
+  await page.goto("./#/kmitl?d=2025-10-17&h=12");
+  await expect(verdict(page)).toContainText("12:00");
+  await expect(verdict(page)).not.toContainText("Few vehicles");
 });
 
 test("every control shows keyboard focus and is large enough to tap", async ({ page }) => {

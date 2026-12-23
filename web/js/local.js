@@ -38,6 +38,11 @@ export class LocalSpeed {
     this.table = sum.map((v, k) => v / count[k]);
     this.mean = total / n;
 
+    /** Share of measured hours that rested on 5 to 9 vehicles, by hour of day, in the fitted months. */
+    const few = new Array(24).fill(0), measured = new Array(24).fill(0);
+    for (let i = this.fitted[0]; i < this.fitted[1]; i++) if (this.speed[i] !== null) { measured[i % 24]++; if (this.vehicles[i] < 10) few[i % 24]++; }
+    this.fewVehicles = few.map((v, k) => v / measured[k]);
+
     /** @type {Map<number, number | null>} */
     this.answers = new Map();
     this.stored = this.indexOf(this.trial.xgboost_forecast.start);

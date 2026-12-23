@@ -1,0 +1,15 @@
+{
+  "note": "Accepted files behind the browser app. scripts/export_site.py refuses any other model file, and tests/web/artifacts.test.js fails if an exported file changes. Update this file only when the owner accepts new results.",
+  "model_file": {
+    "path": "models/models.pkl",
+    "bytes": 2069168,
+    "sha256": "a2b7a1c11e0c998ea14bcc3e9cfed9c8194b7fdeec5759761ee44e6fd5b3174a",
+    "in_git": false
+  },
+  "exported": {
+    "web/data/models.json": "2c34a8abb41d562f8a647bc77c3884ae60e1595ac8dbbd160910051111657a43",
+    "web/data/evidence.json": "7f036df0d1a972dbfbf42edee7752b22092df79a9b514b729a3499d5403f5174",
+    "web/data/volume.bin": "4ca1309e726f6a2647a2b3ef52666b190b4e040af0d922a42a08341c13d34a30",
+    "web/data/local.json": "b3cf7821bc084109388188840685c7f71842066716eb2ae03e8161a890c86540"
+  }
+}

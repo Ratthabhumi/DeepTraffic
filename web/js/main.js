@@ -70,12 +70,12 @@ function shell(current) {
       h("a", { class: "brand", href: link("overview") }, "DeepTraffic"), nav,
       h("button", { class: "top-button", type: "button", lang: other, onclick: () => { setLang(other); draw(); } }, other === "th" ? "ไทย" : "English"), menu)),
     h("div", { class: "source" }, h("div", { class: "wrap" }, h("p", {}, current === "kmitl"
-      ? L("Speeds of GPS-tracked vehicles on main roads near KMITL, Bangkok, 2024 to 2025. Not live, and not a vehicle count.",
-        "ความเร็วของรถที่ส่งสัญญาณ GPS บนถนนสายหลักรอบ KMITL กรุงเทพฯ ปี 2024–2025 ไม่ใช่ข้อมูลสด และไม่ใช่จำนวนรถ")
+      ? L("Past speeds of GPS-tracked vehicles near KMITL, Bangkok. Data ends 31 December 2025. Not live, not a vehicle count, and not for planning a trip.",
+        "ความเร็วในอดีตของรถที่ส่งสัญญาณ GPS รอบ KMITL กรุงเทพฯ ข้อมูลถึง 31 ธ.ค. 2025 ไม่ใช่ข้อมูลสด ไม่ใช่จำนวนรถ และใช้วางแผนเดินทางไม่ได้")
       : current === "overview" ? L("All data here is historical, not live. The first chart is a US highway, I-94 in Minnesota, not Bangkok.",
         "ข้อมูลทั้งหมดเป็นข้อมูลย้อนหลัง ไม่ใช่ข้อมูลสด กราฟแรกคือทางหลวง I-94 รัฐมินนิโซตา สหรัฐฯ ไม่ใช่กรุงเทพฯ")
-      : L("Historical counts from one US highway, I-94 westbound in Minnesota, 2012 to 2018. Not live, and not Bangkok.",
-        "ข้อมูลย้อนหลังจากทางหลวงสหรัฐฯ จุดเดียว คือ I-94 ขาไปทิศตะวันตก รัฐมินนิโซตา ปี 2012–2018 ไม่ใช่ข้อมูลสด และไม่ใช่กรุงเทพฯ"))))),
+      : L("Past counts from one US highway, I-94 westbound in Minnesota. Data ends 30 September 2018. Not live, and not Bangkok.",
+        "ข้อมูลย้อนหลังจากทางหลวงสหรัฐฯ จุดเดียว คือ I-94 ขาไปทิศตะวันตก รัฐมินนิโซตา ข้อมูลถึง 30 ก.ย. 2018 ไม่ใช่ข้อมูลสด และไม่ใช่กรุงเทพฯ"))))),
   ];
 }
 

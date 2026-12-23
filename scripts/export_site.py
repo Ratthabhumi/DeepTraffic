@@ -3,13 +3,14 @@
     python -m scripts.export_site
 
 The browser runs the same fitted FCNN and XGBoost, so this script only copies
-weights, trees, interval widths and evidence. It trains nothing and stops if
-the local models do not reproduce results/test.json, because the page would
-then show forecasts that do not belong to the published metrics.
+weights, trees, interval widths and evidence. It trains nothing. It stops unless
+models/models.pkl is the accepted file named in configs/web_artifacts.json and
+reproduces results/test.json. A retrained model is a different file, so it
+cannot replace the published one by accident.
 """
 
-import argparse
 import base64
+import hashlib
 import json
 import pickle
 import sys
@@ -24,6 +25,7 @@ from deeptraffic.select import ROOT
 from scripts.audit_dataset import SHA256
 
 OUT = ROOT / "web" / "data"
+ACCEPTED = ROOT / "configs" / "web_artifacts.json"
 MISSING = 65535  # no recorded volume comes near this
 DEPTH = 3
 
@@ -114,15 +116,22 @@ def evidence(volume, config, reproduced):
     }
 
 
+def check_accepted(path=MODELS, accepted=ACCEPTED):
+    """Refuse any model file other than the one the published results came from."""
+    expected = json.loads(accepted.read_text(encoding="utf-8"))["model_file"]["sha256"]
+    if not path.exists():
+        sys.exit(f"error: {path.name} is missing. Restore the accepted file (SHA-256 {expected}); do not retrain it.")
+    found = hashlib.sha256(path.read_bytes()).hexdigest()
+    if found != expected:
+        sys.exit(f"error: {path.name} is not the accepted model file, so nothing was exported.\n"
+                 f"  accepted {expected}\n  found    {found}")
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--draft", action="store_true",
-                        help="export models that do not reproduce the results, for local interface work only")
-    draft = parser.parse_args().draft
+    check_accepted()
     saved = json.loads(RESULT.read_text(encoding="utf-8"))
     saved.pop("evaluated_at_commit")
-    reproduced = close(saved, evaluate()[0])
-    if not (reproduced or draft):
+    if not close(saved, evaluate()[0]):
         sys.exit("error: models/models.pkl does not reproduce results/test.json, so nothing was exported.")
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
     fitted, volume = pickle.loads(MODELS.read_bytes()), data.load_volume("test")
@@ -132,8 +141,8 @@ def main():
         json.dumps(value, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     write("models.json", {"historical_average": export_history(fitted["historical_average"]),
                           "xgboost": export_xgboost(fitted["xgboost"]), "fcnn": export_fcnn(fitted["fcnn"])})
-    write("evidence.json", evidence(volume, config, reproduced))
-    print("Exported to web/data.", "Models reproduce results/test.json." if reproduced else "DRAFT: do not publish.")
+    write("evidence.json", evidence(volume, config, True))
+    print("Exported to web/data. The accepted models reproduce results/test.json.")
 
 
 if __name__ == "__main__":
