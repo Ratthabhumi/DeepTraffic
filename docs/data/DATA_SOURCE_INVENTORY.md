@@ -63,3 +63,14 @@ python scripts/acquisition/audit_external.py                          # the othe
 ```
 
 `itic_quality.py` also needs `raw/osm/roads-latkrabang.json`; the query is in the manifest. The audits need numpy and pandas, the downloads only Python 3.9 or later. `itic_probe_extract.py` and `itic_feed_extract.py` are from the first pass. The BMA repositories are cloned at the commits in the manifest.
+
+The local speed target is built from the same extract. It also needs `raw/osm/roads-latkrabang-minor.json` (query in the manifest) and SciPy:
+
+```bash
+python scripts/local_speed/target.py --jobs 3    # target and local vehicle files, about 5 minutes
+python scripts/local_speed/quality.py            # results/local_speed/quality.json and hourly.csv
+python scripts/local_speed/baselines.py          # runs from hourly.csv in Git, no GPS archive needed
+python scripts/local_speed/models.py --stage validation   # then --stage final, then --stage explain
+```
+
+Checked with Python 3.12, numpy 2.5.5, pandas 3.1.2, scipy, scikit-learn 1.10.0, xgboost 3.5.0, torch 2.16.0 (CPU) and pytest 9.2.0. PR 1 holds the `requirements.txt` with these versions; SciPy comes with scikit-learn.
