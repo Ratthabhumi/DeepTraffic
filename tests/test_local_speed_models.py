@@ -90,3 +90,24 @@ def test_interval_score_penalises_misses():
     i = pd.date_range("2025-10-01", periods=2, freq="h")
     s = models.range_score(pd.Series([0., 5.], i), pd.Series(0., i), pd.Series(2., i), pd.Series(2., i), {})
     assert s["coverage"] == .5 and s["interval_score"] == pytest.approx(4 + 20 * 3 / 2)
+
+
+def test_saved_network_reproduces_the_committed_forecasts():
+    """The JSON weights, run with plain numpy, give the forecasts in test_predictions.csv."""
+    import json
+    read = lambda f: json.loads((baselines.RESULTS / f).read_text())
+    h = pd.read_csv(baselines.RESULTS / "hourly.csv", index_col=0, parse_dates=True)
+    p = pd.read_csv(baselines.RESULTS / "test_predictions.csv", index_col=0, parse_dates=True)
+    net = read("fcnn.json")
+    table, _ = baselines.fit(h.speed.loc[:"2025-06"])
+    x = models.features(h.speed, h.vehicles, p.index, table)[net["inputs"]].dropna()
+    out = []
+    for layers in net["networks"]:
+        z = ((x - net["mean"]) / net["sd"]).to_numpy()
+        for i, l in enumerate(layers):
+            z = z @ np.array(l["weight"]).T + l["bias"]
+            z = np.maximum(z, 0) if i < len(layers) - 1 else z
+        out.append(z[:, 0])
+    got = np.mean(out, axis=0) + x.weekday_hour
+    assert (got - p.fcnn_forecast[x.index]).abs().max() < .02
+    assert len(x) == p.fcnn_forecast.notna().sum()
