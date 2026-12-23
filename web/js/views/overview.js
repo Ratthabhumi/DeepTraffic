@@ -34,7 +34,7 @@ export function overview(app) {
     h("section", { class: "band" }, h("div", { class: "wrap split wide-right" },
       h("div", { class: "stack" },
         h("h2", { class: "display" }, L("Closer to home: roads near KMITL", "ใกล้บ้าน: ถนนรอบ KMITL")),
-        h("p", { class: "lede" }, L("A second study forecasts how fast traffic moves on the main roads around the campus, one day ahead. It measures speed, not the number of vehicles, so the two are never mixed.", "การศึกษาที่สองพยากรณ์ว่ารถบนถนนสายหลักรอบสถาบันจะวิ่งเร็วแค่ไหน ล่วงหน้าหนึ่งวัน วัดความเร็ว ไม่ใช่จำนวนรถ จึงไม่นำสองชุดมาปนกัน")),
+        h("p", { class: "lede" }, L("A second study uses its own neural network to forecast how fast traffic moves on the main roads around the campus, one day ahead. It measures speed, not the number of vehicles, so the two are never mixed.", "การศึกษาที่สองใช้โครงข่ายประสาทอีกตัวพยากรณ์ว่ารถบนถนนสายหลักรอบสถาบันจะวิ่งเร็วแค่ไหน ล่วงหน้าหนึ่งวัน วัดความเร็ว ไม่ใช่จำนวนรถ จึงไม่นำสองชุดมาปนกัน")),
         h("p", {}, h("a", { class: "button", href: link("kmitl") }, L("See speeds near KMITL", "ดูความเร็วรอบ KMITL")))),
       h("div", { class: "stack" }, legend([["line", C.royal, L("Wednesday", "วันพุธ")], ["line", C.normal, L("Sunday", "วันอาทิตย์"), "7 4"]]),
         hourLines([

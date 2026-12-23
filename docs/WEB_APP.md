@@ -14,7 +14,7 @@ Streamlit controls its own layout, so it could not reach the requested design or
 |---|---|
 | Overview | A real day the reader can drag through, a map of every hit and miss, model errors |
 | Forecast | Any hour of the I-94 test year, four models, reveal, changed inputs, a table |
-| Near KMITL | Average speed one day ahead for October to December 2025, with four separate kinds of uncertainty |
+| Near KMITL | Average speed one day ahead for October to December 2025 from a neural network, XGBoost or a plain average, with four separate kinds of uncertainty |
 | Models | Error, coverage and range width, overall and by condition |
 | Uncertainty | Where ranges held and failed |
 | Patterns | Weekly rhythm and unusual days, 2012 to 2018 |
@@ -28,10 +28,10 @@ Streamlit controls its own layout, so it could not reach the requested design or
 | `models.json` | The fitted models in `models/models.pkl` | The export stops unless they reproduce `results/test.json` |
 | `evidence.json` | `results/`, `configs/frozen.json` | A test compares it with the committed files |
 | `volume.bin` | UCI I-94 hourly counts, CC BY 4.0 | SHA-256 of the source file |
-| `local.json` | `results/local_speed/` from PR 4, iTIC, CC BY 4.0 | A test recomputes error, coverage and range width |
+| `local.json` | `results/local_speed/` from PR 4 (commit c96cfe9), iTIC, CC BY 4.0 | A test recomputes error, coverage and range width for every method |
 
 - **I-94:** the browser matches all 8,665 published forecasts and ranges for all four models, to the one decimal in the file.
-- **KMITL area:** the browser fits the weekday-hour average itself and reaches the published test MAE of 3.17 km/h, 89.1% coverage and ±6.29 km/h.
+- **KMITL area:** the browser runs the saved network and reaches its published scores: test MAE 2.91 km/h, 90.4% coverage, ±6.07 km/h. The largest difference from any published forecast is 0.005 km/h, which is rounding. It also fits the weekday-hour average itself (3.17 km/h). XGBoost forecasts are copied from the trial, because its trees were not saved.
 - `volume.bin` puts observed I-94 counts in Git for the first time. The licence allows it and the page needs them.
 - `local.json` holds the hour, mean speed and number of vehicles. It has no GPS point and no vehicle ID.
 
@@ -53,10 +53,10 @@ SITE_URL=https://example.org/ npm run e2e                     # check a publishe
 
 | Check, 23 December 2026, Linux | Result |
 |---|---|
-| Python tests | 69 passed, plus 2 new ones for the export |
+| Python tests | 71 passed |
 | `deeptraffic.evaluate --verify` | Test results reproduced |
 | Lint and types | No errors |
-| Engine tests | 10 passed |
+| Engine tests | 11 passed |
 | Browser tests in Chromium | 29 passed from a clean clone |
 | Sideways scrolling at 320, 375, 768, 1024 and 1440px, both languages | None on any page |
 | axe accessibility rules, all pages, both languages | No violations |
@@ -75,6 +75,7 @@ Afterwards run the browser tests with `SITE_URL` and open the page on a real pho
 ## Limits
 
 - Both studies replay the past. Nothing is live.
-- No trained model has been scored on the KMITL-area data yet, so that page shows simple methods only.
+- KMITL area: the network beats the weekday-hour average by 8.0%, but a one-line rule that follows the last 7 days scores the same 2.91 km/h. The page says so. The period was explored before scoring, so a clean test needs 2026 data.
+- KMITL area: speeds cover moving tracked vehicles only and read about 4.4 km/h high. The 90% range held 81.2% in hours with 5 to 9 vehicles.
 - Nobody has tested this app yet. The usability sessions in [`user_validation.md`](user_validation.md) are still pending.
 - Checked in Chromium only. Safari, Firefox, a screen reader and a physical phone have not been tried.
