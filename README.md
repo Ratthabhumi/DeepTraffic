@@ -4,13 +4,16 @@ DeepTraffic forecasts traffic volume one hour ahead, shows the range the real nu
 
 > **Historical US I-94 benchmark data, not live KMITL traffic.** The volume data comes from one direction of one US highway station. Nothing here applies to KMITL or Lat Krabang without local data and validation.
 
-**New: a browser app, live at <https://deeptraffic.vercel.app> ([`web/`](web)).** It runs the same tested models without a server and adds a separate study of traffic speed on main roads near KMITL. See [`docs/WEB_APP.md`](docs/WEB_APP.md).
+**Traffic scene classification.** A separate part of the site sorts one traffic camera picture into free flow, moderate or heavy with two fine-tuned CNNs, ResNet50 and EfficientNet-B0. [Results below](#traffic-scene-classification).
+
+**A browser app, live at <https://deeptraffic.vercel.app> ([`web/`](web)).** It runs the same tested models without a server and adds a separate study of traffic speed on main roads near KMITL. See [`docs/WEB_APP.md`](docs/WEB_APP.md).
 
 ```bash
+npm run assets    # download the image models and ONNX Runtime, about 70 MB
 python -m http.server 8123 --bind 127.0.0.1 --directory web   # then open http://127.0.0.1:8123
 ```
 
-## Results
+## Forecast results
 
 Test period: October 2017 to September 2018, 8,665 hours, scored once after all settings were committed. Volumes are vehicles per hour.
 
@@ -29,6 +32,21 @@ Validation MAE excludes flagged hours, as the audit requires. The full output is
 - **Newer calibration data did not fix winter.** Recalibrating each month on the previous 12 months gave 84.7% in December and 85.8% in January. The misses are spread over 62 days, so a few extreme days do not explain them.
 - **The FCNN's errors lean one way at some hours.** It forecasts 24 vehicles too low on average, 182 too high at 06:00 and 124 too low at 23:00. Its error now also says a little about its error a week later (correlation 0.17), so some weekly pattern is left.
 - **81 of 8,760 hours had no forecast** because a required input was missing.
+
+## Traffic scene classification
+
+Both networks start from ImageNet weights and were fine-tuned on 2,011 Singapore expressway pictures under the same settings. The test was scored once.
+
+| Test | ResNet50 accuracy | EfficientNet-B0 accuracy | ResNet50 macro F1 | EfficientNet-B0 macro F1 |
+|---|---|---|---|---|
+| 503 pictures, cameras seen in training | 86.9% | **89.9%** | 0.834 | **0.881** |
+| 752 pictures, 17 new camera views | 84.6% | 83.4% | 0.749 | 0.745 |
+
+- EfficientNet-B0 is better on familiar cameras. On new cameras the difference could be chance.
+- Always answering "free flow" would be right 63% of the time, with a macro F1 of 0.258.
+- The networks learned from Singapore only and have not been tested on Thai roads. They do not feed the forecasts.
+
+Read the [report](docs/scene/REPORT.md), the [dataset and its licences](docs/scene/DATASET.md) and the [presentation script (Thai)](docs/scene/PRESENTATION_TH.md).
 
 ## Run it
 
@@ -95,7 +113,7 @@ The next step for the model is to test whether recent weather and the volume at 
 
 Hogue, J. (2019). *Metro Interstate Traffic Volume* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5X60B. Licensed under CC BY 4.0. The Phase 1 audit is in [`reports/dataset_audit.md`](reports/dataset_audit.md).
 
-Speeds near KMITL: iTIC Foundation, [probe data](https://itic.longdo.com/opendata/probe-data/), CC BY 4.0, reduced to hourly averages. Roads: © OpenStreetMap contributors, ODbL. Fonts in `web/fonts/`: Archivo and Anuphan, SIL Open Font License.
+Speeds near KMITL: iTIC Foundation, [probe data](https://itic.longdo.com/opendata/probe-data/), CC BY 4.0, reduced to hourly averages. Roads: © OpenStreetMap contributors, ODbL. Camera pictures: [Traffic Density Singapore](https://www.kaggle.com/datasets/rahat52/traffic-density-singapore), rahat52, GFDL 1.3, used for training and not included here. Example pictures in `web/samples/`: Land Transport Authority, Singapore Open Data Licence 1.0. Fonts in `web/fonts/`: Archivo and Anuphan, SIL Open Font License.
 
 ## Source code licence
 

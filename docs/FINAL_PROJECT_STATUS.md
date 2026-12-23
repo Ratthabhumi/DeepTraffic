@@ -1,14 +1,15 @@
 # Project status
 
-As of 23 December 2026. DeepTraffic has two separate tracks. Their numbers must not be merged or compared directly, because they measure different things in different places.
+As of 24 December 2026. DeepTraffic has two separate forecasting tracks and one image classifier. Their numbers must not be merged or compared directly, because they measure different things in different places.
 
 | Track | Measures | Status |
 |---|---|---|
 | A. US benchmark | Vehicles per hour on I-94, one hour ahead | **CONDITIONAL GO** as a demo |
 | B. KMITL-area research | Speed of tracked vehicles on local roads, one day ahead | **CONDITIONAL GO** as a replay of 2024-2025 |
+| C. Scene classification | How dense traffic looks in one picture, Singapore cameras | **CONDITIONAL GO** as a course demo |
 | KMITL production service | | **NO-GO** |
 
-Both are in the browser app at <https://deeptraffic.vercel.app> ([details](WEB_APP.md)). The CO₂e scenario calculator belongs to neither track: it uses typed assumptions, because speed or US counts cannot give local emissions.
+All three are in the browser app at <https://deeptraffic.vercel.app> ([details](WEB_APP.md)). The CO₂e scenario calculator belongs to neither track: it uses typed assumptions, because speed or US counts cannot give local emissions.
 
 ## Track A: US benchmark
 
@@ -29,6 +30,12 @@ Both are in the browser app at <https://deeptraffic.vercel.app> ([details](WEB_A
 | Are the ranges trustworthy? | The FCNN's 90% range held 90.4% of test hours, 87.8% at night and 81.2% in hours with 5-9 vehicles |
 | Is the test independent? | No. All of 2024-2025 was inspected before the experiment. The 2026 archive should be the final test, scored once, comparing the average, the FCNN and the level rule |
 
+## Track C: scene classification
+
+- ResNet50 and EfficientNet-B0 were fine-tuned under the same settings and tested once ([report](scene/REPORT.md)). EfficientNet-B0 is better on familiar cameras (macro F1 0.881 against 0.834). On new cameras they are level (0.745 against 0.749).
+- It is separate from tracks A and B. Its answers are not an input to any forecast.
+- Not tested on Thai roads. Licence questions to settle before a sale are in [`DATASET.md`](scene/DATASET.md#licence).
+
 ## Not done
 
 - Tests with 5 to 8 people. A five-minute test is ready ([Thai](user_validation.md)). Two people tried earlier versions of the Streamlit app.
@@ -42,5 +49,5 @@ Done on 23 December 2026: PRs 1 to 5 are merged into `main`, the web checks pass
 
 Still open:
 
-1. Back up `models/models.pkl`.
+1. Back up `models/models.pkl` and `checkpoints/scene/`.
 2. Run the user test before sharing the link widely.
