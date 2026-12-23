@@ -11,6 +11,13 @@ terms:
 - Metro Interstate Traffic Volume dataset (UCI, J. Hogue): CC BY 4.0
 - Probe data (iTIC Foundation): CC BY 4.0
 - Road data (c) OpenStreetMap contributors: ODbL
+- Traffic Density Singapore dataset (Kaggle, rahat52): GNU Free Documentation
+  License 1.3. It is not included here; the image models were trained on it
+- Example camera pictures in web/samples/ (Land Transport Authority, Singapore):
+  Singapore Open Data Licence 1.0
+- ONNX Runtime Web, downloaded for the site: MIT License
+- Starting weights of the image models: torchvision (BSD 3-Clause code), trained
+  on ImageNet, whose own terms limit the pictures to non-commercial research
 - Archivo and Anuphan fonts: SIL Open Font License, see web/fonts/
 - Any other third-party data, software or text referenced or included here
 

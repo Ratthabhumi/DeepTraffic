@@ -8,6 +8,7 @@ Values are read from `web/css/app.css`, `web/js/charts.js` and `web/js/ui.js`. W
 - **Task:** read one forecast, see how far to trust it, and check it against what happened.
 - **Feel:** editorial and exact. One loud headline, one large chart, then quiet explanation.
 - **Signature:** the line between known and not yet known. The reader drags it through a real day and the forecast sits just past it.
+- **Two tools, one site:** the menu keeps Scene classification and Traffic forecasting apart. No page mixes their numbers, and neither feeds the other.
 - **Reference:** the owner's Portfolio site for colour and type only. Its layout is not copied.
 
 ## Stack
@@ -59,6 +60,12 @@ Square corners, 2px borders on controls, 1px dividers and no drop shadows. Colou
 | `.button`, `.button.plain` | 3rem high, weight 650. One filled button per group. Colours invert inside `.on-dark` |
 | `tabs()` | Radio buttons in a `fieldset`, so arrow keys work. Filled royal when selected |
 | `dataset()` | The only place where the two studies meet. States the unit and the horizon of each |
+| `.section-nav` | Second row of the header with the pages of the open menu group. Hidden on phones, where the menu lists every page |
+| `.drop` | File picker with a dashed border, for click, keyboard and drag. The limits stand below it and problems appear beside it |
+| `.samples` | Three example pictures as buttons. State the source, the date and that they are not labelled |
+| `.preview` | The chosen picture on ink, next to the verdict. It is drawn from the pixels the network reads |
+| `.answer`, `.shares` | The class name, then one white bar for each class. Always show all three shares |
+| `.matrix` | Confusion matrix: label in rows, answer in columns, count and row share in each cell. Darker blue is a larger share |
 | `.field`, `.step`, `.check` | Visible label, 3rem controls, native inputs |
 | `.bench` and `.verdict` | Chart on white, answer on royal. The verdict gives the number, range, plain-language comparison, warning and reveal, in that order |
 | `.alert`, `.miss`, `.held` | Warning, value outside the range, value inside the range |
@@ -85,6 +92,7 @@ Square corners, 2px borders on controls, 1px dividers and no drop shadows. Colou
 
 - Both languages are written side by side with `L(en, th)`.
 - Say what a number means before naming its metric. MAE and coverage belong on detail pages.
+- The classifier says what a picture **looks like**. It never states speed, cause or live conditions, and never claims to know Thai roads.
 - Never call a range a guarantee. Never present I-94 as Bangkok, or a CO₂e scenario as a measurement.
 - Never put speed near KMITL and volume on I-94 in one chart, average or score.
 

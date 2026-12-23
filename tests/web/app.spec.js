@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-const VIEWS = ["overview", "forecast", "kmitl", "models", "uncertainty", "patterns", "carbon", "method"];
+const VIEWS = ["overview", "scene", "cnns", "forecast", "kmitl", "models", "uncertainty", "patterns", "carbon", "method"];
 const verdict = (page) => page.locator(".verdict");
 
 /** Fails the test on any console error or broken request. */
@@ -214,4 +215,75 @@ test("a failed download says what to do", async ({ page }) => {
   await page.goto("./?fail=1");
   await expect(page.getByRole("alert")).toContainText("Check your connection");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+});
+
+const site = JSON.parse(readFileSync(new URL("../../web/data/scene.json", import.meta.url), "utf8"));
+const CLASS_NAMES = { free_flow: "Free flow", moderate: "Moderate", heavy: "Heavy" };
+const sample = (/** @type {string} */ file) => new URL(`../../web/samples/${file}`, import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1");
+
+test("an uploaded picture gets the recorded answer from both networks", async ({ page }) => {
+  test.setTimeout(180_000);
+  const posts = [];
+  page.on("request", (request) => { if (request.method() !== "GET") posts.push(request.url()); });
+  await page.goto("./#/scene");
+  const predict = page.getByRole("button", { name: "Predict" });
+  await expect(predict).toBeDisabled();
+  const file = site.samples[0];
+  await page.locator("#picture").setInputFiles(sample(file));
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  for (const [name, label] of [["efficientnet_b0", "EfficientNet-B0"], ["resnet50", "ResNet50"]]) {
+    await page.getByRole("radio", { name: label, exact: true }).check({ force: true });
+    await expect(verdict(page)).toContainText(`Press Predict to run ${label}`);
+    await predict.click();
+    await expect(verdict(page).locator(".answer")).toBeVisible({ timeout: 120_000 });
+    const expected = site.models[name].samples[file.replace(".jpg", "")], shown = await verdict(page).locator(".shares b").allTextContents();
+    await expect(verdict(page).locator(".answer")).toHaveText(CLASS_NAMES[site.classes[expected.indexOf(Math.max(...expected))]]);
+    // Browsers decode a JPEG with small differences from Python, so allow three points.
+    expected.forEach((/** @type {number} */ p, /** @type {number} */ i) => expect(Math.abs(parseFloat(shown[i]) - 100 * p)).toBeLessThan(3));
+  }
+  await expect(page.getByText(/Both networks agree|The networks disagree/)).toBeVisible();
+  expect(posts).toEqual([]); // the picture stays on the device
+});
+
+test("unsuitable files are refused with a reason", async ({ page }) => {
+  await page.goto("./#/scene");
+  const picker = page.locator("#picture"), alert = page.locator("main [role=alert]");
+  for (const [name, mimeType, buffer, message] of [
+    ["notes.txt", "text/plain", Buffer.from("hello"), "This file type is not supported"],
+    ["huge.jpg", "image/jpeg", Buffer.alloc(10 * 1024 * 1024 + 1), "larger than 10 MB"],
+    ["broken.jpg", "image/jpeg", Buffer.from("not a picture"), "could not be opened"],
+    ["dot.png", "image/png", Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"), "too small"],
+  ]) {
+    await picker.setInputFiles({ name, mimeType, buffer });
+    await expect(alert).toContainText(message);
+    await expect(page.getByRole("button", { name: "Predict" })).toBeDisabled();
+  }
+  await picker.setInputFiles(sample(site.samples[0]));
+  await expect(alert).toHaveText("");
+  await expect(page.getByRole("button", { name: "Predict" })).toBeEnabled();
+});
+
+test("a network that cannot be downloaded says so and can be retried", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("./?fail=1#/scene");
+  await page.route("**/models/*.onnx", (route) => route.abort());
+  await page.getByRole("button", { name: /Camera/ }).first().click();
+  const predict = page.getByRole("button", { name: "Predict" });
+  await predict.click();
+  await expect(verdict(page)).toContainText("The network did not run");
+  await page.unroute("**/models/*.onnx");
+  await predict.click();
+  await expect(verdict(page).locator(".answer")).toBeVisible({ timeout: 90_000 });
+});
+
+test("the CNN comparison switches measure and test set", async ({ page }) => {
+  await page.goto("./#/cnns");
+  const seen = site.test.models.resnet50;
+  await expect(page.locator(".bar-value").first()).toHaveText(seen.test.macro_f1.toFixed(3));
+  await page.getByRole("radio", { name: "Accuracy", exact: true }).check({ force: true });
+  await expect(page.locator(".bar-value").first()).toHaveText(seen.test.accuracy.toFixed(3));
+  const cell = page.locator(".matrix td b").first();
+  await expect(cell).toHaveText(String(seen.test_new_cameras.confusion_matrix[0][0]));
+  await page.getByRole("radio", { name: "Cameras seen in training", exact: true }).check({ force: true });
+  await expect(cell).toHaveText(String(seen.test.confusion_matrix[0][0]));
 });

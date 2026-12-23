@@ -73,6 +73,11 @@ export const modelName = (name) => ({
   last_week: L("Same hour last week", "เวลาเดียวกันสัปดาห์ก่อน"),
 }[name] ?? name);
 
+/** @param {string} name */
+export const cnnName = (name) => ({ resnet50: "ResNet50", efficientnet_b0: "EfficientNet-B0" }[name] ?? name);
+/** @param {string} key */
+export const className = (key) => ({ free_flow: L("Free flow", "รถน้อย"), moderate: L("Moderate", "ปานกลาง"), heavy: L("Heavy", "หนาแน่น") }[key] ?? key);
+
 /**
  * A single-choice control built on radio buttons, so arrow keys work.
  * @param {string} legend @param {[string, string][]} options @param {string} value

@@ -5,9 +5,10 @@
   "description": "Checks for the browser app in web/. The app itself has no build step and no runtime dependencies.",
   "scripts": {
     "start": "python -m http.server 8123 --bind 127.0.0.1 --directory web",
+    "assets": "node scripts/fetch_web_assets.mjs",
     "lint": "eslint web/js tests/web",
     "types": "tsc -p tsconfig.json",
-    "test": "node --test tests/web/engine.test.js tests/web/local.test.js tests/web/artifacts.test.js",
+    "test": "node --test tests/web/engine.test.js tests/web/local.test.js tests/web/artifacts.test.js tests/web/scene.test.js",
     "e2e": "playwright test"
   },
   "devDependencies": {
