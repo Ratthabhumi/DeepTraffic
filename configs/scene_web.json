@@ -1,0 +1,20 @@
+{
+  "note": "Files the site needs that are not in Git. scripts/fetch_web_assets.mjs downloads and checks them. Models are written by scripts/scene/export_web.py; ONNX Runtime Web 1.31.1 is MIT licensed.",
+  "files": {
+    "web/vendor/ort.wasm.min.mjs": {
+      "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs",
+      "bytes": 53725,
+      "sha256": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234"
+    },
+    "web/vendor/ort-wasm-simd-threaded.mjs": {
+      "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.mjs",
+      "bytes": 24738,
+      "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+    },
+    "web/vendor/ort-wasm-simd-threaded.wasm": {
+      "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.wasm",
+      "bytes": 14848852,
+      "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+    }
+  }
+}
