@@ -67,3 +67,8 @@ desktop.ini
 /research/user_validation/participants/
 /research/user_validation/raw/*
 !/research/user_validation/raw/README.md
+
+# Web checks
+/node_modules/
+/test-results/
+/playwright-report/
