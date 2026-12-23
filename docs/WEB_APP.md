@@ -2,7 +2,7 @@
 
 `web/` is the product: eight pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
 
-**Status on 23 December 2026: READY WITH MINOR LIMITATIONS, not published.** Publishing needs the owner's approval.
+**Status on 23 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The owner approved publishing.
 
 ## Why a second front end
 
@@ -65,12 +65,11 @@ SITE_URL=https://example.org/ npm run e2e                     # check a publishe
 
 ## Publish
 
-Nothing has been published. Two routes are ready.
+The site runs on Vercel, project `deeptraffic`, root directory `web`, no build command. It was published from this branch (commit `762de27`). All 29 browser tests passed on the live address, and every file matched the repository.
 
-1. **Vercel.** Create a project from this repository with root directory `web` and no build command. It can publish this branch before anything is merged.
-2. **GitHub Pages.** Merge to `main`, set **Settings → Pages → Source** to **GitHub Actions**, then run the "Web app" workflow by hand with **publish** ticked. It never publishes on its own.
+GitHub Pages is a fallback: merge to `main`, set **Settings → Pages → Source** to **GitHub Actions**, then run the "Web app" workflow by hand with **publish** ticked.
 
-Afterwards run the browser tests with `SITE_URL` and open the page on a real phone.
+After publishing again, run the browser tests with `SITE_URL` and open the page on a real phone.
 
 ## Limits
 

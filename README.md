@@ -4,7 +4,7 @@ DeepTraffic forecasts traffic volume one hour ahead, shows the range the real nu
 
 > **Historical US I-94 benchmark data, not live KMITL traffic.** The volume data comes from one direction of one US highway station. Nothing here applies to KMITL or Lat Krabang without local data and validation.
 
-**New: a browser app in [`web/`](web).** It runs the same tested models without a server and adds a separate study of traffic speed on main roads near KMITL. See [`docs/WEB_APP.md`](docs/WEB_APP.md).
+**New: a browser app, live at <https://deeptraffic.vercel.app> ([`web/`](web)).** It runs the same tested models without a server and adds a separate study of traffic speed on main roads near KMITL. See [`docs/WEB_APP.md`](docs/WEB_APP.md).
 
 ```bash
 python -m http.server 8123 --bind 127.0.0.1 --directory web   # then open http://127.0.0.1:8123
