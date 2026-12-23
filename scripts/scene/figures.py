@@ -70,14 +70,14 @@ def scores(test):
             x = np.arange(4) + (i - 0.5) * 0.36
             values = [r["macro_f1"], *(r["per_class"][c]["f1"] for c in CLASSES)]
             a.bar(x, values, 0.34, color=COLOR[name], label=LABEL[name])
-            for at, v in zip(x, values):
-                a.text(at, v + 0.015, f"{v:.2f}", ha="center", fontsize=9)
+            for k, (at, v) in enumerate(zip(x, values)):
+                a.text(at, (v if k else r["macro_f1_ci95"][1]) + 0.015, f"{v:.2f}", ha="center", fontsize=9)
             low, high = r["macro_f1_ci95"]
             a.plot([x[0], x[0]], [low, high], color="#d0d6f0" if i else "#0a1230", lw=2)
         a.set(title=title, ylim=(0, 1.08))
         a.set_xticks(range(4), ["Macro F1", *(f"F1 {CLASS[c].lower()}" for c in CLASSES)])
         a.spines[["top", "right"]].set_visible(False)
-    axes[0].legend(frameon=False, loc="lower left", facecolor="white")
+    figure.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="upper center", ncols=2, bbox_to_anchor=(0.5, 1.09))
     save(figure, "test_scores.png")
 
 
