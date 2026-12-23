@@ -13,6 +13,8 @@ This is a US highway. It is not KMITL or Lat Krabang data.
 
 ## Download and placement
 
+`python -m scripts.setup_app` does all of this. To do it by hand:
+
 1. Download https://archive.ics.uci.edu/static/public/492/metro+interstate+traffic+volume.zip
 2. Extract the ZIP. It contains `Metro_Interstate_Traffic_Volume.csv.gz`.
 3. Decompress that file to get the CSV.
