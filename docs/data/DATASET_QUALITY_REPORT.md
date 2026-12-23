@@ -66,13 +66,15 @@ Points were matched to OpenStreetMap roads within 25 m. Hours need 5 or more mov
 | Chao Khun Thahan Road | 51.0% | 39.9% | | |
 | Luang Phaeng Road | 14.8% | 2.8% | | |
 
-An area average is supportable. Among single roads only Lat Krabang Road comes close, and only by day. "Explains" is R² measured on the same data, so it is slightly flattering.
+An area average is supportable. Among single roads only Lat Krabang Road comes close, and only by day. "Explains" is R² measured on the same data. It describes the series and is not evidence of forecasting skill.
+
+**How these speeds were computed.** Every speed in this table except the whole box is an average over GPS points, so vehicles that report more often weigh more. "Local roads" means every point not matched to Motorway 7, including points matched to no named road. Both are fine for screening, but a forecast target needs equal weight per vehicle and an explicit road class.
 
 **Motorway mixing.** The whole-box speed correlates 0.57 with the share of points on Motorway 7. Much of its movement is therefore a change in which road was sampled.
 
 ### Is the hourly average stable?
 
-Each hour's vehicles were split at random into halves (20 repeats, hours with 6 or more vehicles) and the two averages compared. 1 would mean no sampling noise.
+Each hour's vehicles were split at random into halves (20 repeats, hours with 6 or more vehicles) and the two averages compared. 1 would mean no sampling noise. This measures how consistent the hourly estimate is. It is not a proven upper limit on forecast R².
 
 | Month | Whole box | Local roads | Lat Krabang Road | Chalong Krung Road |
 |---|---|---|---|---|

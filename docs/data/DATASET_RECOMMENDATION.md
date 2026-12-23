@@ -1,6 +1,6 @@
 # Dataset recommendation
 
-**Decision: CONDITIONAL GO.** The iTIC probe archive can support an experiment on hourly average speed near KMITL, on a narrower target than first proposed, and with little room to beat a simple baseline.
+**Decision: CONDITIONAL GO.** The iTIC probe archive can support an experiment on hourly average speed near KMITL, on a narrower target than first proposed. A simple baseline may be hard to beat.
 
 Checked on 2026-12-23 over the full 24 months (2024-01 to 2025-12). Evidence is in [DATASET_QUALITY_REPORT.md](DATASET_QUALITY_REPORT.md). No model was trained and Release 1 was not changed.
 
@@ -32,13 +32,13 @@ Yes, if the claim stays modest.
 | Lat Krabang Road, 06:00-22:59 | 96.6% | 90.0% | Not measured separately |
 | Chalong Krung Road, all day | 63.6% | 52.2% | 0.29-0.43 |
 
-Reliability is roughly the share of hour-to-hour variation that is not sampling noise, so it approximates the best R² a forecast could reach. The whole-box average mostly reflects how many vehicles happened to be on Motorway 7. That target should be dropped.
+Reliability here is the consistency of the hourly estimate between random halves of the vehicles. Low values warn that much of the hour-to-hour movement is sampling noise. They are not a proven upper limit on forecast R². The whole-box average mostly reflects how many vehicles happened to be on Motorway 7. That target should be dropped.
 
-**Little headroom.** A plain weekday-and-hour average already explains 48% of the local-road speed variation (measured on the same data, so slightly flattering). That is close to the estimated limit. FCNN and XGBoost may not beat it by a useful margin, and the report must be ready to say so. Honest prediction intervals are the stronger contribution here.
+**A simple baseline may be hard to beat.** A plain weekday-and-hour average describes 48% of the local-road speed variation. That figure is in-sample and descriptive, not a forecast result. FCNN and XGBoost may not beat such a baseline by a useful margin, and the report must be ready to say so. Honest prediction intervals are the stronger contribution here.
 
 ## Proposed experiment
 
-- **Primary target:** hourly mean speed on local roads in the KMITL box, each vehicle counted once per hour, hours with 5 or more vehicles.
+- **Primary target:** hourly mean speed on local roads in the KMITL box, each vehicle counted once per hour, hours with 5 or more vehicles. The screening figures above are weighted by GPS point and count unmatched points as local, so this target must be built and measured again before use.
 - **Secondary target:** Lat Krabang Road, 06:00-22:59. It has the clearest signal, but its average rose from 23.9 to 26.5 km/h between 2024 and 2025, and one month sits right at the 90% limit.
 - **Baselines first:** weekday-hour average and same hour last week.
 

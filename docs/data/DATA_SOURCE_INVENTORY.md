@@ -53,8 +53,8 @@ Print the folder in use with `python scripts/acquisition/paths.py`. Inside it, `
 
 ```bash
 python scripts/acquisition/fetch.py                                   # small and medium files, checks SHA-256
-python scripts/acquisition/fetch_large.py itic --workers 1            # 24 probe months, 29.7 GB, resumable; iTIC refuses parallel connections
-python scripts/acquisition/fetch_large.py utd19                       # 6.98 GB, resumable
+python scripts/acquisition/fetch_large.py itic                        # 24 probe months, 29.7 GB, resumable; iTIC refuses parallel connections
+python scripts/acquisition/fetch_large.py utd19 --workers 3           # 6.98 GB, resumable
 python scripts/acquisition/itic_probe_months.py 2024-01 2025-12       # Lat Krabang extract; took about 4 hours here
 python scripts/acquisition/itic_quality.py 2024-01 2025-12            # quality gate
 python scripts/acquisition/itic_reliability.py 2024-03 2024-09 2025-03 2025-11

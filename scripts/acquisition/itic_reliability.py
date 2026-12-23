@@ -3,8 +3,9 @@
   python scripts/acquisition/itic_reliability.py 2024-03 2024-09 2025-03 2025-11
 
 Splits each hour's vehicles into two random halves and correlates the two hourly
-means. The Spearman-Brown value estimates the reliability of the full-sample
-mean: roughly the highest R2 any forecast of this target could reach. Hours need
+means. The Spearman-Brown value estimates how consistent the hourly mean is under
+resampling of vehicles. It is not a proven upper limit on forecast R2. "local
+roads" here means every point not matched to Motorway 7, unmatched points included. Hours need
 6 or more vehicles. Trains nothing. Writes reports/itic_reliability.csv.
 """
 import sys

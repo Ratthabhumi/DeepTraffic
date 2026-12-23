@@ -1,10 +1,11 @@
 """Download the large archives with resume, then check the publisher's MD5.
 
   python scripts/acquisition/fetch_large.py itic --months 2024-01 2025-12
-  python scripts/acquisition/fetch_large.py utd19
+  python scripts/acquisition/fetch_large.py utd19 --workers 3
 
 Files go to <data dir>/raw (see paths.py) and are never overwritten. A stopped
-run continues from the finished parts. Standard library only.
+run continues from the finished parts. iTIC answers 503 to parallel connections,
+so the default is one. Exits with an error if a checksum differs. Standard library only.
 """
 import argparse
 import concurrent.futures
@@ -89,12 +90,16 @@ def itic(first, last, workers):
             digest, name = line.split()
             md5[name] = digest
     names = [n for n in sorted(md5) if first.replace("-", "") <= n[6:12] <= last.replace("-", "")]
+    bad = 0
     for name in names:
         with get(ITIC + name) as r:
             size = int(r.headers["Content-Length"])
         dest = data_dir() / "raw" / "itic" / name
         dest.parent.mkdir(parents=True, exist_ok=True)
-        record(fetch(ITIC + name, dest, size, md5[name], workers), f"raw/itic/{name}")
+        entry = fetch(ITIC + name, dest, size, md5[name], workers)
+        record(entry, f"raw/itic/{name}")
+        bad += not entry["md5_ok"]
+    return bad
 
 
 def utd19(workers):
@@ -102,17 +107,16 @@ def utd19(workers):
         meta = json.load(r)
     dest = data_dir() / "raw" / "utd19" / "utd19_u.csv"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    record(fetch(UTD19 + "/content", dest, meta["sizeBytes"], meta["checkSum"]["value"], workers),
-           "raw/utd19/utd19_u.csv")
+    entry = fetch(UTD19 + "/content", dest, meta["sizeBytes"], meta["checkSum"]["value"], workers)
+    record(entry, "raw/utd19/utd19_u.csv")
+    return int(not entry["md5_ok"])
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source", choices=["itic", "utd19"])
     ap.add_argument("--months", nargs=2, default=["2024-01", "2025-12"], metavar=("FIRST", "LAST"))
-    ap.add_argument("--workers", type=int, default=3, help="connections; keep this small")
+    ap.add_argument("--workers", type=int, default=1, help="connections; keep this small")
     a = ap.parse_args()
-    if a.source == "itic":
-        itic(*a.months, a.workers)
-    else:
-        utd19(a.workers)
+    failed = itic(*a.months, a.workers) if a.source == "itic" else utd19(a.workers)
+    raise SystemExit(f"{failed} file(s) differ from the publisher's checksum" if failed else 0)
