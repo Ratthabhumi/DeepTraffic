@@ -85,6 +85,16 @@ def evaluate(y, vehicles, name, table, constant, rng):
     return out, a, g, groups
 
 
+def noise_share(f, y, variance):
+    """How much of the squared error is sampling noise in the observed hourly mean itself.
+
+    Descriptive, added after the first scoring. It changes no forecast, range or gate rule.
+    """
+    e = f - y
+    return {"mse": (e ** 2).mean(), "sampling_variance": variance[e.index].mean(),
+            "share": variance[e.index].mean() / (e ** 2).mean(), "bias_by_month": e.groupby(e.index.strftime("%Y-%m")).mean().to_dict()}
+
+
 def main():
     h = pd.read_csv(RESULTS / "hourly.csv", index_col=0, parse_dates=True)
     y, rng = h.speed, np.random.default_rng(SEED)
@@ -98,6 +108,7 @@ def main():
     result["calibration"] = {"hours_compared": cal["hours_compared"],
                              "mae": {b: cal["baselines"][b]["mae"] for b in NAMES}}
     result["test"], ta, tf, groups = evaluate(y, h.vehicles, "test", table, constant, rng)
+    result["sampling_noise_in_test_error"] = noise_share(tf[chosen], ta, h.sampling_variance)
     result["intervals"] = {}
     for b in NAMES:
         e, err, day = (cf[b] - ca), (tf[b] - ta).abs(), is_day(ta.index)

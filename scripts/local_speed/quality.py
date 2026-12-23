@@ -95,7 +95,8 @@ def main():
     hours_of = lambda mask: vh[vh.hour.isin(h.index[mask])]
     size = vh.groupby("hour").speed.transform("size")
     g = vh[size >= MIN_VEHICLES].groupby("hour").speed
-    noise = (g.var() / g.size()).mean()
+    h["sampling_variance"] = g.var() / g.size()   # sampling variance of each hourly mean
+    noise = h.sampling_variance.mean()
     mix = h[[f"pings_{c}" for c in LOCAL]].div(h.pings, axis=0)[ok]
     x = np.column_stack([np.ones(ok.sum()), mix.iloc[:, 1:]])
     fit = x @ np.linalg.lstsq(x, y[ok].to_numpy(), rcond=None)[0]
@@ -135,7 +136,7 @@ def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
     text = json.dumps(json.loads(json.dumps(result, default=float), parse_float=lambda s: round(float(s), 4)), indent=1)
     (RESULTS / "quality.json").write_text(text + "\n", encoding="utf-8", newline="\n")
-    h[["vehicles", "pings", *[f"pings_{c}" for c in CLASSES], "speed", "speed_ping_weighted", "speed_with_stops"]].round(2).to_csv(
+    h[["vehicles", "pings", *[f"pings_{c}" for c in CLASSES], "speed", "sampling_variance", "speed_ping_weighted", "speed_with_stops"]].round(2).to_csv(
         RESULTS / "hourly.csv", lineterminator="\n")
     print(text)
 
