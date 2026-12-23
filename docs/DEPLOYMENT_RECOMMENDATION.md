@@ -1,5 +1,7 @@
 # Deployment recommendation
 
+> **Update, 23 December 2026.** Publish the browser app instead. It needs no server; the steps are in [`WEB_APP.md`](WEB_APP.md#publish). The text below covers only the Streamlit app.
+
 **Recommendation: Streamlit Community Cloud.** Nothing is published. The owner decides, because publishing needs the owner's account and makes the page public.
 
 ## Options
