@@ -1,0 +1,21 @@
+{
+  "name": "deeptraffic-web",
+  "private": true,
+  "type": "module",
+  "description": "Checks for the browser app in web/. The app itself has no build step and no runtime dependencies.",
+  "scripts": {
+    "start": "python -m http.server 8123 --bind 127.0.0.1 --directory web",
+    "lint": "eslint web/js tests/web",
+    "types": "tsc -p tsconfig.json",
+    "test": "node --test tests/web/engine.test.js tests/web/local.test.js",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "typescript": "7.1.2"
+  }
+}
