@@ -35,7 +35,12 @@ Streamlit controls its own layout, so it could not reach the requested design or
 - `volume.bin` puts observed I-94 counts in Git for the first time. The licence allows it and the page needs them.
 - `local.json` holds the hour, mean speed and number of vehicles. It has no GPS point and no vehicle ID.
 
-**Exact models matter.** Retraining on Linux gives slightly different models (FCNN test MAE 151.3 instead of 152.0). Export only from the original `models.pkl`, which exists on the owner's computer and is not in Git.
+**The accepted model file.** Retraining gives slightly different models (FCNN test MAE 151.3 on Linux instead of 152.0), so the export accepts one file only: `models/models.pkl`, 2,069,168 bytes, SHA-256 `a2b7a1c11e0c998ea14bcc3e9cfed9c8194b7fdeec5759761ee44e6fd5b3174a`. It is on the owner's computer and not in Git. The weights and trees the app needs are in `web/data/models.json`, so running the site does not depend on it. **Keep a backup:** without it the export cannot be repeated.
+
+- [`configs/web_artifacts.json`](../configs/web_artifacts.json) holds the hashes of the model file and the four exported files.
+- `scripts/export_site.py` stops if the model file is missing, is a different file, or does not reproduce `results/test.json`.
+- `npm test` fails if an exported file changes.
+- Checked on 23 December 2026: the original file reproduced the test results, and a fresh export matched all four published files byte for byte.
 
 ```bash
 python -m scripts.export_site
@@ -53,11 +58,12 @@ SITE_URL=https://example.org/ npm run e2e                     # check a publishe
 
 | Check, 23 December 2026, Linux | Result |
 |---|---|
-| Python tests | 71 passed |
+| Python tests | 74 passed |
 | `deeptraffic.evaluate --verify` | Test results reproduced |
 | Lint and types | No errors |
-| Engine tests | 11 passed |
-| Browser tests in Chromium | 29 passed from a clean clone |
+| Engine and file tests | 12 passed |
+| Browser tests in Chromium | 30 passed |
+| Smoke test in Firefox 153 and WebKitGTK 2.52: every page, both languages, two widths, main KMITL and I-94 steps | No failures |
 | Sideways scrolling at 320, 375, 768, 1024 and 1440px, both languages | None on any page |
 | axe accessibility rules, all pages, both languages | No violations |
 | Full test rerun in the browser (34,660 forecasts) | Under a second on the test machine |
@@ -65,16 +71,23 @@ SITE_URL=https://example.org/ npm run e2e                     # check a publishe
 
 ## Publish
 
-The site runs on Vercel, project `deeptraffic`, root directory `web`, no build command. It was published from this branch (commit `762de27`). All 29 browser tests passed on the live address, and every file matched the repository.
+The site runs on Vercel, project `deeptraffic`, root directory `web`, no build command. It was published from this branch (commit `762de27`). The 29 browser tests of that version passed on the live address, and every file matched the repository.
 
 GitHub Pages is a fallback: merge to `main`, set **Settings → Pages → Source** to **GitHub Actions**, then run the "Web app" workflow by hand with **publish** ticked.
 
 After publishing again, run the browser tests with `SITE_URL` and open the page on a real phone.
 
+## Privacy and licences
+
+- `volume.bin`: hourly totals from a public sensor. UCI, CC BY 4.0.
+- `local.json`: hour, mean speed, number of vehicles, scores and network weights. No position, vehicle ID or road. Hours with fewer than 5 vehicles have no speed. iTIC, CC BY 4.0.
+- The page sets no cookie and sends nothing about the visitor. It stores the chosen language in the browser.
+- Fonts: SIL Open Font License, texts in `web/fonts/`. The source code has no licence yet; the owner decides.
+
 ## Limits
 
 - Both studies replay the past. Nothing is live.
 - KMITL area: the network beats the weekday-hour average by 8.0%, but a one-line rule that follows the last 7 days scores the same 2.91 km/h. The page says so. The period was explored before scoring, so a clean test needs 2026 data.
-- KMITL area: speeds cover moving tracked vehicles only and read about 4.4 km/h high. The 90% range held 81.2% in hours with 5 to 9 vehicles.
+- KMITL area: speeds cover moving tracked vehicles only and read about 4.4 km/h high. The 90% range held 81.2% in hours with 5 to 9 vehicles. The page warns at hours of the day when that is common, before the hour is revealed.
 - Nobody has tested this app yet. The usability sessions in [`user_validation.md`](user_validation.md) are still pending.
-- Checked in Chromium only. Safari, Firefox, a screen reader and a physical phone have not been tried.
+- Safari itself, a screen reader and a physical phone have not been tried. WebKitGTK shares an engine with Safari but is not Safari.

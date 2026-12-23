@@ -3,6 +3,7 @@ import { BASELINES, TRIAL } from "../local.js";
 import { L, check, clock, day, dataset, fill, h, int, link, monthName, pageHead, pct, s, tabs } from "../ui.js";
 
 const WEAK = 0.87; // below this, the page says so
+const FEW = 0.25; // share of past hours with 5 to 9 vehicles that earns a warning before the hour is known
 const one = (/** @type {number} */ v) => v.toFixed(1);
 /** @param {string} name */
 const localName = (name) => ({
@@ -103,6 +104,7 @@ export function kmitl(app, params) {
     const gap = f.forecast - local.mean, inside = v !== null && v >= f.low && v <= f.high;
     const ranges = trial.models[state.model].range;
     const weak = [[ranges.coverage_by.month[state.day.slice(0, 7)], L(`in ${monthName(state.day.slice(0, 7))}`, `ใน ${monthName(state.day.slice(0, 7))}`)], [ranges.coverage_by.hour[state.hour], L(`at ${clock(state.hour)}`, `เวลา ${clock(state.hour)}`)]].filter(([c]) => c < WEAK);
+    const thin = v !== null && state.reveal ? seen < 10 : local.fewVehicles[state.hour] >= FEW, held = pct(ranges.coverage_by.vehicles["5-9"], 1);
     fill(verdict, heading,
       h("p", {}, h("span", { class: "number" }, int(f.forecast)), h("br"), L("km/h on average, forecast a day ahead", "กม./ชม. โดยเฉลี่ย พยากรณ์ล่วงหน้าหนึ่งวัน")),
       h("p", { class: "range" }, L(`${int(f.low)} to ${int(f.high)} km/h`, `${int(f.low)} ถึง ${int(f.high)} กม./ชม.`)),
@@ -110,6 +112,9 @@ export function kmitl(app, params) {
         L(`The average over all hours is ${int(local.mean)} km/h.`, `ค่าเฉลี่ยของทุกชั่วโมงคือ ${int(local.mean)} กม./ชม.`)),
       h("p", {}, L(`Ranges like this held the measured speed ${pct(ranges.coverage)} of the time in the test months. This one is not guaranteed.`, `ในเดือนที่ทดสอบ ช่วงแบบนี้ครอบคลุมความเร็วที่วัดได้ ${pct(ranges.coverage)} ของเวลาทั้งหมด แต่ไม่รับประกันสำหรับครั้งนี้`)),
       weak.length > 0 && h("p", { class: "alert" }, L("Take care: ranges held only ", "ระวัง: ช่วงครอบคลุมค่าจริงเพียง "), weak.map(([c, name]) => `${pct(c, 1)} ${name}`).join(L(" and ", " และ ")), L(". The target is 90%.", " เป้าหมายคือ 90%")),
+      thin && h("p", { class: "alert" }, state.reveal && v !== null
+        ? L(`Few vehicles: this hour rests on only ${seen}. In hours with 5 to 9, ranges held ${held}, not 90%.`, `มีรถน้อย: ชั่วโมงนี้มีรถเพียง ${seen} คัน ชั่วโมงที่มีรถ 5 ถึง 9 คัน ช่วงครอบคลุมค่าจริง ${held} ไม่ใช่ 90%`)
+        : L(`Few vehicles: ${pct(local.fewVehicles[state.hour])} of measured hours at ${clock(state.hour)} had only 5 to 9. In such hours, ranges held ${held}, not 90%.`, `มีรถน้อย: ${pct(local.fewVehicles[state.hour])} ของชั่วโมงที่วัดได้ในเวลา ${clock(state.hour)} มีรถเพียง 5 ถึง 9 คัน ชั่วโมงแบบนี้ช่วงครอบคลุมค่าจริง ${held} ไม่ใช่ 90%`)),
       h("div", { class: "push stack" }, state.reveal
         ? [h("p", { class: v !== null && !inside ? "miss" : "held" }, v === null ? L(`Only ${seen} vehicles were tracked, too few to measure a speed.`, `มีรถที่ติดตามได้เพียง ${seen} คัน น้อยเกินกว่าจะวัดความเร็ว`)
           : L(`Measured: ${one(v)} km/h. ${inside ? "Inside" : "Outside"} the range.`, `วัดได้ ${one(v)} กม./ชม. อยู่${inside ? "ใน" : "นอก"}ช่วง`)),
@@ -155,7 +160,7 @@ export function kmitl(app, params) {
 
   const view = h("div", {},
     h("section", { class: "mist pad-end" },
-      pageHead(L("Traffic speed near KMITL", "ความเร็วรถรอบ KMITL"), L("See how fast traffic is likely to move on the main roads around the campus, one day ahead.", "ดูว่ารถบนถนนสายหลักรอบสถาบันน่าจะวิ่งเร็วแค่ไหน ล่วงหน้าหนึ่งวัน")),
+      pageHead(L("Traffic speed near KMITL", "ความเร็วรถรอบ KMITL"), L("Pick an hour from October to December 2025 and see the average speed the model would have forecast a day before.", "เลือกชั่วโมงในเดือนตุลาคมถึงธันวาคม 2025 แล้วดูว่าโมเดลจะพยากรณ์ความเร็วเฉลี่ยล่วงหน้าหนึ่งวันไว้เท่าไร")),
       h("div", { class: "wrap stack" },
         dataset("kmitl"),
         h("div", { class: "console" },

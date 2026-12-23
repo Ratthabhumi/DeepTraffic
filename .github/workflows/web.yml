@@ -1,7 +1,7 @@
 name: Web app
 on:
   pull_request:
-    paths: ["web/**", "tests/web/**", "results/**", "package*.json", "*.config.js", "tsconfig.json", ".github/workflows/web.yml"]
+    paths: ["web/**", "tests/web/**", "results/**", "configs/**", "package*.json", "*.config.js", "tsconfig.json", ".github/workflows/web.yml"]
   push:
     branches: [main]
   # Publishing is a deliberate act: run this workflow by hand and tick "publish".
@@ -25,7 +25,7 @@ jobs:
       - run: npm run lint
       - run: npm run types
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run e2e
       - if: ${{ inputs.publish }}
         uses: actions/upload-pages-artifact@v5
