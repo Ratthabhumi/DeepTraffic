@@ -33,7 +33,7 @@ export function overview(app) {
           const key = file.replace(".jpg", ""), answers = Object.keys(site.models).map((n) => [n, best(site.models[n].samples[key])]);
           const same = answers.every(([, a]) => a === answers[0][1]);
           return h("a", { href: link("scene", { sample: key }) }, h("img", { src: `samples/${file}`, alt: "", width: 160, height: 90 }),
-            h("span", {}, same ? [h("b", {}, className(answers[0][1])), L("both networks", "ทั้งสองโมเดล")] : [h("b", {}, L("They disagree", "ตอบไม่ตรงกัน")), answers.map(([n, a]) => h("i", {}, `${cnnName(n)}: ${className(a)}`))]));
+            h("span", {}, same ? [h("b", {}, className(answers[0][1])), L("both networks", "ทั้งสองโมเดล")] : [h("b", {}, L("They disagree", "ตอบไม่ตรงกัน")), answers.map(([n, a]) => h("i", {}, `${cnnName(n)}: `, h("em", {}, className(a))))]));
         })),
         h("p", { class: "note" }, L("Recorded answers for three Singapore cameras, 23 December 2026. The pictures have no label, so nobody can say who is right.", "คำตอบที่บันทึกไว้ของกล้องสามตัวในสิงคโปร์ 23 ธ.ค. 2026 ภาพไม่มีเฉลย จึงบอกไม่ได้ว่าโมเดลใดถูก"))))),
     replay(app),
@@ -55,7 +55,7 @@ export function overview(app) {
         h("thead", {}, h("tr", {}, [L("Analysis", "การวิเคราะห์"), L("Kind of result", "ประเภทของผล"), L("Place", "สถานที่"), L("Period", "ช่วงเวลา"), L("Unit", "หน่วย")].map((c) => h("th", { scope: "col" }, c)))),
         h("tbody", {}, places.map(([study, view]) => { const a = analyses[study]; return h("tr", {}, h("th", { scope: "row" }, h("a", { href: link(view) }, say(a.title))), h("td", {}, say(SOURCE_TYPES[a.source_type])),
           h("td", {}, a.location ? say(a.location.name) : L("Your picture. Learned from Singapore cameras", "ภาพของคุณ เรียนรู้จากกล้องสิงคโปร์")), h("td", {}, period(a) ?? L("When the picture was taken", "เวลาที่ถ่ายภาพ")), h("td", {}, say(a.unit.name))); })))),
-      h("h2", { class: "title" }, L("Check the work", "ตรวจสอบงานนี้")),
+      h("h2", { class: "title part" }, L("Check the work", "ตรวจสอบงานนี้")),
       h("div", { class: "jump" }, [
         ["evidence", L("What to trust", "เชื่อได้แค่ไหน"), L("Source, test and limits of every analysis, and which results may be compared", "แหล่งข้อมูล ผลทดสอบ และข้อจำกัดของทุกการวิเคราะห์ และผลใดเทียบกันได้")],
         ["cnns", L("How the networks learned to see", "โมเดลเรียนรู้จากภาพอย่างไร"), L("Dataset, training, confusion matrices and mistakes", "ชุดข้อมูล การฝึก confusion matrix และจุดที่พลาด")],
@@ -86,7 +86,7 @@ function replay(app) {
     const normal = hours.map((i) => /** @type {[number, number]} */ ([x(i), y(engine.normal(first + i).normal)]));
     const band = Math.max(24, width / 40);
     const misses = hours.filter((i) => i < hour).filter((i) => { const p = engine.forecast(first + i), a = engine.actual(first + i); return a !== null && p.status !== "unavailable" && (a < p.low || a > p.high); });
-    const every = width < 600 ? 6 : 3;
+    const every = width < 600 ? 6 : 3, flip = width - x(hour - 0.5) < 120; // no room for the label right of the line
     return s("svg", { width, height, "aria-hidden": "true" },
       s("rect", { x: x(hour - 0.5), y: 0, width: width - x(hour - 0.5), height, fill: "#1730b4" }),
       s("path", { d: path(normal), fill: "none", stroke: "#9db0ff", "stroke-width": 2, "stroke-dasharray": "3 7" }),
@@ -97,7 +97,7 @@ function replay(app) {
         s("circle", { cx: x(hour), cy: y(f.forecast), r: width < 600 ? 7 : 9, fill: C.royal, stroke: "#fff", "stroke-width": 3 }),
       ],
       s("line", { x1: x(hour - 0.5), x2: x(hour - 0.5), y1: 0, y2: height, stroke: "#fff", "stroke-width": 2 }),
-      s("text", { x: x(hour - 0.5) + (hour > 17 ? -10 : 10), y: 20, "text-anchor": hour > 17 ? "end" : "start", "font-weight": 650 }, hour > 17 ? L("Known so far", "ที่รู้แล้ว") : L("Not yet known", "ยังไม่รู้")),
+      s("text", { x: x(hour - 0.5) + (flip ? -10 : 10), y: 20, "text-anchor": flip ? "end" : "start", "font-weight": 650 }, flip ? L("Known so far", "ที่รู้แล้ว") : L("Not yet known", "ยังไม่รู้")),
       hours.filter((i) => i % every === 0).map((i) => s("text", { x: x(i), y: height - 10, "text-anchor": i ? "middle" : "start" }, clock(i))));
   });
 

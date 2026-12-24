@@ -390,3 +390,22 @@ test("an example opens from the first page and its answer survives other pages a
   await expect(about(page)).toContainText("ไม่ทราบ"); // an upload claims no place or time
   await expect(about(page)).not.toContainText("สิงคโปร์ 23");
 });
+
+test("the fill behind a hovered link row is one straight box over both dividers", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("./#/overview");
+  for (const nav of [page.locator(".hero .jump"), page.locator("main .band .jump")]) {
+    for (const row of await nav.locator("a").all()) {
+      await row.hover();
+      const seen = await row.evaluate((a) => {
+        const fill = getComputedStyle(a, "::before"), box = a.getBoundingClientRect(), nav = a.parentElement;
+        const first = a === nav?.firstElementChild, above = first ? parseFloat(getComputedStyle(/** @type {Element} */ (nav)).borderTopWidth) : 1;
+        return { shadow: getComputedStyle(a).boxShadow, color: fill.backgroundColor, top: parseFloat(fill.top) + above, bottom: parseFloat(fill.bottom) + parseFloat(getComputedStyle(a).borderBottomWidth), wider: parseFloat(fill.width) - box.width };
+      });
+      expect(seen.shadow).toBe("none");
+      expect(seen.color).not.toBe("rgba(0, 0, 0, 0)");
+      expect([seen.top, seen.bottom]).toEqual([0, 0]);
+      expect(seen.wider).toBeGreaterThan(30);
+    }
+  }
+});
