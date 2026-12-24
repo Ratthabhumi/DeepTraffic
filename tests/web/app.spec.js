@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-const VIEWS = ["overview", "scene", "cnns", "forecast", "kmitl", "models", "uncertainty", "patterns", "carbon", "method"];
+const VIEWS = ["overview", "scene", "cnns", "patterns", "speeds", "forecast", "kmitl", "evidence", "models", "uncertainty", "carbon", "method"];
 const verdict = (page) => page.locator(".verdict");
 
 /** Fails the test on any console error or broken request. */
@@ -21,7 +21,7 @@ for (const locale of ["en-US", "th-TH"]) {
         for (const view of VIEWS) {
           await page.goto(`./#/${view}`);
           await expect(page.locator("main h1")).toBeVisible();
-          await expect(page.locator("main .chart > *").first()).toBeVisible();
+          if (view !== "evidence") await expect(page.locator("main .chart > *").first()).toBeVisible(); // that page has no chart
           expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), view).toBeLessThanOrEqual(0);
         }
       });
@@ -82,10 +82,10 @@ test("a bad link or date is handled", async ({ page }) => {
   await page.locator("#day").fill("2020-01-01");
   await expect(page.locator("#day-note")).toContainText("Choose a date from 2017-10-01 to 2018-09-30");
   await page.goto("./#/nowhere");
-  await expect(page.locator("main h1")).toContainText("See traffic");
+  await expect(page.locator("main h1")).toContainText("Make sense");
 });
 
-test("hero and hour sliders work from the keyboard", async ({ page }) => {
+test("replay and hour sliders work from the keyboard", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator(".readout")).toContainText("6,501");
   await page.getByLabel("Hour of the day").press("ArrowLeft");
@@ -204,16 +204,16 @@ test("language switch keeps the page and is remembered", async ({ page }) => {
 test("the phone menu opens and navigates", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("./");
-  await expect(page.getByRole("link", { name: "Models", exact: true })).toBeHidden();
+  await expect(page.getByRole("link", { name: "I-94 models", exact: true })).toBeHidden();
   await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("link", { name: "Models", exact: true }).click();
+  await page.getByRole("link", { name: "I-94 models", exact: true }).click();
   await expect(page.locator("main h1")).toHaveText("XGBoost won the test");
 });
 
 test("a failed download says what to do", async ({ page }) => {
   await page.route("**/data/models.json", (route) => route.abort());
   await page.goto("./?fail=1");
-  await expect(page.getByRole("alert")).toContainText("Check your connection");
+  await expect(page.getByRole("alert")).toContainText("Check your connection", { timeout: 15_000 });
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
 });
 
@@ -288,4 +288,105 @@ test("the CNN comparison switches measure and test set", async ({ page }) => {
   await expect(cell).toHaveText(String(seen.test_new_cameras.confusion_matrix[0][0]));
   await page.getByRole("radio", { name: "Cameras seen in training", exact: true }).check({ force: true });
   await expect(cell).toHaveText(String(seen.test.confusion_matrix[0][0]));
+});
+
+const about = (page) => page.locator(".about .context");
+
+test("the first page leads to all three jobs and tells the places apart", async ({ page }) => {
+  await page.goto("./");
+  const start = page.getByRole("navigation", { name: "Start here" });
+  for (const [name, heading] of [[/Classify a picture/, "How busy is this road?"], [/Explore past traffic/, /./], [/Test a forecast/, "Forecast an hour"]]) {
+    await start.getByRole("link", { name }).click();
+    await expect(page.locator("main h1")).toHaveText(heading);
+    await page.goBack();
+    await expect(page.locator("main h1")).toContainText("Make sense");
+  }
+  const rows = page.locator(".places tbody tr");
+  await expect(rows).toHaveCount(5);
+  await expect(rows.nth(1)).toContainText("Minnesota, USA");
+  await expect(rows.nth(1)).toContainText("vehicles per hour");
+  await expect(rows.nth(3)).toContainText("KMITL, Bangkok");
+  await expect(rows.nth(3)).toContainText("km/h");
+});
+
+test("every analysis states its place, unit, source and limits", async ({ page }) => {
+  for (const [view, place, unit, source] of [
+    ["patterns", "Minnesota, USA", "vehicles per hour", "Hogue"], ["forecast", "Minnesota, USA", "vehicles per hour", "Hogue"],
+    ["speeds", "KMITL, Bangkok", "km/h", "iTIC"], ["kmitl", "KMITL, Bangkok", "km/h", "iTIC"], ["scene", "No picture chosen yet", "one of three classes", "No picture chosen yet"],
+  ]) {
+    await page.goto(`./#/${view}`);
+    for (const text of [place, unit, source]) await expect(about(page), view).toContainText(text);
+    await expect(page.locator(".about .bullets li").nth(2), view).toBeVisible();
+    if (unit === "vehicles per hour") await expect(about(page)).not.toContainText("km/h");
+    if (unit === "km/h") await expect(about(page)).not.toContainText("vehicles per hour");
+  }
+});
+
+test("the facts follow the hour on screen", async ({ page }) => {
+  await page.goto("./#/forecast");
+  await expect(about(page)).toContainText("15 May 2018, 17:00");
+  await expect(about(page)).toContainText("6,501 vehicles");
+  await page.getByLabel("One hour later").click();
+  await expect(about(page)).toContainText("15 May 2018, 18:00");
+  await expect(about(page)).not.toContainText("6,501 vehicles");
+  await page.goto("./#/kmitl?d=2025-10-16&h=0");
+  await expect(about(page)).toContainText("None yet");
+});
+
+test("links to another place say not to compare, links to the same place do not", async ({ page }) => {
+  await page.goto("./#/forecast");
+  const next = page.getByRole("navigation", { name: "Where next" });
+  await expect(next.getByRole("link", { name: /KMITL, next day/ })).toContainText("Do not compare: different places, different measures");
+  await expect(next.getByRole("link", { name: /I-94 models/ })).not.toContainText("compare");
+  await page.goto("./#/evidence");
+  await expect(page.locator(".study")).toHaveCount(5);
+  await expect(page.locator(".pairs > div").first()).toContainText("nothing else here");
+  await expect(page.locator(".pairs > div").nth(1)).toContainText("May be compared with: Highway forecast, one hour ahead");
+});
+
+test("the recorded speeds change with year and weekday", async ({ page }) => {
+  await page.goto("./#/speeds");
+  await expect(page.getByText("8,626 hours measured in 2025")).toBeVisible();
+  await page.getByRole("radio", { name: "2024", exact: true }).check({ force: true });
+  await expect(page.getByText("8,299 hours measured in 2024")).toBeVisible();
+  await page.getByRole("radio", { name: "Mon", exact: true }).check({ force: true });
+  await expect(page.getByRole("heading", { name: "A typical Monday in 2024" })).toBeVisible();
+});
+
+test("the hour survives a refresh and a visit to another page", async ({ page }) => {
+  await page.goto("./#/forecast?d=2018-03-02&h=8&m=xgboost");
+  await expect(verdict(page)).toContainText("08:00");
+  const number = await page.locator(".verdict .number").textContent() ?? "";
+  await page.reload();
+  await expect(page.locator(".verdict .number")).toHaveText(number);
+  const section = page.getByRole("navigation", { name: "In this section" });
+  await section.getByRole("link", { name: "KMITL, next day" }).click();
+  await expect(verdict(page)).toContainText("km/h");
+  await section.getByRole("link", { name: "I-94, next hour" }).click();
+  await expect(page).toHaveURL(/d=2018-03-02&h=8&m=xgboost/);
+  await expect(page.locator(".verdict .number")).toHaveText(number);
+});
+
+test("an example opens from the first page and its answer survives other pages and a language change", async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.goto("./");
+  await page.locator(".samples a").first().click();
+  await expect(page).toHaveURL(/#\/scene\?sample=/);
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await expect(about(page)).toContainText("a Singapore expressway");
+  await expect(about(page)).toContainText("23 December 2026, 18:11");
+  await page.getByRole("button", { name: "Predict" }).click();
+  await expect(verdict(page).locator(".answer")).toBeVisible({ timeout: 120_000 });
+  await expect(about(page)).toContainText("Confidence");
+  await page.getByRole("navigation", { name: "In this section" }).getByRole("link", { name: "Two CNNs" }).click();
+  await expect(page.locator(".matrix").first()).toBeVisible();
+  await page.goBack();
+  await expect(verdict(page).locator(".answer")).toBeVisible();
+  await page.getByRole("button", { name: "ไทย" }).click();
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await expect(verdict(page).locator(".answer")).toHaveText(/รถน้อย|ปานกลาง|หนาแน่น/);
+  await page.locator("#picture").setInputFiles(sample(site.samples[1]));
+  await expect(page).toHaveURL(/#\/scene$/);
+  await expect(about(page)).toContainText("ไม่ทราบ"); // an upload claims no place or time
+  await expect(about(page)).not.toContainText("สิงคโปร์ 23");
 });

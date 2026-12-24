@@ -1,6 +1,8 @@
 import { C, chart, hover, legend, path, scale, table, yAxis } from "../charts.js";
+import { volumeForecast } from "../context.js";
 import { MODEL_NAMES } from "../engine.js";
-import { L, check, clock, dataset, day, fill, h, int, link, modelName, pageHead, pct, s, tabs } from "../ui.js";
+import { about } from "../panel.js";
+import { L, check, clock, dataset, day, fill, h, int, modelName, pageHead, pct, s, tabs } from "../ui.js";
 
 const WEAK = 0.87; // the same warning threshold as the Release 1 app
 const WINDOWS = { "1": 0, "3": 2, "7": 6 };
@@ -132,6 +134,7 @@ export function forecast(app, params) {
   const live = h("p", { class: "sr", role: "status" });
   const chartLegend = h("div", {});
   const comparison = h("div", { class: "stack" }), whatIf = h("div", { class: "stack" }), numbers = h("div", {});
+  const panel = about(app, "forecast", () => ({ analysis: volumeForecast(engine, { index: target(), model: state.model }), live: true }));
   let speak = 0;
 
   function update() {
@@ -141,7 +144,7 @@ export function forecast(app, params) {
     slider.setAttribute("aria-valuetext", clock(state.hour));
     fill(hourText, L("Hour to forecast: ", "ชั่วโมงที่จะพยากรณ์: "), h("strong", {}, clock(state.hour)));
     back.disabled = t <= from; ahead.disabled = t >= to - 1;
-    history.replaceState(null, "", link("forecast", { d: state.day, h: state.hour, m: state.model, ...(state.reveal ? { show: 1 } : {}) }));
+    app.keep("forecast", { d: state.day, h: state.hour, m: state.model, ...(state.reveal ? { show: 1 } : {}) });
     fill(chartLegend, legend([
       ["line", C.ink, L("Counted", "นับได้จริง")],
       ...(state.ribbon ? [/** @type {any} */ (["line", C.royal, L("Forecast, one hour ahead", "คาดการณ์ล่วงหน้า 1 ชม.")])] : [["dot", C.royal, L("Forecast", "คาดการณ์")]]),
@@ -154,6 +157,7 @@ export function forecast(app, params) {
     drawComparison(t, y);
     drawWhatIf(t, f);
     drawNumbers(t);
+    panel.redraw();
     clearTimeout(speak);
     speak = window.setTimeout(() => fill(live, describe(f)), 500); // one announcement after the slider rests
   }
@@ -276,13 +280,7 @@ export function forecast(app, params) {
           example(L("A missing count", "ข้อมูลขาดหาย"), () => ["2017-12-05", 18]),
           example(L("This model's worst miss", "ครั้งที่พลาดมากที่สุด"), largestMiss)),
         numbers)),
-    h("section", { class: "band" }, h("div", { class: "wrap split" }, whatIf, comparison)),
-    h("section", { class: "band mist" }, h("div", { class: "wrap stack" },
-      h("h2", { class: "title" }, L("What this forecast cannot do", "ข้อจำกัดของค่าคาดการณ์นี้")),
-      h("ul", { class: "bullets" },
-        h("li", {}, L("It looks one hour ahead. The models were trained and tested for that horizon only, so no other horizon is offered.", "พยากรณ์ล่วงหน้าหนึ่งชั่วโมงเท่านั้น เพราะโมเดลถูกฝึกและทดสอบที่ระยะนี้ จึงไม่มีระยะอื่นให้เลือก")),
-        h("li", {}, L("It counts vehicles. It knows nothing about speed, travel time or the best route.", "บอกจำนวนรถเท่านั้น ไม่รู้ความเร็ว เวลาเดินทาง หรือเส้นทางที่ควรใช้")),
-        h("li", {}, L("It cannot see crashes, roadworks or weather.", "มองไม่เห็นอุบัติเหตุ งานก่อสร้าง หรือสภาพอากาศ"))))));
+    h("section", { class: "band" }, h("div", { class: "wrap split" }, whatIf, comparison)), panel);
   update();
   return view;
 }

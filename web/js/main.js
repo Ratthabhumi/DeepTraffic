@@ -1,5 +1,8 @@
 import { Engine } from "./engine.js";
 import { LocalSpeed } from "./local.js";
+import { analyses } from "./context.js";
+import { GROUPS, PAGES, STRIP } from "./pages.js";
+import { say } from "./panel.js";
 import { L, fill, h, lang, link, setLang } from "./ui.js";
 import { overview } from "./views/overview.js";
 import { forecast } from "./views/forecast.js";
@@ -11,29 +14,12 @@ import { carbon } from "./views/carbon.js";
 import { method } from "./views/method.js";
 import { scene } from "./views/scene.js";
 import { cnns } from "./views/cnns.js";
+import { speeds } from "./views/speeds.js";
+import { evidence } from "./views/evidence.js";
 import { SceneModels } from "./scene.js";
 
-/** @type {Record<string, {name: () => string, draw: (app: any, params: URLSearchParams) => any}>} */
-const VIEWS = {
-  overview: { name: () => L("Overview", "ภาพรวม"), draw: overview },
-  scene: { name: () => L("Classify a picture", "จำแนกภาพ"), draw: scene },
-  cnns: { name: () => L("Two CNNs", "เทียบ CNN"), draw: cnns },
-  forecast: { name: () => L("Highway I-94", "ทางหลวง I-94"), draw: forecast },
-  kmitl: { name: () => L("Near KMITL", "รอบ KMITL"), draw: kmitl },
-  models: { name: () => L("Models", "เทียบโมเดล"), draw: models },
-  uncertainty: { name: () => L("Uncertainty", "ความไม่แน่นอน"), draw: uncertainty },
-  patterns: { name: () => L("Patterns", "รูปแบบจราจร"), draw: patterns },
-  carbon: { name: () => "CO₂e", draw: carbon },
-  method: { name: () => L("Research & method", "งานวิจัยและวิธี"), draw: method },
-};
-
-/** The menu: each heading opens its first page. @type {[() => string, string[]][]} */
-const GROUPS = [
-  [() => L("Overview", "ภาพรวม"), ["overview"]],
-  [() => L("Scene classification", "จำแนกภาพจราจร"), ["scene", "cnns"]],
-  [() => L("Traffic forecasting", "พยากรณ์จราจร"), ["forecast", "kmitl", "models", "uncertainty", "patterns", "carbon"]],
-  [() => L("Research & method", "งานวิจัยและวิธี"), ["method"]],
-];
+/** What draws each page in pages.js. @type {Record<string, (app: any, params: URLSearchParams) => any>} */
+const VIEWS = { overview, scene, cnns, patterns, speeds, forecast, kmitl, evidence, models, uncertainty, method, carbon };
 
 const root = /** @type {HTMLElement} */ (document.getElementById("app"));
 /** @type {any} */
@@ -45,18 +31,19 @@ async function load() {
     if (!response.ok) throw new Error(`${name}: ${response.status}`);
     return response;
   };
-  const [volume, weights, evidence, speeds, site] = await Promise.all([
+  const [volume, weights, published, recorded, site] = await Promise.all([
     get("volume.bin").then((r) => r.arrayBuffer()),
     get("models.json").then((r) => r.json()),
     get("evidence.json").then((r) => r.json()),
     get("local.json").then((r) => r.json()),
     get("scene.json").then((r) => r.json()),
   ]);
-  const engine = new Engine(volume, weights, evidence);
+  const engine = new Engine(volume, weights, published);
   /** @type {Map<string, any>} */
   const scores = new Map();
-  return {
-    engine, evidence, local: new LocalSpeed(speeds), scene: new SceneModels(site),
+  /** @type {any} */
+  const loaded = {
+    engine, evidence: published, local: new LocalSpeed(recorded), scene: new SceneModels(site),
     /** Every test hour, forecast again in this browser. @param {string} model */
     score(model) {
       if (!scores.has(model)) scores.set(model, engine.score(model));
@@ -64,7 +51,16 @@ async function load() {
     },
     /** @type {(() => void)[]} work to stop when the reader leaves a view */
     leave: [],
+    /** @type {Record<string, Record<string, any>>} the hour last shown on each page, for this visit only */
+    seen: {},
+    /** Keep the state of a page in its address, so a refresh or a shared link shows the same hour. @param {string} view @param {Record<string, any>} state */
+    keep(view, state) {
+      loaded.seen[view] = state;
+      if (route().name === view) history.replaceState(null, "", link(view, state));
+    },
   };
+  loaded.analyses = analyses(loaded);
+  return loaded;
 }
 
 function route() {
@@ -75,11 +71,11 @@ function route() {
 function shell(current) {
   const mark = (/** @type {string} */ key) => (key === current ? "page" : null);
   const nav = h("nav", { class: "nav", id: "nav", "aria-label": L("Main", "เมนูหลัก") }, h("ul", {},
-    GROUPS.map(([name, pages]) => h("li", { class: pages.includes(current) ? "here" : null }, h("a", { class: "group", href: link(pages[0]), "aria-current": pages.length > 1 && pages.includes(current) ? "true" : mark(pages[0]) }, name()),
-      pages.length > 1 && h("ul", { class: "inner" }, pages.map((key) => h("li", {}, h("a", { href: link(key), "aria-current": mark(key) }, VIEWS[key].name()))))))));
-  const section = GROUPS.find(([, pages]) => pages.includes(current))?.[1] ?? [];
+    GROUPS.map(({ name, pages }) => h("li", { class: pages.includes(current) ? "here" : null }, h("a", { class: "group", href: link(pages[0]), "aria-current": pages.length > 1 && pages.includes(current) ? "true" : mark(pages[0]) }, say(name)),
+      pages.length > 1 && h("ul", { class: "inner" }, pages.map((key) => h("li", {}, h("a", { href: link(key), "aria-current": mark(key) }, say(PAGES[key].name)))))))));
+  const section = GROUPS.find(({ pages }) => pages.includes(current))?.pages ?? [];
   const local = section.length > 1 && h("nav", { class: "section-nav", "aria-label": L("In this section", "ในหมวดนี้") }, h("ul", { class: "wrap" },
-    section.map((key) => h("li", {}, h("a", { href: link(key), "aria-current": mark(key) }, VIEWS[key].name())))));
+    section.map((key) => h("li", {}, h("a", { href: link(key), "aria-current": mark(key) }, say(PAGES[key].name))))));
   const menu = h("button", { class: "top-button menu", type: "button", "aria-expanded": "false", "aria-controls": "nav",
     onclick: () => menu.setAttribute("aria-expanded", String(nav.classList.toggle("open"))) }, L("Menu", "เมนู"));
   const other = lang() === "th" ? "en" : "th";
@@ -88,16 +84,7 @@ function shell(current) {
     h("header", {}, h("div", { class: "top" }, h("div", { class: "wrap" },
       h("a", { class: "brand", href: link("overview") }, "DeepTraffic"), nav,
       h("button", { class: "top-button", type: "button", lang: other, onclick: () => { setLang(other); draw(); } }, other === "th" ? "ไทย" : "English"), menu)), local,
-    h("div", { class: "source" }, h("div", { class: "wrap" }, h("p", {}, current === "scene" || current === "cnns"
-      ? L("Classifies single still pictures. Learned from Singapore expressway cameras. Not live, and separate from the traffic forecasts.",
-        "จำแนกภาพนิ่งทีละภาพ เรียนรู้จากกล้องทางด่วนสิงคโปร์ ไม่ใช่ข้อมูลสด และแยกจากส่วนพยากรณ์จราจร")
-      : current === "kmitl"
-      ? L("Past speeds of GPS-tracked vehicles near KMITL, Bangkok. Data ends 31 December 2025. Not live, not a vehicle count, and not for planning a trip.",
-        "ความเร็วในอดีตของรถที่ส่งสัญญาณ GPS รอบ KMITL กรุงเทพฯ ข้อมูลถึง 31 ธ.ค. 2025 ไม่ใช่ข้อมูลสด ไม่ใช่จำนวนรถ และใช้วางแผนเดินทางไม่ได้")
-      : current === "overview" ? L("All data here is historical, not live. The first chart is a US highway, I-94 in Minnesota, not Bangkok.",
-        "ข้อมูลทั้งหมดเป็นข้อมูลย้อนหลัง ไม่ใช่ข้อมูลสด กราฟแรกคือทางหลวง I-94 รัฐมินนิโซตา สหรัฐฯ ไม่ใช่กรุงเทพฯ")
-      : L("Past counts from one US highway, I-94 westbound in Minnesota. Data ends 30 September 2018. Not live, and not Bangkok.",
-        "ข้อมูลย้อนหลังจากทางหลวงสหรัฐฯ จุดเดียว คือ I-94 ขาไปทิศตะวันตก รัฐมินนิโซตา ข้อมูลถึง 30 ก.ย. 2018 ไม่ใช่ข้อมูลสด และไม่ใช่กรุงเทพฯ"))))),
+    h("div", { class: "source" }, h("div", { class: "wrap" }, h("p", {}, say(STRIP[current]))))),
   ];
 }
 
@@ -116,11 +103,12 @@ function focusHeading() {
 }
 
 function draw() {
-  const { name, params } = route();
+  const { name, params: asked } = route();
+  const params = asked.size || !app.seen[name] ? asked : new URLSearchParams(app.seen[name]);
   app.leave.splice(0).forEach((/** @type {() => void} */ stop) => stop());
-  const main = h("main", { id: "main" }, VIEWS[name].draw(app, params));
+  const main = h("main", { id: "main" }, VIEWS[name](app, params));
   fill(root, shell(name), main, footer());
-  document.title = name === "overview" ? L("DeepTraffic: see traffic before it happens", "DeepTraffic: เห็นปริมาณรถก่อนรถมาถึง") : `${VIEWS[name].name()} | DeepTraffic`;
+  document.title = name === "overview" ? L("DeepTraffic: make sense of traffic", "DeepTraffic: เข้าใจสภาพจราจร") : `${say(PAGES[name].name)} | DeepTraffic`;
 }
 
 async function start() {
@@ -128,7 +116,7 @@ async function start() {
     app = await load();
   } catch (error) {
     console.error(error);
-    fill(root, h("main", { class: "boot" }, h("h1", { class: "title" }, L("The forecast data did not load", "โหลดข้อมูลพยากรณ์ไม่สำเร็จ")),
+    fill(root, h("main", { class: "boot" }, h("h1", { class: "title" }, L("DeepTraffic did not load", "โหลด DeepTraffic ไม่สำเร็จ")),
       h("p", { role: "alert" }, L("Check your connection, then try again.", "ตรวจสอบอินเทอร์เน็ต แล้วลองอีกครั้ง")),
       h("p", {}, h("button", { class: "button", type: "button", onclick: () => location.reload() }, L("Try again", "ลองอีกครั้ง")))));
     return;

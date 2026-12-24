@@ -1,6 +1,6 @@
 # Browser app
 
-`web/` is the product: ten pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
+`web/` is the product: twelve pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
 
 **Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The live version was built from `main` at commit `103acc1`, the merge of PR 7. All 34 browser tests passed on the live address, every file in `web/` matched `main`, and both networks answered on five emulated phones and tablets. No physical phone was used. To go back, promote deployment `dpl_APhHZpxd3tkvMF43LBpmJEiWu59h` in Vercel.
 
@@ -12,16 +12,26 @@ Streamlit controls its own layout, so it could not reach the requested design or
 
 | Page | What it does |
 |---|---|
-| Overview | A real day the reader can drag through, a map of every hit and miss, model errors |
+| Overview | What the site does, three ways to start, example pictures, a real day to drag through, test scores, and the place, period and unit of every analysis |
 | Classify a picture | Upload a picture or take an example, choose ResNet50 or EfficientNet-B0, and see the class, the confidence and all three shares |
 | Two CNNs | Test scores, confusion matrices, learning curves, cost, dataset and limits of the two image networks |
-| Forecast | Any hour of the I-94 test year, four models, reveal, changed inputs, a table |
-| Near KMITL | Average speed one day ahead for October to December 2025 from a neural network, XGBoost or a plain average, with four separate kinds of uncertainty |
-| Models | Error, coverage and range width, overall and by condition |
-| Uncertainty | Where ranges held and failed |
-| Patterns | Weekly rhythm and unusual days, 2012 to 2018 |
-| CO₂e | A scenario calculator that never uses a forecast |
-| Method | Data split, network, limits, and a button that reruns the whole test |
+| I-94 counts | Weekly rhythm and unusual days, 2012 to 2018 |
+| KMITL speeds | Average speed by weekday and hour in 2024 and 2025, and how much was recorded |
+| I-94, next hour | Any hour of the I-94 test year, four models, reveal, changed inputs, a table |
+| KMITL, next day | Average speed one day ahead for October to December 2025 from a neural network, XGBoost or a plain average, with four separate kinds of uncertainty |
+| What to trust | Source, place, period, unit, test and limits of all five analyses, and which may be compared |
+| I-94 models | Error, coverage and range width, overall and by condition |
+| I-94 uncertainty | Where ranges held and failed |
+| I-94 method | Data split, network, limits, and a button that reruns the whole test |
+| CO₂e scenario | A scenario calculator that never uses a forecast |
+
+## One description for every result
+
+The three engines stay separate. What they share is how a result is introduced, in `web/js/context.js`: kind of result, source, place, time, measure and unit, method, result, uncertainty, evidence and limits. The values come from the published data files. A fact that is not known, such as the place of an uploaded picture, is empty and the page says so.
+
+`comparable()` lets two results stand side by side only for the same place, the same measure and overlapping dates. Links between analyses show its answer. `web/js/pages.js` holds the menu, the source line and the next steps of every page.
+
+The chosen hour is kept in the address and for the visit. A chosen picture and its answers stay in memory until the page is refreshed or closed, and are never stored or sent.
 
 ## Where the numbers come from
 
@@ -73,8 +83,8 @@ SITE_URL=https://example.org/ npm run e2e                     # check a publishe
 | Python tests | 121 passed |
 | `deeptraffic.evaluate --verify` and `scripts.scene.evaluate --verify` | Both reproduced |
 | Lint and types | No errors |
-| Engine and file tests | 17 passed |
-| Browser tests in Chromium, including sideways scrolling and axe on the two new pages | 34 passed, locally and on the live site |
+| Engine, file and shared-context tests | 24 passed |
+| Browser tests in Chromium, including sideways scrolling and axe on all twelve pages, moving between pages, and refresh | 41 passed locally |
 | The same browser tests in Chromium, Firefox and WebKit on GitHub | Passed |
 
 | Check before the classifier, 23 December 2026, Linux | Result |

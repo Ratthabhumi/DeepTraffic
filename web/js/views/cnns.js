@@ -1,5 +1,6 @@
 import { C, bars, chart, legend, path, scale } from "../charts.js";
 import { L, className, cnnName, fill, h, int, link, pageHead, pct, s, tabs } from "../ui.js";
+import { nextBand } from "../panel.js";
 
 const STYLE = { resnet50: { color: C.royal, dash: null }, efficientnet_b0: { color: C.ink, dash: null } };
 
@@ -110,5 +111,6 @@ export function cnns(app) {
         h("li", {}, L("Pictures of standstill traffic come almost only from two cameras at the border with Malaysia.", "ภาพรถติดนิ่งเกือบทั้งหมดมาจากกล้องสองตัวที่ด่านชายแดนมาเลเซีย")),
         h("li", {}, L("Each network was trained once, with one random seed.", "ฝึกโมเดลละหนึ่งครั้ง ด้วย random seed เดียว"))),
         h("p", {}, h("a", { class: "button", href: link("scene") }, L("Try your own picture", "ลองภาพของคุณ")))))),
+    nextBand(app, "cnns", true),
   ];
 }

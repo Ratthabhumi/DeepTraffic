@@ -1,6 +1,7 @@
 import { C, chart, path, scale } from "../charts.js";
 import { MODEL_NAMES } from "../engine.js";
 import { L, fill, h, int, modelName, pageHead, pct, s } from "../ui.js";
+import { nextBand } from "../panel.js";
 
 /** @param {any} app */
 export function method(app) {
@@ -95,5 +96,6 @@ export function method(app) {
         [L("Tested at commit", "ทดสอบที่ commit"), h("a", { href: `${repo}/commit/${test.evaluated_at_commit}` }, test.evaluated_at_commit.slice(0, 7))],
         [L("Steps and audit", "ขั้นตอนและผลตรวจ"), h("a", { href: repo }, L("In the repository", "ใน repository"))],
       ])))),
+    nextBand(app, "method"),
   ];
 }

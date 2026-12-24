@@ -85,8 +85,8 @@ svg text, output, .range { font-variant-numeric: tabular-nums; }
   .nav ul { flex-direction: column; gap: 0; padding-bottom: .5rem; }
   .nav a { padding: .8rem 0; font-size: 1.2rem; border-bottom: 1px solid var(--royal-line); }
   .nav a[aria-current] { border-bottom: 3px solid #fff; }
-  .nav .group:has(+ .inner) { display: none; }
-  .nav .inner { display: block; padding: 0; }
+  .nav .group:has(+ .inner) { padding: 1rem 0 .3rem; font-size: 1rem; font-weight: 650; border: 0; }
+  .nav .inner { display: block; padding: 0 0 0 1rem; border-left: 3px solid var(--royal-line); }
   .section-nav { display: none; }
 }
 
@@ -101,14 +101,18 @@ svg text, output, .range { font-variant-numeric: tabular-nums; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
 @media (width >= 60rem) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; } .split.wide-right { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); } .split.wide-left { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); } }
 
-/* Hero: one instrument. Drag the line through a real day. */
-.hero { background: var(--royal); color: #fff; overflow: clip; }
+/* Hero: what this is and where to start. The replay further down is one instrument: drag the line through a real day. */
+.hero, .replay { background: var(--royal); color: #fff; overflow: clip; }
 .hero h1 { font: 800 min(15.2vw, 10.4rem)/.84 var(--display); font-stretch: 86%; letter-spacing: -.018em; text-transform: uppercase; padding-top: clamp(1rem, 2.5vw, 2rem); }
 .hero h1 span { display: block; }
 :lang(th) .hero h1 { font-size: 12.4vw; line-height: 1.18; font-weight: 700; letter-spacing: -.01em; }
 @media (width >= 60rem) { .hero h1 { font-size: min(9.5vw, 8.7rem); } :lang(th) .hero h1 { font-size: min(8.6vw, 7.6rem); } }
 .hero-row { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
-.hero .actions { margin-top: 1.25rem; }
+.hero .wrap { padding-bottom: var(--s4); }
+.hero .jump { border-color: #fff; --rule: var(--royal-line); }
+.hero .jump a { color: #fff; }
+.hero .jump a:hover { background: #fff; color: var(--royal-deep); box-shadow: -1.2rem 0 #fff, 1.2rem 0 #fff; }
+.replay { padding-top: var(--s5); }
 .readout { font-size: 1.1rem; line-height: 1.4; min-height: 7.6em; }
 .readout b { display: block; font: 800 clamp(3rem, 2.4rem + 2vw, 4.4rem)/1 var(--display); font-stretch: 88%; font-variant-numeric: tabular-nums; margin-block: .2rem; }
 .instrument { position: relative; margin-top: .5rem; }
@@ -117,6 +121,7 @@ svg text, output, .range { font-variant-numeric: tabular-nums; }
 .instrument svg text { fill: #fff; }
 @media (width >= 60rem) {
   .hero-row { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); align-items: start; gap: 4rem; }
+  .hero .hero-row { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
 }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 
@@ -165,7 +170,7 @@ input[type="range"] { accent-color: var(--royal); width: 100%; height: 2.75rem; 
 .miss { background: var(--red); color: #fff; padding: .7rem .9rem; font-weight: 600; }
 .held { border: 2px solid #fff; padding: .7rem .9rem; font-weight: 600; }
 
-/* Two studies, two units. This switch is the only place they meet. */
+/* Two places, two units. The switch keeps the task and changes the place. */
 .dataset ul { display: grid; gap: 0; border: 2px solid var(--royal); background: #fff; }
 .dataset a { display: grid; padding: .75rem 1.1rem; color: var(--royal-deep); text-decoration: none; line-height: 1.35; min-height: 3rem; }
 .dataset b { font: 800 1.35rem/1.2 var(--display); font-stretch: 90%; }
@@ -174,10 +179,14 @@ input[type="range"] { accent-color: var(--royal); width: 100%; height: 2.75rem; 
 .dataset a:focus-visible { outline-offset: -6px; }
 .dataset a[aria-current]:focus-visible { outline-color: #fff; }
 @media (width >= 40rem) { .dataset ul { grid-template-columns: 1fr 1fr; max-width: 46rem; } }
-.scope { display: grid; border-top: 2px solid var(--ink); }
-.scope > div { padding: .7rem 0; border-bottom: 1px solid var(--rule); }
-.scope dt { font-weight: 650; }
-@media (width >= 60rem) { .scope { grid-template-columns: 1fr 1.7fr 1.4fr .7fr 1fr; gap: 0 1.5rem; } }
+/* About this result: the same facts, in the same order, under every analysis. */
+.context { display: grid; border-top: 2px solid var(--ink); column-gap: 2.5rem; }
+.context > div { padding: .8rem 0; border-bottom: 1px solid var(--rule); }
+.context dt { font-weight: 650; }
+.context dd { max-width: 40em; }
+.pad-end + .about, .band:not(.mist) + .about { padding-top: 0; }
+@media (width >= 44rem) { .context { grid-template-columns: 1fr 1fr; } }
+@media (width >= 72rem) { .context { grid-template-columns: repeat(3, 1fr); } }
 .doubts { border-top: 2px solid var(--ink); }
 .doubts > div { display: grid; gap: .25rem 2.5rem; padding-block: 1.4rem; border-bottom: 1px solid var(--rule); }
 .doubts dt { font-weight: 650; font-size: 1.1rem; }
@@ -195,8 +204,11 @@ input[type="range"] { accent-color: var(--royal); width: 100%; height: 2.75rem; 
 .drop:has(input:focus-visible) { outline: 3px solid var(--royal); outline-offset: 3px; }
 .small-head { font-size: 1.0625rem; font-weight: 650; }
 .samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-.samples button { padding: 0; border: 2px solid var(--rule-strong); background: #fff; text-align: left; }
-.samples button:hover { border-color: var(--royal); }
+.samples button, .samples a { padding: 0; color: var(--ink); text-decoration: none; border: 2px solid var(--rule-strong); background: #fff; text-align: left; }
+.samples button:hover, .samples a:hover { border-color: var(--royal); }
+.samples a span { font-weight: 400; }
+.samples a b, .samples a i { display: block; font-style: normal; }
+@media (width < 40rem) { .samples:has(a) { grid-template-columns: 1fr; } .samples a { display: grid; grid-template-columns: 9rem minmax(0, 1fr); } }
 .samples img { display: block; width: 100%; height: auto; }
 .samples span { display: block; padding: .35rem .5rem; line-height: 1.25; font-weight: 600; }
 .run { align-items: end; }
@@ -257,6 +269,11 @@ details summary { cursor: pointer; font-weight: 650; color: var(--royal-deep); p
 .jump a:hover { background: var(--royal); color: #fff; box-shadow: -1.2rem 0 var(--royal), 1.2rem 0 var(--royal); }
 .jump b { font: 800 clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem)/1.1 var(--display); font-stretch: 88%; }
 @media (width >= 48rem) { .jump a { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; } }
+.jump small { display: block; font-size: 1rem; margin-top: .15rem; font-weight: 600; }
+.pairs dd p { max-width: none; }
+.places th { min-width: 11rem; }
+.places td { white-space: normal; min-width: 9rem; }
+.places td:nth-child(3) { min-width: 15rem; }
 .totals { display: grid; gap: 1px; background: var(--rule); border-block: 1px solid var(--rule); }
 .totals > div { background: var(--mist); padding: 1.1rem 1.1rem 1.1rem 0; }
 .totals b { display: block; font: 800 clamp(2.2rem, 1.8rem + 2vw, 3.6rem)/1 var(--display); font-stretch: 88%; }

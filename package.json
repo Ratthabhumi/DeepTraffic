@@ -8,7 +8,7 @@
     "assets": "node scripts/fetch_web_assets.mjs",
     "lint": "eslint web/js tests/web",
     "types": "tsc -p tsconfig.json",
-    "test": "node --test tests/web/engine.test.js tests/web/local.test.js tests/web/artifacts.test.js tests/web/scene.test.js",
+    "test": "node --test tests/web/engine.test.js tests/web/local.test.js tests/web/artifacts.test.js tests/web/scene.test.js tests/web/context.test.js",
     "e2e": "playwright test"
   },
   "devDependencies": {
