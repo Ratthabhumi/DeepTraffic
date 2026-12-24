@@ -117,4 +117,4 @@ Speeds near KMITL: iTIC Foundation, [probe data](https://itic.longdo.com/opendat
 
 ## Source code licence
 
-Copyright © 2026 Ratthabhumi Peansukmanee. All rights reserved. The code may not be used, copied, modified, distributed or sold without prior written permission. See [`LICENSE`](LICENSE). Third-party data and fonts keep the licences listed above.
+Copyright © 2026 Ratthabhumi Peansukmanee. All rights reserved. The code may not be used, copied, modified, distributed or sold without prior written permission. See [`LICENSE`](LICENSE). Third-party terms, and what is not cleared for commercial use, are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Third-party data and fonts keep the licences listed above.

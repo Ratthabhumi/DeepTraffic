@@ -122,6 +122,7 @@ export function scene(app) {
       fill(verdict, h("h2", {}, L(`${cnnName(model)} says`, `${cnnName(model)} ตอบว่า`)),
         h("p", { class: "answer" }, className(key)),
         h("p", { class: "range" }, L(`Confidence ${pct(sure, 1)}`, `ความมั่นใจ ${pct(sure, 1)}`)),
+        h("p", { class: "note" }, L("The network's own estimate, checked on Singapore cameras only. It can be sure and still wrong.", "เป็นค่าที่โมเดลประเมินเอง ตรวจสอบกับกล้องในสิงคโปร์เท่านั้น โมเดลมั่นใจสูงก็ยังผิดได้")),
         h("p", {}, MEANING[key]()),
         h("ul", { class: "shares" }, site.classes.map((/** @type {string} */ c, /** @type {number} */ i) => h("li", {}, h("span", {}, className(c)), h("b", {}, pct(answer.probabilities[i], 1)),
           h("meter", { min: 0, max: 1, value: answer.probabilities[i], "aria-label": className(c) })))),
@@ -144,6 +145,7 @@ export function scene(app) {
   draw();
 
   const test = site.test.models, parts = site.dataset.splits;
+  const off = (/** @type {string} */ n) => (100 * test[n].test_new_cameras.calibration_error).toFixed(1);
   return [
     h("section", {}, pageHead(L("How busy is this road?", "ถนนนี้รถเยอะแค่ไหน"),
       L("Give the site one picture of a road. A neural network sorts it into free flow, moderate or heavy traffic. The picture never leaves your device.", "ใส่ภาพถนนหนึ่งภาพ แล้วโครงข่ายประสาทเทียมจะจำแนกเป็น รถน้อย ปานกลาง หรือหนาแน่น ภาพของคุณไม่ถูกส่งออกจากเครื่อง"))),
@@ -166,7 +168,7 @@ export function scene(app) {
     h("section", { class: "band" }, h("div", { class: "wrap split" },
       h("div", { class: "stack" }, h("h2", { class: "title" }, L("What it can tell you", "บอกอะไรได้")), h("ul", { class: "bullets" },
         h("li", {}, L("How dense the traffic looks in one still picture, in three steps.", "ภาพนิ่งหนึ่งภาพดูมีรถหนาแน่นแค่ไหน แบ่งเป็นสามระดับ")),
-        h("li", {}, L("How sure the network is, adjusted so that the number matches how often it was right on validation pictures.", "โมเดลมั่นใจแค่ไหน โดยปรับตัวเลขให้ใกล้เคียงกับสัดส่วนที่ตอบถูกจริงบนชุด validation")))),
+        h("li", {}, L(`Roughly how sure the network is. On new Singapore cameras the confidence differed from the share of correct answers by ${off("resnet50")} points on average for ResNet50 and ${off("efficientnet_b0")} for EfficientNet-B0. Elsewhere it has not been measured.`, `โมเดลมั่นใจแค่ไหนโดยประมาณ บนกล้องใหม่ในสิงคโปร์ ค่าความมั่นใจต่างจากสัดส่วนที่ตอบถูกจริงเฉลี่ย ${off("resnet50")} จุดเปอร์เซ็นต์สำหรับ ResNet50 และ ${off("efficientnet_b0")} สำหรับ EfficientNet-B0 ที่อื่นยังไม่เคยวัด`)))),
       h("div", { class: "stack" }, h("h2", { class: "title" }, L("What it cannot", "บอกอะไรไม่ได้")), h("ul", { class: "bullets" },
         h("li", {}, L("Speed, number of vehicles, or the cause of a jam. A still picture does not show whether cars move.", "ความเร็ว จำนวนรถ หรือสาเหตุที่รถติด ภาพนิ่งบอกไม่ได้ว่ารถกำลังเคลื่อนที่หรือไม่")),
         h("li", {}, L("Whether the picture shows a road at all. It always gives one of the three answers, even for a photo of a cat.", "ภาพนั้นเป็นถนนหรือไม่ โมเดลจะเลือกหนึ่งในสามคำตอบเสมอ แม้เป็นรูปแมว")),

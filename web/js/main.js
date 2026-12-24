@@ -108,7 +108,7 @@ function footer() {
       h("p", {}, L("Speeds near KMITL: ", "ความเร็วรอบ KMITL: "), h("a", { href: "https://itic.longdo.com/opendata/probe-data/" }, "iTIC Foundation"),
         L(", CC BY 4.0, reduced here to hourly averages. Roads: © OpenStreetMap contributors, ODbL.", ", CC BY 4.0 เว็บนี้ใช้เฉพาะค่าเฉลี่ยรายชั่วโมง ถนน: © OpenStreetMap contributors, ODbL")),
       h("p", {}, L("Camera pictures: ", "ภาพจากกล้อง: "), h("a", { href: "https://www.kaggle.com/datasets/rahat52/traffic-density-singapore" }, "Traffic Density Singapore"), L(", GFDL 1.3; Land Transport Authority, Singapore, ", ", GFDL 1.3; Land Transport Authority สิงคโปร์, "), h("a", { href: "https://data.gov.sg/open-data-licence" }, "Open Data Licence"), ".")),
-    h("p", {}, h("a", { href: "https://github.com/Ratthabhumi/DeepTraffic" }, L("Source code", "ซอร์สโค้ด")))));
+    h("p", {}, h("a", { href: "https://github.com/Ratthabhumi/DeepTraffic" }, L("Source code", "ซอร์สโค้ด")), " · ", h("a", { href: "https://github.com/Ratthabhumi/DeepTraffic/blob/main/THIRD_PARTY_NOTICES.md" }, L("Licences", "สัญญาอนุญาต")))));
 }
 
 function focusHeading() {

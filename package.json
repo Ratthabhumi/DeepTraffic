@@ -2,7 +2,7 @@
   "name": "deeptraffic-web",
   "private": true,
   "type": "module",
-  "description": "Checks for the browser app in web/. The app itself has no build step and no runtime dependencies.",
+  "description": "Checks for the browser app in web/. Publishing only downloads the image models and ONNX Runtime.",
   "scripts": {
     "start": "python -m http.server 8123 --bind 127.0.0.1 --directory web",
     "assets": "node scripts/fetch_web_assets.mjs",
