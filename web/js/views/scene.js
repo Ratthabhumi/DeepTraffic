@@ -122,7 +122,7 @@ export function scene(app) {
       fill(verdict, h("h2", {}, L(`${cnnName(model)} says`, `${cnnName(model)} ตอบว่า`)),
         h("p", { class: "answer" }, className(key)),
         h("p", { class: "range" }, L(`Confidence ${pct(sure, 1)}`, `ความมั่นใจ ${pct(sure, 1)}`)),
-        h("p", { class: "note" }, L("The network's own estimate, checked on Singapore cameras only. It can be sure and still wrong.", "เป็นค่าที่โมเดลประเมินเอง ตรวจสอบกับกล้องในสิงคโปร์เท่านั้น โมเดลมั่นใจสูงก็ยังผิดได้")),
+        h("p", {}, L("The network's own estimate, checked on Singapore cameras only. It can be sure and still wrong.", "เป็นค่าที่โมเดลประเมินเอง ตรวจสอบกับกล้องในสิงคโปร์เท่านั้น โมเดลมั่นใจสูงก็ยังผิดได้")),
         h("p", {}, MEANING[key]()),
         h("ul", { class: "shares" }, site.classes.map((/** @type {string} */ c, /** @type {number} */ i) => h("li", {}, h("span", {}, className(c)), h("b", {}, pct(answer.probabilities[i], 1)),
           h("meter", { min: 0, max: 1, value: answer.probabilities[i], "aria-label": className(c) })))),

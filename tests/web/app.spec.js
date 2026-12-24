@@ -242,6 +242,8 @@ test("an uploaded picture gets the recorded answer from both networks", async ({
     expected.forEach((/** @type {number} */ p, /** @type {number} */ i) => expect(Math.abs(parseFloat(shown[i]) - 100 * p)).toBeLessThan(3));
   }
   await expect(page.getByText(/Both networks agree|The networks disagree/)).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze(); // the result panel exists only after a prediction
+  expect(violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
   expect(posts).toEqual([]); // the picture stays on the device
 });
 
