@@ -62,6 +62,7 @@ desktop.ini
 
 # Committed evidence: forecasts and metrics, no observed volumes
 !/results/*.csv
+!/results/scene/*.csv
 
 # Private user research: participant records stay on this machine
 /research/user_validation/participants/
@@ -72,3 +73,7 @@ desktop.ini
 /node_modules/
 /test-results/
 /playwright-report/
+
+# Browser model files, fetched by scripts/fetch_web_assets.mjs
+/web/models/
+/web/vendor/

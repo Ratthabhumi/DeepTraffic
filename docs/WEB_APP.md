@@ -1,18 +1,20 @@
 # Browser app
 
-`web/` is the product: eight pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
+`web/` is the product: ten pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
 
-**Status on 23 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The owner approved publishing.
+**Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The version with the image classifier was built from commit `42c2378` (PR 7). All 34 browser tests passed on the live address. To go back, promote deployment `dpl_APhHZpxd3tkvMF43LBpmJEiWu59h` in Vercel.
 
 ## Why a second front end
 
-Streamlit controls its own layout, so it could not reach the requested design or work well on phones. It also needs a server that sleeps when idle and about 1,130 MB of memory during setup. The new app is a folder of static files. Nothing runs on a server, no visitor data leaves the browser, and there is no build step.
+Streamlit controls its own layout, so it could not reach the requested design or work well on phones. It also needs a server that sleeps when idle and about 1,130 MB of memory during setup. The new app is a folder of static files. Nothing runs on a server, no visitor data leaves the browser, and the only build step downloads files that are not in Git.
 
 ## Pages
 
 | Page | What it does |
 |---|---|
 | Overview | A real day the reader can drag through, a map of every hit and miss, model errors |
+| Classify a picture | Upload a picture or take an example, choose ResNet50 or EfficientNet-B0, and see the class, the confidence and all three shares |
+| Two CNNs | Test scores, confusion matrices, learning curves, cost, dataset and limits of the two image networks |
 | Forecast | Any hour of the I-94 test year, four models, reveal, changed inputs, a table |
 | Near KMITL | Average speed one day ahead for October to December 2025 from a neural network, XGBoost or a plain average, with four separate kinds of uncertainty |
 | Models | Error, coverage and range width, overall and by condition |
@@ -29,6 +31,7 @@ Streamlit controls its own layout, so it could not reach the requested design or
 | `evidence.json` | `results/`, `configs/frozen.json` | A test compares it with the committed files |
 | `volume.bin` | UCI I-94 hourly counts, CC BY 4.0 | SHA-256 of the source file |
 | `local.json` | `results/local_speed/` from PR 4 (commit c96cfe9), iTIC, CC BY 4.0 | A test recomputes error, coverage and range width for every method |
+| `scene.json` | `results/scene/` and the exported image networks | The export reruns all 1,255 test pictures. A test recomputes the scores from the confusion matrices |
 
 - **I-94:** the browser matches all 8,665 published forecasts and ranges for all four models, to the one decimal in the file.
 - **KMITL area:** the browser runs the saved network and reaches its published scores: test MAE 2.91 km/h, 90.4% coverage, ±6.07 km/h. The largest difference from any published forecast is 0.005 km/h, which is rounding. It also fits the weekday-hour average itself (3.17 km/h). XGBoost forecasts are copied from the trial, because its trees were not saved.
@@ -37,7 +40,7 @@ Streamlit controls its own layout, so it could not reach the requested design or
 
 **The accepted model file.** Retraining gives slightly different models (FCNN test MAE 151.3 on Linux instead of 152.0), so the export accepts one file only: `models/models.pkl`, 2,069,168 bytes, SHA-256 `a2b7a1c11e0c998ea14bcc3e9cfed9c8194b7fdeec5759761ee44e6fd5b3174a`. It is on the owner's computer and not in Git. The weights and trees the app needs are in `web/data/models.json`, so running the site does not depend on it. **Keep a backup:** without it the export cannot be repeated.
 
-- [`configs/web_artifacts.json`](../configs/web_artifacts.json) holds the hashes of the model file and the four exported files.
+- [`configs/web_artifacts.json`](../configs/web_artifacts.json) holds the hashes of the model file and the exported files.
 - `scripts/export_site.py` stops if the model file is missing, is a different file, or does not reproduce `results/test.json`.
 - `npm test` fails if an exported file changes.
 - Checked on 23 December 2026: the original file reproduced the test results, and a fresh export matched all four published files byte for byte.
@@ -47,16 +50,34 @@ python -m scripts.export_site
 python -m scripts.export_local    # add --source DIR until PR 4 is merged
 ```
 
+## Image classifier
+
+- `web/js/scene.js` prepares the picture exactly as the training code does (a test compares it with Pillow), and `web/js/scene-worker.js` runs ONNX Runtime Web 1.31.1 in a worker. The picture is never sent anywhere; a browser test fails if any request other than GET is made.
+- Accepted files: JPG, PNG or WebP, up to 10 MB, at least 64 pixels on each side.
+- **Files outside Git:** the two networks (47.2 and 8.6 MB) and ONNX Runtime (14.9 MB). `npm run assets` downloads them and checks each SHA-256 in [`configs/scene_web.json`](../configs/scene_web.json). The networks are assets of the GitHub release `scene-models-v1`.
+- A network is downloaded only when somebody presses Predict with it.
+- Report: [`docs/scene/REPORT.md`](scene/REPORT.md). Dataset and licences: [`docs/scene/DATASET.md`](scene/DATASET.md).
+
 ## Run and check
 
 ```bash
+npm ci && npm run assets
 python -m http.server 8123 --bind 127.0.0.1 --directory web   # open http://127.0.0.1:8123
-npm ci && npx playwright install chromium
+npx playwright install chromium
 npm run lint && npm run types && npm test && npm run e2e
 SITE_URL=https://example.org/ npm run e2e                     # check a published copy
 ```
 
-| Check, 23 December 2026, Linux | Result |
+| Check, 24 December 2026, Windows, with the image classifier | Result |
+|---|---|
+| Python tests | 121 passed |
+| `deeptraffic.evaluate --verify` and `scripts.scene.evaluate --verify` | Both reproduced |
+| Lint and types | No errors |
+| Engine and file tests | 17 passed |
+| Browser tests in Chromium, including sideways scrolling and axe on the two new pages | 34 passed, locally and on the live site |
+| The same browser tests in Chromium, Firefox and WebKit on GitHub | Passed |
+
+| Check before the classifier, 23 December 2026, Linux | Result |
 |---|---|
 | Python tests | 74 passed |
 | `deeptraffic.evaluate --verify` | Test results reproduced |
@@ -71,7 +92,7 @@ SITE_URL=https://example.org/ npm run e2e                     # check a publishe
 
 ## Publish
 
-The site runs on Vercel, project `deeptraffic`, root directory `web`, no build command. It was published from this branch (commit `762de27`). The 29 browser tests of that version passed on the live address, and every file matched the repository.
+The site runs on Vercel, project `deeptraffic`, root directory `web`. [`web/vercel.json`](../web/vercel.json) sets one build step, which downloads the files that are not in Git. If a hash is wrong the build fails and the old version stays online.
 
 GitHub Pages is a fallback: merge to `main`, set **Settings → Pages → Source** to **GitHub Actions**, then run the "Web app" workflow by hand with **publish** ticked.
 

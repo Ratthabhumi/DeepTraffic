@@ -1,0 +1,333 @@
+{
+  "models": {
+    "resnet50": {
+      "temperature": 0.72,
+      "validation_macro_f1": 0.8944291843555113,
+      "parameters": 23514179,
+      "checkpoint_mb": 94.4,
+      "training_minutes": 67.9,
+      "best_epoch": 6,
+      "epochs_run": 10,
+      "latency_ms_one_image_cpu": 82.8,
+      "test": {
+        "images": 503,
+        "accuracy": 0.8687872763419483,
+        "accuracy_ci95": [
+          0.8273507491597981,
+          0.9016798760862569
+        ],
+        "macro_precision": 0.8449592093131769,
+        "macro_recall": 0.8310565134259491,
+        "macro_f1": 0.8344195048450368,
+        "macro_f1_ci95": [
+          0.7933728517132707,
+          0.870820268288736
+        ],
+        "two_step_errors": 0,
+        "calibration_error": 0.03086680713041163,
+        "per_class": {
+          "free_flow": {
+            "precision": 0.8918918918918919,
+            "recall": 0.9369085173501577,
+            "f1": 0.9138461538461539,
+            "images": 317
+          },
+          "moderate": {
+            "precision": 0.7349397590361446,
+            "recall": 0.580952380952381,
+            "f1": 0.648936170212766,
+            "images": 105
+          },
+          "heavy": {
+            "precision": 0.9080459770114943,
+            "recall": 0.9753086419753086,
+            "f1": 0.9404761904761905,
+            "images": 81
+          }
+        },
+        "confusion_matrix": [
+          [
+            297,
+            20,
+            0
+          ],
+          [
+            36,
+            61,
+            8
+          ],
+          [
+            0,
+            2,
+            79
+          ]
+        ],
+        "calibration_error_before_temperature": 0.026634299316652718
+      },
+      "test_new_cameras": {
+        "images": 752,
+        "accuracy": 0.8457446808510638,
+        "accuracy_ci95": [
+          0.7291462257835531,
+          0.9799253466162269
+        ],
+        "macro_precision": 0.763175982952626,
+        "macro_recall": 0.737889822595705,
+        "macro_f1": 0.7487610195546859,
+        "macro_f1_ci95": [
+          0.3317092643816994,
+          0.7852190809630137
+        ],
+        "two_step_errors": 1,
+        "calibration_error": 0.04748685384525897,
+        "per_class": {
+          "free_flow": {
+            "precision": 0.9267326732673268,
+            "recall": 0.9831932773109243,
+            "f1": 0.9541284403669725,
+            "images": 476
+          },
+          "moderate": {
+            "precision": 0.6377952755905512,
+            "recall": 0.54,
+            "f1": 0.5848375451263538,
+            "images": 150
+          },
+          "heavy": {
+            "precision": 0.725,
+            "recall": 0.6904761904761905,
+            "f1": 0.7073170731707317,
+            "images": 126
+          }
+        },
+        "confusion_matrix": [
+          [
+            468,
+            8,
+            0
+          ],
+          [
+            36,
+            81,
+            33
+          ],
+          [
+            1,
+            38,
+            87
+          ]
+        ],
+        "calibration_error_before_temperature": 0.032976545195313206
+      },
+      "outside_checks": {
+        "ucsd": {
+          "images": 254,
+          "accuracy": 0.84251968503937,
+          "macro_f1": 0.7000475796959907,
+          "confusion_matrix": [
+            [
+              159,
+              6,
+              0
+            ],
+            [
+              0,
+              14,
+              31
+            ],
+            [
+              0,
+              3,
+              41
+            ]
+          ]
+        },
+        "web_jams": {
+          "images": 99,
+          "called_heavy": 98,
+          "called_moderate": 0,
+          "called_free_flow": 1
+        }
+      }
+    },
+    "efficientnet_b0": {
+      "temperature": 1.71,
+      "validation_macro_f1": 0.8888495446078305,
+      "parameters": 4011391,
+      "checkpoint_mb": 16.3,
+      "training_minutes": 68.8,
+      "best_epoch": 12,
+      "epochs_run": 16,
+      "latency_ms_one_image_cpu": 28.1,
+      "test": {
+        "images": 503,
+        "accuracy": 0.8986083499005965,
+        "accuracy_ci95": [
+          0.8646712383463953,
+          0.9277349319748098
+        ],
+        "macro_precision": 0.878593813971435,
+        "macro_recall": 0.8829217179725416,
+        "macro_f1": 0.880599438355576,
+        "macro_f1_ci95": [
+          0.8447960874749443,
+          0.9106548575753639
+        ],
+        "two_step_errors": 0,
+        "calibration_error": 0.012905602011955536,
+        "per_class": {
+          "free_flow": {
+            "precision": 0.9305993690851735,
+            "recall": 0.9305993690851735,
+            "f1": 0.9305993690851735,
+            "images": 317
+          },
+          "moderate": {
+            "precision": 0.7647058823529411,
+            "recall": 0.7428571428571429,
+            "f1": 0.7536231884057971,
+            "images": 105
+          },
+          "heavy": {
+            "precision": 0.9404761904761905,
+            "recall": 0.9753086419753086,
+            "f1": 0.9575757575757575,
+            "images": 81
+          }
+        },
+        "confusion_matrix": [
+          [
+            295,
+            22,
+            0
+          ],
+          [
+            22,
+            78,
+            5
+          ],
+          [
+            0,
+            2,
+            79
+          ]
+        ],
+        "calibration_error_before_temperature": 0.05236086296750825
+      },
+      "test_new_cameras": {
+        "images": 752,
+        "accuracy": 0.8337765957446809,
+        "accuracy_ci95": [
+          0.7396439467325828,
+          0.9616425180978803
+        ],
+        "macro_precision": 0.7607800090067961,
+        "macro_recall": 0.7408807967631498,
+        "macro_f1": 0.744552518864654,
+        "macro_f1_ci95": [
+          0.3517506251327831,
+          0.7676168306277156
+        ],
+        "two_step_errors": 1,
+        "calibration_error": 0.029792612061855645,
+        "per_class": {
+          "free_flow": {
+            "precision": 0.951271186440678,
+            "recall": 0.9432773109243697,
+            "f1": 0.9472573839662447,
+            "images": 476
+          },
+          "moderate": {
+            "precision": 0.5706521739130435,
+            "recall": 0.7,
+            "f1": 0.6287425149700598,
+            "images": 150
+          },
+          "heavy": {
+            "precision": 0.7604166666666666,
+            "recall": 0.5793650793650794,
+            "f1": 0.6576576576576577,
+            "images": 126
+          }
+        },
+        "confusion_matrix": [
+          [
+            449,
+            27,
+            0
+          ],
+          [
+            22,
+            105,
+            23
+          ],
+          [
+            1,
+            52,
+            73
+          ]
+        ],
+        "calibration_error_before_temperature": 0.07980720334230582
+      },
+      "outside_checks": {
+        "ucsd": {
+          "images": 254,
+          "accuracy": 0.6181102362204725,
+          "macro_f1": 0.503671497584541,
+          "confusion_matrix": [
+            [
+              111,
+              53,
+              1
+            ],
+            [
+              0,
+              2,
+              43
+            ],
+            [
+              0,
+              0,
+              44
+            ]
+          ]
+        },
+        "web_jams": {
+          "images": 99,
+          "called_heavy": 95,
+          "called_moderate": 2,
+          "called_free_flow": 2
+        }
+      }
+    }
+  },
+  "always_free_flow": {
+    "test": {
+      "accuracy": 0.6302186878727635,
+      "macro_f1": 0.2577235772357724
+    },
+    "test_new_cameras": {
+      "accuracy": 0.6329787234042553,
+      "macro_f1": 0.25841476655808904
+    }
+  },
+  "resnet50_minus_efficientnet_b0": {
+    "test": {
+      "macro_f1": -0.04617993351053917,
+      "ci95": [
+        -0.08192999526932965,
+        -0.013881600077378235
+      ],
+      "same_answer": 0.8986083499005965
+    },
+    "test_new_cameras": {
+      "macro_f1": 0.004208500690031869,
+      "ci95": [
+        -0.14647950980252175,
+        0.04644139447392909
+      ],
+      "same_answer": 0.886968085106383
+    }
+  },
+  "evaluated_at_commit": "d501907e845c19ce879123418e1d8642ebc72426"
+}
