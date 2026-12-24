@@ -27,7 +27,7 @@ export function weekMap(cells, { weekday, range, describe, value, pick }) {
   const medians = cells.map((list) => (list.length ? quantile(list, 0.5) : null));
   let g = { left: 0, cw: 1, ch: 1, top: 0 };
   const plot = chart((w) => {
-    const left = w < 560 ? 40 : 96, top = 24, ch = w < 560 ? 34 : 40, cw = (w - left) / 24;
+    const left = w < 560 ? 52 : 96, top = 24, ch = w < 560 ? 34 : 40, cw = (w - left) / 24;
     g = { left, cw, ch, top };
     return s("svg", { width: w, height: top + 7 * ch, role: "img", "aria-label": describe(medians) },
       Array.from({ length: 24 }, (_, i) => (i % (w < 560 ? 6 : 3) === 0 ? s("text", { x: left + i * cw, y: 14 }, clock(i)) : null)),

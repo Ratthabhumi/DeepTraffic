@@ -51,7 +51,7 @@ export function next(app, view, now = null) {
 }
 
 /** A closing band with the links, for pages that are not one analysis. @param {any} app @param {string} view @param {boolean} [mist] */
-export const nextBand = (app, view, mist = false) => h("section", { class: mist ? "band mist" : "band" }, h("div", { class: "wrap stack" }, h("h2", { class: "title" }, L("Where next", "ไปต่อที่ไหนดี")), next(app, view)));
+export const nextBand = (app, view, mist = false) => h("section", { class: mist ? "band mist next" : "band next" }, h("div", { class: "wrap stack" }, h("h2", { class: "title" }, L("Where next", "ไปต่อที่ไหนดี")), next(app, view)));
 
 /**
  * The whole panel for a page that shows one analysis. Call redraw() when the result changes.

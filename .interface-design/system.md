@@ -72,7 +72,7 @@ Square corners, 2px borders on controls, 1px dividers and no drop shadows. Colou
 | `.alert`, `.miss`, `.held` | Warning, value outside the range, value inside the range |
 | `chart()`, `hover()`, `legend()`, `table()` | Every chart has a text description. The day charts also offer a table |
 | `about()` | "About this result": the shared facts, the limits and where to go next. Under every page that shows one analysis |
-| `.jump` | Links to the next pages. A link to another analysis says whether the two may be compared |
+| `.jump` | Links to the next pages. The hover fill is one box that covers both dividers; do not draw it with shadows. A link to another analysis says whether the two may be compared |
 | `weekMap()`, `weekdayProfile()` | One series by weekday and hour. Each page passes its own unit; two series are never drawn together |
 | `.doubts` | One figure and one sentence for each kind of uncertainty |
 
