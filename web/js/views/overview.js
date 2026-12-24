@@ -1,78 +1,78 @@
-import { C, bars, chart, hourLines, legend, path, scale } from "../charts.js";
-import { L, clock, cnnName, day, fill, h, int, link, modelName, pct, reducedMotion, s } from "../ui.js";
-import { yearMap } from "../yearmap.js";
+import { SOURCE_TYPES } from "../context.js";
+import { C, chart, path, scale } from "../charts.js";
+import { period, say } from "../panel.js";
+import { L, className, clock, cnnName, day, fill, h, int, link, pct, s } from "../ui.js";
 
-/** @param {any} app */
+/** What the site is for, then what it can do, then how far to trust it. @param {any} app */
 export function overview(app) {
-  const { engine, evidence, local } = app;
-  const score = app.score(engine.product);
-  const test = evidence.test.models;
-  const missed = Math.round(score.n * (1 - score.coverage));
-  const order = ["xgboost", "fcnn", "historical_average", "last_week"];
+  const { evidence, local, analyses } = app, { site } = app.scene;
+  const test = evidence.test.models, cnn = site.test.models, trial = local.trial;
+  const best = (/** @type {number[]} */ p) => site.classes[p.indexOf(Math.max(...p))];
+  const entries = [
+    ["scene", "image_classified", L("Classify a picture", "จำแนกภาพถนน"), L("Does this road look free, moderate or heavy?", "ถนนในภาพนี้รถน้อย ปานกลาง หรือหนาแน่น")],
+    ["patterns", "historical", L("Explore past traffic", "สำรวจข้อมูลย้อนหลัง"), L("When is a road busy, and when is it slow?", "ถนนมีรถมากเมื่อไร และวิ่งช้าเมื่อไร")],
+    ["forecast", "predicted", L("Test a forecast", "ทดลองพยากรณ์"), L("What would the model have said, and was it right?", "โมเดลจะบอกว่าเท่าไร แล้วตรงกับความจริงไหม")],
+  ];
+  const places = [["scene", "scene"], ["i94_history", "patterns"], ["i94_forecast", "forecast"], ["kmitl_history", "speeds"], ["kmitl_forecast", "kmitl"]];
+  const placesName = L("Data behind each analysis", "ข้อมูลเบื้องหลังแต่ละการวิเคราะห์");
   return [
-    hero(app),
-    h("section", { class: "band mist" }, h("div", { class: "wrap split" },
+    h("section", { class: "hero on-dark" }, h("div", { class: "wrap" },
+      h("h1", { tabindex: -1 }, h("span", {}, L("Make sense", "เข้าใจ")), h("span", {}, L("of traffic.", "สภาพจราจร"))),
+      h("div", { class: "hero-row" },
+        h("p", { class: "lede" }, L("DeepTraffic reads traffic pictures, shows how real roads behaved, and lets you check forecasts against what happened. Every result says where it comes from and how far to trust it.",
+          "DeepTraffic อ่านภาพจราจร แสดงพฤติกรรมของถนนจริงในอดีต และให้คุณเทียบค่าพยากรณ์กับสิ่งที่เกิดขึ้นจริง ทุกผลบอกที่มาและบอกว่าเชื่อได้แค่ไหน")),
+        h("nav", { class: "jump", "aria-label": L("Start here", "เริ่มที่นี่") }, entries.map(([view, kind, title, text]) => h("a", { href: link(view) }, h("b", {}, title), h("span", {}, text, h("small", {}, say(SOURCE_TYPES[kind]))))))))),
+    h("section", { class: "band" }, h("div", { class: "wrap split" },
       h("div", { class: "stack" },
         h("h2", { class: "display" }, L("Show it a road", "ให้ AI ดูภาพถนน")),
-        h("p", { class: "lede" }, L("Upload one picture from a traffic camera. ResNet50 or EfficientNet-B0 sorts it into free flow, moderate or heavy traffic, inside your browser.", "อัปโหลดภาพจากกล้องจราจรหนึ่งภาพ แล้วให้ ResNet50 หรือ EfficientNet-B0 จำแนกว่ารถน้อย ปานกลาง หรือหนาแน่น โดยทำงานในเบราว์เซอร์ของคุณ")),
-        h("div", { class: "actions" }, h("a", { class: "button", href: link("scene") }, L("Classify a picture", "จำแนกภาพ")), h("a", { class: "button plain", href: link("cnns") }, L("See how the two compare", "ดูผลเทียบสองโมเดล")))),
+        h("p", { class: "lede" }, L("Upload one picture from a traffic camera. ResNet50 or EfficientNet-B0 sorts it into free flow, moderate or heavy traffic, inside your browser. The picture never leaves your device.", "อัปโหลดภาพจากกล้องจราจรหนึ่งภาพ แล้วให้ ResNet50 หรือ EfficientNet-B0 จำแนกว่ารถน้อย ปานกลาง หรือหนาแน่น โดยทำงานในเบราว์เซอร์ และภาพไม่ถูกส่งออกจากเครื่อง")),
+        h("div", { class: "actions" }, h("a", { class: "button", href: link("scene") }, L("Upload a picture", "อัปโหลดภาพ")), h("a", { class: "button plain", href: link("cnns") }, L("Compare the two networks", "เทียบสองโมเดล")))),
       h("div", { class: "stack" },
-        h("h3", {}, L("Correct answers on cameras never seen before", "สัดส่วนที่ตอบถูก บนกล้องที่ไม่เคยเห็น")),
-        bars(Object.keys(app.scene.site.models).map((name, i) => { const r = app.scene.site.test.models[name].test_new_cameras; return { label: cnnName(name), value: r.accuracy, text: pct(r.accuracy, 1), color: i ? C.ink : C.royal, ci: r.accuracy_ci95 }; }),
-          { max: 1, label: L("Correct answers on cameras never seen before", "สัดส่วนที่ตอบถูก บนกล้องที่ไม่เคยเห็น") }),
-        h("p", { class: "note" }, L("Learned from Singapore expressway cameras. A separate study from the forecasts on this site.", "เรียนรู้จากกล้องทางด่วนสิงคโปร์ เป็นการศึกษาแยกจากส่วนพยากรณ์ในเว็บนี้"))))),
-    h("section", { class: "band stack" }, h("div", { class: "wrap stack" },
-      h("h2", { class: "display" }, L("How far should you trust it?", "เชื่อได้แค่ไหน")),
-      h("p", { class: "lede" }, L(
-        `Every forecast comes with a range built to hold the real count 9 times in 10. Over the test year the count landed inside ${int(score.n - missed)} of ${int(score.n)} ranges, or ${pct(score.coverage, 1)}. It missed ${int(missed)} times, and the misses cluster in winter and the early morning.`,
-        `ทุกค่าคาดการณ์มาพร้อมช่วงที่ตั้งเป้าให้ครอบคลุมจำนวนรถจริง 9 ใน 10 ครั้ง ตลอดปีทดสอบ ค่าจริงอยู่ในช่วง ${int(score.n - missed)} จาก ${int(score.n)} ครั้ง หรือ ${pct(score.coverage, 1)} ส่วนที่พลาด ${int(missed)} ครั้งมักเกิดในฤดูหนาวและช่วงเช้ามืด`)),
-      legend([["square", C.sky, L("Inside the range", "อยู่ในช่วง")], ["square", C.red, L("Outside the range", "อยู่นอกช่วง")]]),
-      yearMap(app, engine.product),
-      h("p", { class: "note" }, L("One cell is one hour: days run across, midnight is at the top. Select a cell to open that forecast.", "หนึ่งช่องคือหนึ่งชั่วโมง วันเรียงจากซ้ายไปขวา เที่ยงคืนอยู่บนสุด เลือกช่องเพื่อเปิดดูค่าคาดการณ์ของชั่วโมงนั้น")))),
-    h("section", { class: "band mist" }, h("div", { class: "wrap split" },
-      h("div", { class: "stack" },
-        h("h2", { class: "display" }, L("Half the error of a simple rule", "คลาดเคลื่อนราวครึ่งเดียวของวิธีง่าย ๆ")),
-        h("p", { class: "lede" }, L(
-          `XGBoost had the lowest test error. The PyTorch network, trained from scratch for this project, came ${int(test.fcnn.point.mae - test.xgboost.point.mae)} vehicles per hour behind and still runs the app, because it was chosen before the test year was opened.`,
-          `XGBoost คลาดเคลื่อนน้อยที่สุดในการทดสอบ ส่วนโครงข่าย PyTorch ที่สร้างเองในโครงการนี้ตามหลังอยู่ ${int(test.fcnn.point.mae - test.xgboost.point.mae)} คันต่อชั่วโมง แต่ยังเป็นโมเดลหลักของแอป เพราะเลือกไว้ก่อนเปิดข้อมูลปีทดสอบ`)),
-        h("p", {}, h("a", { class: "button", href: link("models") }, L("Compare the models", "เทียบโมเดล")))),
-      h("div", { class: "stack" },
-        h("h3", {}, L("Mean absolute error, vehicles per hour", "ค่าคลาดเคลื่อนเฉลี่ย (MAE) คันต่อชั่วโมง")),
-        bars(order.map((name) => ({ label: modelName(name), value: test[name].point.mae, text: int(test[name].point.mae), color: name === "fcnn" ? C.royal : name === "xgboost" ? C.ink : C.normal })),
-          { max: 380, label: L("Mean absolute error by model", "ค่าคลาดเคลื่อนเฉลี่ยแยกตามโมเดล") }),
-        h("p", { class: "note" }, L(`Test period October 2017 to September 2018, ${int(evidence.test.samples)} hours, scored once.`, `ช่วงทดสอบ ต.ค. 2017 ถึง ก.ย. 2018 จำนวน ${int(evidence.test.samples)} ชั่วโมง เปิดทดสอบครั้งเดียว`))))),
-    h("section", { class: "band" }, h("div", { class: "wrap split wide-right" },
-      h("div", { class: "stack" },
-        h("h2", { class: "display" }, L("Closer to home: roads near KMITL", "ใกล้บ้าน: ถนนรอบ KMITL")),
-        h("p", { class: "lede" }, L("A second study uses its own neural network to forecast how fast traffic moves on the main roads around the campus, one day ahead. It measures speed, not the number of vehicles, so the two are never mixed.", "การศึกษาที่สองใช้โครงข่ายประสาทอีกตัวพยากรณ์ว่ารถบนถนนสายหลักรอบสถาบันจะวิ่งเร็วแค่ไหน ล่วงหน้าหนึ่งวัน วัดความเร็ว ไม่ใช่จำนวนรถ จึงไม่นำสองชุดมาปนกัน")),
-        h("p", {}, h("a", { class: "button", href: link("kmitl") }, L("See speeds near KMITL", "ดูความเร็วรอบ KMITL")))),
-      h("div", { class: "stack" }, legend([["line", C.royal, L("Wednesday", "วันพุธ")], ["line", C.normal, L("Sunday", "วันอาทิตย์"), "7 4"]]),
-        hourLines([
-          { name: L("Wednesday", "วันพุธ"), values: local.table.slice(48, 72), color: C.royal, width: 4 },
-          { name: L("Sunday", "วันอาทิตย์"), values: local.table.slice(144, 168), color: C.normal, dash: "7 4" },
-        ], { ticks: [0, 20, 40, 60], label: L("Average speed by hour on a Wednesday and a Sunday", "ความเร็วเฉลี่ยรายชั่วโมงของวันพุธและวันอาทิตย์"), format: (v) => v.toFixed(0) }),
-        h("p", { class: "note" }, L("Average speed in km/h of GPS-tracked vehicles, January 2024 to June 2025.", "ความเร็วเฉลี่ย (กม./ชม.) ของรถที่ส่งสัญญาณ GPS ม.ค. 2024 ถึง มิ.ย. 2025"))))),
+        h("h3", {}, L("Or start with an example", "หรือเริ่มจากภาพตัวอย่าง")),
+        h("div", { class: "samples" }, site.samples.map((/** @type {string} */ file) => {
+          const key = file.replace(".jpg", ""), answers = Object.keys(site.models).map((n) => [n, best(site.models[n].samples[key])]);
+          const same = answers.every(([, a]) => a === answers[0][1]);
+          return h("a", { href: link("scene", { sample: key }) }, h("img", { src: `samples/${file}`, alt: "", width: 160, height: 90 }),
+            h("span", {}, same ? [h("b", {}, className(answers[0][1])), L("both networks", "ทั้งสองโมเดล")] : [h("b", {}, L("They disagree", "ตอบไม่ตรงกัน")), answers.map(([n, a]) => h("i", {}, `${cnnName(n)}: ${className(a)}`))]));
+        })),
+        h("p", { class: "note" }, L("Recorded answers for three Singapore cameras, 23 December 2026. The pictures have no label, so nobody can say who is right.", "คำตอบที่บันทึกไว้ของกล้องสามตัวในสิงคโปร์ 23 ธ.ค. 2026 ภาพไม่มีเฉลย จึงบอกไม่ได้ว่าโมเดลใดถูก"))))),
+    replay(app),
+    h("section", { class: "band" }, h("div", { class: "wrap stack" },
+      h("h2", { class: "display" }, L("How well does it work?", "ทำได้ดีแค่ไหน")),
+      h("p", { class: "lede" }, L("Three separate tests. The figures measure different things, so they do not add up to one score.", "การทดสอบสามชุดแยกกัน ตัวเลขวัดคนละอย่าง จึงไม่นำมารวมเป็นคะแนนเดียว")),
+      h("dl", { class: "doubts" }, [
+        [Object.keys(cnn).map((n) => pct(cnn[n].test_new_cameras.accuracy, 1)).join(" / "), L("Pictures answered correctly, ResNet50 / EfficientNet-B0", "ภาพที่ตอบถูก ResNet50 / EfficientNet-B0"),
+          L(`${int(site.dataset.splits.test_new_cameras.images)} pictures from ${site.dataset.splits.test_new_cameras.cameras} Singapore cameras the networks had never seen. Always answering “free flow” would be right ${pct(site.test.always_free_flow.test_new_cameras.accuracy, 1)} of the time.`, `ภาพ ${int(site.dataset.splits.test_new_cameras.images)} ภาพ จากกล้องสิงคโปร์ ${site.dataset.splits.test_new_cameras.cameras} มุมที่โมเดลไม่เคยเห็น ถ้าตอบ “รถน้อย” ทุกภาพจะถูก ${pct(site.test.always_free_flow.test_new_cameras.accuracy, 1)}`), "cnns"],
+        [int(test.fcnn.point.mae), L("Vehicles per hour, average miss on I-94", "คันต่อชั่วโมง ค่าที่พลาดเฉลี่ยบน I-94"),
+          L(`One hour ahead, over ${int(evidence.test.samples)} hours. The plain average of past weeks misses by ${int(test.historical_average.point.mae)}. XGBoost did slightly better, ${int(test.xgboost.point.mae)}.`, `ล่วงหน้าหนึ่งชั่วโมง จาก ${int(evidence.test.samples)} ชั่วโมง ค่าเฉลี่ยในอดีตพลาด ${int(test.historical_average.point.mae)} ส่วน XGBoost ดีกว่าเล็กน้อยที่ ${int(test.xgboost.point.mae)}`), "models"],
+        [trial.models[trial.selected].mae.toFixed(1), L("Km/h, average miss near KMITL", "กม./ชม. ค่าที่พลาดเฉลี่ยรอบ KMITL"),
+          L(`One day ahead, October to December 2025. A one-line rule that follows the last 7 days does as well, so a neural network is not shown to be needed.`, `ล่วงหน้าหนึ่งวัน ต.ค. ถึง ธ.ค. 2025 กฎบรรทัดเดียวที่ตาม 7 วันล่าสุดทำได้เท่ากัน จึงยังไม่ได้แสดงว่าจำเป็นต้องใช้โครงข่ายประสาท`), "kmitl"],
+      ].map(([value, name, text, view]) => h("div", {}, h("dt", {}, h("span", { class: "figure" }, value), name), h("dd", { class: "stack" }, h("p", {}, text), h("p", {}, h("a", { href: link(view) }, L("See the evidence", "ดูหลักฐาน"), h("span", { class: "sr" }, `: ${name}`))))))))),
     h("section", { class: "band mist" }, h("div", { class: "wrap stack" },
-      h("h2", { class: "title" }, L("Look closer", "ดูให้ลึกขึ้น")),
+      h("h2", { class: "display" }, L("Three places, never mixed", "สามแห่ง ไม่นำมาปนกัน")),
+      h("p", { class: "lede" }, L("Each analysis has its own place, period and unit. None of them is live, and the picture networks have not been tested on Thai roads.", "แต่ละการวิเคราะห์มีสถานที่ ช่วงเวลา และหน่วยของตัวเอง ไม่มีข้อมูลสด และโมเดลอ่านภาพยังไม่ได้ทดสอบกับถนนไทย")),
+      h("div", { class: "scroll", tabindex: 0, role: "region", "aria-label": placesName }, h("table", { class: "places" },
+        h("thead", {}, h("tr", {}, [L("Analysis", "การวิเคราะห์"), L("Kind of result", "ประเภทของผล"), L("Place", "สถานที่"), L("Period", "ช่วงเวลา"), L("Unit", "หน่วย")].map((c) => h("th", { scope: "col" }, c)))),
+        h("tbody", {}, places.map(([study, view]) => { const a = analyses[study]; return h("tr", {}, h("th", { scope: "row" }, h("a", { href: link(view) }, say(a.title))), h("td", {}, say(SOURCE_TYPES[a.source_type])),
+          h("td", {}, a.location ? say(a.location.name) : L("Your picture. Learned from Singapore cameras", "ภาพของคุณ เรียนรู้จากกล้องสิงคโปร์")), h("td", {}, period(a) ?? L("When the picture was taken", "เวลาที่ถ่ายภาพ")), h("td", {}, say(a.unit.name))); })))),
+      h("h2", { class: "title" }, L("Check the work", "ตรวจสอบงานนี้")),
       h("div", { class: "jump" }, [
-        ["uncertainty", L("Where the ranges fail", "ช่วงคาดการณ์พลาดตรงไหน"), L("Coverage by month, hour, holiday and traffic level", "สัดส่วนที่ครอบคลุมค่าจริง แยกตามเดือน เวลา วันหยุด และปริมาณรถ")],
-        ["patterns", L("How the highway breathes", "จังหวะของทางหลวง"), L("Six years of daily and weekly rhythm, with the gaps left visible", "รูปแบบรายวันและรายสัปดาห์ตลอดหกปี โดยไม่ปิดบังข้อมูลที่ขาด")],
-        ["carbon", L("Traffic to CO₂e", "จากจำนวนรถสู่ CO₂e"), L("A scenario calculator with its assumptions in the open", "เครื่องคำนวณสถานการณ์สมมติที่เปิดเผยทุกสมมติฐาน")],
-        ["method", L("Check the work", "ตรวจสอบงานนี้"), L("Rerun all 8,665 test forecasts in your browser", "คำนวณค่าทดสอบทั้ง 8,665 ชั่วโมงใหม่ในเบราว์เซอร์ของคุณ")],
+        ["evidence", L("What to trust", "เชื่อได้แค่ไหน"), L("Source, test and limits of every analysis, and which results may be compared", "แหล่งข้อมูล ผลทดสอบ และข้อจำกัดของทุกการวิเคราะห์ และผลใดเทียบกันได้")],
+        ["cnns", L("How the networks learned to see", "โมเดลเรียนรู้จากภาพอย่างไร"), L("Dataset, training, confusion matrices and mistakes", "ชุดข้อมูล การฝึก confusion matrix และจุดที่พลาด")],
+        ["method", L("Rerun the highway test", "ทดสอบทางหลวงซ้ำ"), L(`All ${int(evidence.test.samples)} test forecasts, again, in your browser`, `คำนวณค่าทดสอบทั้ง ${int(evidence.test.samples)} ชั่วโมงใหม่ในเบราว์เซอร์ของคุณ`)],
       ].map(([view, title, text]) => h("a", { href: link(view) }, h("b", {}, title), h("span", {}, text)))))),
   ];
 }
 
-/** The opening instrument: drag through a real day and watch each forecast being made. */
-function hero(app) {
+/** The replay: drag through a real day and watch each forecast being made. */
+function replay(app) {
   const { engine } = app;
   let first = engine.indexOf("2018-05-15");
-  let hour = reducedMotion() ? 17 : 5;
-  let timer = 0;
+  let hour = 17;
   const readout = h("div", { class: "readout" });
   const label = h("p", {});
   const slider = h("input", { type: "range", min: 0, max: 23, step: 1, value: hour, "aria-label": L("Hour of the day", "ชั่วโมงของวัน"),
-    oninput: () => { stop(); hour = +slider.value; update(); } });
+    oninput: () => { hour = +slider.value; update(); } });
 
   const drawing = chart((width) => {
     const height = Math.max(230, Math.min(380, width * 0.3));
@@ -114,32 +114,23 @@ function hero(app) {
         actual === null ? L("The real count was never recorded.", "ไม่มีบันทึกจำนวนจริง") : L(`${int(actual)} came.`, `มาจริง ${int(actual)} คัน`)]);
     drawing.redraw();
   }
-  const stop = () => { clearInterval(timer); timer = 0; };
-  const play = () => {
-    stop();
-    if (reducedMotion()) return;
-    timer = window.setInterval(() => { if (hour >= 17) stop(); else { hour++; update(); } }, 420);
-  };
-  app.leave.push(stop);
   update();
-  play();
 
-  return h("section", { class: "hero on-dark" },
-    h("div", { class: "wrap" },
-      h("h1", { tabindex: -1 }, h("span", {}, L("See traffic", "เห็นปริมาณรถ")), h("span", {}, L("before it happens.", "ก่อนรถมาถึง"))),
-      h("div", { class: "hero-row" },
-        h("div", {}, h("p", { class: "lede" }, L("Deep learning forecasts of highway traffic one hour ahead, with measured uncertainty and test results you can check.", "พยากรณ์ปริมาณรถล่วงหน้าหนึ่งชั่วโมงด้วย Deep Learning พร้อมความไม่แน่นอนที่วัดผลแล้ว และผลทดสอบที่ตรวจสอบเองได้")),
-          h("div", { class: "actions" },
-            h("a", { class: "button", href: link("forecast") }, L("Make a forecast", "ลองพยากรณ์")),
-            h("button", { class: "button plain", type: "button", onclick: () => {
-              const [from, to] = engine.test;
-              first = from + 24 * Math.floor(Math.random() * ((to - from) / 24));
-              hour = reducedMotion() ? 17 : 0;
-              update(); play();
-            } }, L("Try another day", "ลองวันอื่น")))),
-        h("div", {}, label, readout))),
+  return h("section", { class: "replay on-dark" },
+    h("div", { class: "wrap hero-row" },
+      h("div", { class: "stack" }, h("h2", { class: "display" }, L("Check a forecast against the real day", "เทียบค่าพยากรณ์กับวันจริง")),
+        h("p", { class: "lede" }, L("A US highway, one hour ahead. Drag through the day: the network sees only what came before the line.", "ทางหลวงในสหรัฐฯ ล่วงหน้าหนึ่งชั่วโมง ลากไปตามเวลาของวัน โมเดลเห็นเฉพาะข้อมูลก่อนเส้นแบ่ง")),
+        h("div", { class: "actions" },
+          h("a", { class: "button", href: link("forecast") }, L("Forecast an hour", "ลองพยากรณ์")),
+          h("a", { class: "button plain", href: link("kmitl") }, L("Speeds near KMITL", "ความเร็วรอบ KMITL")),
+          h("button", { class: "button plain", type: "button", onclick: () => {
+            const [from, to] = engine.test;
+            first = from + 24 * Math.floor(Math.random() * ((to - from) / 24));
+            update();
+          } }, L("Try another day", "ลองวันอื่น")))),
+      h("div", {}, label, readout)),
     h("div", { class: "instrument" }, drawing, slider),
     h("div", { class: "source" }, h("div", { class: "wrap" }, h("p", {},
-      L("Drag the line through the day. White is what was counted, the block is the forecast range, dashes are normal traffic. A red square marks a count outside its range.",
-        "ลากเส้นเพื่อเลื่อนเวลา เส้นขาวคือจำนวนที่นับได้จริง แท่งคือช่วงคาดการณ์ เส้นประคือปริมาณปกติ สี่เหลี่ยมแดงคือค่าจริงที่หลุดนอกช่วง")))));
+      L("White is what was counted, the block is the forecast range, dashes are normal traffic. A red square marks a count outside its range.",
+        "เส้นขาวคือจำนวนที่นับได้จริง แท่งคือช่วงคาดการณ์ เส้นประคือปริมาณปกติ สี่เหลี่ยมแดงคือค่าจริงที่หลุดนอกช่วง")))));
 }

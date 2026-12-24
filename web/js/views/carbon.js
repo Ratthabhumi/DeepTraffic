@@ -1,6 +1,7 @@
 import { bars } from "../charts.js";
 import { gramsPerKm, scenario } from "../engine.js";
 import { L, fill, h, int, pageHead } from "../ui.js";
+import { nextBand } from "../panel.js";
 
 /** @param {any} app */
 export function carbon(app) {
@@ -70,5 +71,6 @@ export function carbon(app) {
         h("div", { class: "scroll", tabindex: 0, role: "region", "aria-label": L("Emission factors", "ค่าการปล่อย") }, h("table", {}, h("thead", {}, h("tr", {}, [L("Grams per km", "กรัมต่อ กม."), "CO₂", "CH₄", "N₂O", "CO₂e"].map((c, i) => h("th", { scope: "col", class: i ? "n" : null }, c)))),
           h("tbody", {}, Object.keys(names).map((k) => h("tr", {}, h("th", { scope: "row" }, names[k]), data.factors[k].map((v, i) => h("td", { class: "n" }, k === "motorcycle" && i === 2 ? L("not given", "ไม่ระบุ") : v.toFixed(i ? 3 : 1))), h("td", { class: "n" }, h("strong", {}, gramsPerKm(data, k).toFixed(1)))))))),
         h("p", { class: "note" }, L(`Thai fleet, base year 2018. CO₂e uses 100-year values: CO₂ ${data.gwp[0]}, CH₄ ${data.gwp[1]}, N₂O ${data.gwp[2]}.`, `รถในไทย ปีฐาน 2018 คิด CO₂e ด้วยค่า 100 ปี: CO₂ ${data.gwp[0]}, CH₄ ${data.gwp[1]}, N₂O ${data.gwp[2]}`))))),
+    nextBand(app, "carbon"),
   ];
 }

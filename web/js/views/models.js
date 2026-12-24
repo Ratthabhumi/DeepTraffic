@@ -1,6 +1,7 @@
 import { C, MODEL_STYLE, bars, hourLines, legend } from "../charts.js";
 import { MODEL_NAMES } from "../engine.js";
 import { L, fill, h, int, modelName, monthName, pageHead, pct, tabs } from "../ui.js";
+import { nextBand } from "../panel.js";
 
 /** @param {any} app */
 export function models(app) {
@@ -81,5 +82,6 @@ export function models(app) {
         [modelName("last_week"), L("The count from 168 hours earlier", "จำนวนรถเมื่อ 168 ชั่วโมงก่อน")],
         [L("Tuning", "การปรับค่า"), L("18 settings each for PyTorch and XGBoost, compared on validation data only", "PyTorch และ XGBoost ลองตัวละ 18 แบบ เทียบบนข้อมูล validation เท่านั้น")],
       ].map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))))),
+    nextBand(app, "models"),
   ];
 }

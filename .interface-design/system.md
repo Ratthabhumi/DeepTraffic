@@ -5,10 +5,11 @@ Values are read from `web/css/app.css`, `web/js/charts.js` and `web/js/ui.js`. W
 ## Direction
 
 - **Reader:** a student, a lecturer or an examiner with no machine-learning background, on a phone or a laptop.
-- **Task:** read one forecast, see how far to trust it, and check it against what happened.
+- **Task:** understand a road picture, explore what was recorded, check a forecast against what happened, and see how far to trust each result.
 - **Feel:** editorial and exact. One loud headline, one large chart, then quiet explanation.
 - **Signature:** the line between known and not yet known. The reader drags it through a real day and the forecast sits just past it.
-- **Two tools, one site:** the menu keeps Scene classification and Traffic forecasting apart. No page mixes their numbers, and neither feeds the other.
+- **One product, separate engines:** the menu follows the reader's task (picture, past traffic, forecast, evidence), not the models. The picture networks, the I-94 counts and the KMITL speeds stay apart: no page mixes their numbers, and none feeds another.
+- **One description for every result:** `web/js/context.js` gives each analysis the same facts, and `comparable()` decides whether two may stand side by side. A missing fact is named as missing.
 - **Reference:** the owner's Portfolio site for colour and type only. Its layout is not copied.
 
 ## Stack
@@ -59,10 +60,10 @@ Square corners, 2px borders on controls, 1px dividers and no drop shadows. Colou
 |---|---|
 | `.button`, `.button.plain` | 3rem high, weight 650. One filled button per group. Colours invert inside `.on-dark` |
 | `tabs()` | Radio buttons in a `fieldset`, so arrow keys work. Filled royal when selected |
-| `dataset()` | The only place where the two studies meet. States the unit and the horizon of each |
-| `.section-nav` | Second row of the header with the pages of the open menu group. Hidden on phones, where the menu lists every page |
+| `dataset()` | Keeps the task and changes the place, on the past-traffic and forecast pages. States the unit of each |
+| `.section-nav` | Second row of the header with the pages of the open menu group. Hidden on phones, where the menu lists every page under its group heading |
 | `.drop` | File picker with a dashed border, for click, keyboard and drag. The limits stand below it and problems appear beside it |
-| `.samples` | Three example pictures as buttons. State the source, the date and that they are not labelled |
+| `.samples` | Three example pictures, as buttons on the picture page and as links with recorded answers on the Overview. State the source, the date and that they are not labelled |
 | `.preview` | The chosen picture on ink, next to the verdict. It is drawn from the pixels the network reads |
 | `.answer`, `.shares` | The class name, then one white bar for each class. Always show all three shares |
 | `.matrix` | Confusion matrix: label in rows, answer in columns, count and row share in each cell. Darker blue is a larger share |
@@ -70,7 +71,9 @@ Square corners, 2px borders on controls, 1px dividers and no drop shadows. Colou
 | `.bench` and `.verdict` | Chart on white, answer on royal. The verdict gives the number, range, plain-language comparison, warning and reveal, in that order |
 | `.alert`, `.miss`, `.held` | Warning, value outside the range, value inside the range |
 | `chart()`, `hover()`, `legend()`, `table()` | Every chart has a text description. The day charts also offer a table |
-| `.scope` | Dataset, area, unit, horizon and last hour of data |
+| `about()` | "About this result": the shared facts, the limits and where to go next. Under every page that shows one analysis |
+| `.jump` | Links to the next pages. A link to another analysis says whether the two may be compared |
+| `weekMap()`, `weekdayProfile()` | One series by weekday and hour. Each page passes its own unit; two series are never drawn together |
 | `.doubts` | One figure and one sentence for each kind of uncertainty |
 
 ## States
@@ -84,7 +87,6 @@ Square corners, 2px borders on controls, 1px dividers and no drop shadows. Colou
 
 - Tokens: `--ease-out` `cubic-bezier(.22, 1, .36, 1)`, `--press` 80ms, `--quick` 150ms, `--fast` 250ms.
 - Colour changes use `--quick`. Buttons dip to 0.97 and steps to 0.95. The phone menu fades in with `--fast`.
-- The hero plays once for about five seconds and stops at the first touch.
 - Sliders, charts and forecast numbers change at once. They are used too often to animate, and a moving number is harder to read.
 - With reduced motion, nothing plays or moves.
 
@@ -100,4 +102,5 @@ Square corners, 2px borders on controls, 1px dividers and no drop shadows. Colou
 
 1. Reuse a token and a component before adding one. Add a value here in the same commit.
 2. A new chart uses the colour meanings above.
-3. Check 320, 375, 768, 1024 and 1440px in both languages with `npm run e2e`.
+3. A new page goes in `web/js/pages.js` with its menu group, source line and next links. A new analysis goes in `context.js`.
+4. Check 320, 375, 768, 1024 and 1440px in both languages with `npm run e2e`.

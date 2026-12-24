@@ -1,6 +1,8 @@
 import { C, bars, chart, hover, legend, path, scale, table, yAxis } from "../charts.js";
+import { speedForecast } from "../context.js";
 import { BASELINES, TRIAL } from "../local.js";
-import { L, check, clock, day, dataset, fill, h, int, link, monthName, pageHead, pct, s, tabs } from "../ui.js";
+import { about } from "../panel.js";
+import { L, check, clock, day, dataset, fill, h, int, monthName, pageHead, pct, s, tabs } from "../ui.js";
 
 const WEAK = 0.87; // below this, the page says so
 const FEW = 0.25; // share of past hours with 5 to 9 vehicles that earns a warning before the hour is known
@@ -90,6 +92,7 @@ export function kmitl(app, params) {
   }
 
   const verdict = h("div", { class: "verdict on-dark" }), live = h("p", { class: "sr", role: "status" }), numbers = h("div", {});
+  const panel = about(app, "kmitl", () => ({ analysis: speedForecast(local, { index: at(), model: state.model }), live: true }));
   let speak = 0;
 
   function drawVerdict() {
@@ -129,9 +132,10 @@ export function kmitl(app, params) {
     note.className = "sr"; fill(note);
     fill(hourText, L("Hour to read: ", "เวลาที่ต้องการดู: "), h("strong", {}, clock(state.hour)));
     back.disabled = i <= from; ahead.disabled = i >= to - 1;
-    history.replaceState(null, "", link("kmitl", { d: state.day, h: state.hour, m: state.model, ...(state.reveal ? { show: 1 } : {}) }));
+    app.keep("kmitl", { d: state.day, h: state.hour, m: state.model, ...(state.reveal ? { show: 1 } : {}) });
     drawing.redraw();
     drawVerdict();
+    panel.redraw();
     fill(numbers, table(L("This day as a table", "ตารางข้อมูลของวันนี้"),
       [L("Hour", "เวลา"), L("Forecast, km/h", "คาดการณ์ กม./ชม."), L("Lower", "ขอบล่าง"), L("Upper", "ขอบบน"), L("Measured", "วัดได้"), L("Vehicles tracked", "รถที่ติดตามได้")],
       Array.from({ length: 24 }, (_, k) => {
@@ -171,14 +175,7 @@ export function kmitl(app, params) {
         h("div", { class: "bench" },
           h("div", { class: "bench-chart" }, legend([["line", C.royal, L("Forecast, one day ahead", "คาดการณ์ล่วงหน้า 1 วัน")], ["range", C.sky, L("90% range", "ช่วง 90%")], ["line", C.normal, localName("weekday_hour"), "7 4"], ["line", C.ink, L("Measured", "วัดได้จริง")], ["square", C.red, L("Measured outside the range", "ค่าที่วัดได้นอกช่วง")]]), drawing),
           verdict),
-        live, numbers,
-        h("dl", { class: "scope" }, [
-          [L("Data", "ข้อมูล"), L("iTIC GPS probe vehicles", "รถที่ส่งสัญญาณ GPS จาก iTIC")],
-          [L("Roads", "ถนน"), L("Main roads in an area of about 7 by 4 km around KMITL, without Motorway 7", "ถนนสายหลักในพื้นที่ราว 7 x 4 กม. รอบ KMITL ไม่รวมมอเตอร์เวย์สาย 7")],
-          [L("Measures", "สิ่งที่วัด"), L("Hourly mean speed of moving vehicles, km/h", "ความเร็วเฉลี่ยรายชั่วโมงของรถที่กำลังวิ่ง กม./ชม.")],
-          [L("Horizon", "ล่วงหน้า"), L("24 hours", "24 ชั่วโมง")],
-          [L("Last data", "ข้อมูลล่าสุด"), quality.period[1].slice(0, 16)],
-        ].map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))))),
+        live, numbers)),
     h("section", { class: "band" }, h("div", { class: "wrap stack-lg" },
       h("div", { class: "stack" }, h("h2", { class: "display" }, L("Four reasons to doubt the number", "สี่เหตุผลที่ไม่ควรเชื่อตัวเลขเต็มร้อย")),
         h("p", { class: "lede" }, L("They are different problems, so they are kept apart.", "แต่ละข้อเป็นคนละปัญหา จึงแยกให้เห็นชัด"))),
@@ -202,12 +199,7 @@ export function kmitl(app, params) {
         h("div", { class: "stack" }, h("h3", {}, L("Measured speeds inside the range, by tracked vehicles", "ความเร็วจริงที่อยู่ในช่วง แยกตามจำนวนรถ")), coverage(["5-9", "10-19", "20+"].map((k) => [L(`${k.replace("-", " to ")} vehicles`, `${k.replace("-", " ถึง ")} คัน`), m.vehicles[k]]), L("Coverage by number of vehicles", "ความครอบคลุมตามจำนวนรถ"))),
         h("div", { class: "stack" }, h("h3", {}, L("By month", "แยกตามเดือน")), coverage(Object.entries(m.month).map(([k, v]) => [monthName(k), v]), L("Coverage by month", "ความครอบคลุมรายเดือน")))),
       h("p", { class: "note" }, L("Red bars are below 87%.", "แท่งสีแดงคือต่ำกว่า 87%")))),
-    h("section", { class: "band mist" }, h("div", { class: "wrap stack" }, h("h2", { class: "title" }, L("What this page cannot tell you", "สิ่งที่หน้านี้บอกไม่ได้")),
-      h("ul", { class: "bullets" },
-        h("li", {}, L("It replays the past. The archive is published months later, so nothing here is live.", "เป็นการย้อนดูอดีต ข้อมูลเผยแพร่ช้าหลายเดือน จึงไม่ใช่ข้อมูลสด")),
-        h("li", {}, L("It follows tracked vehicles only, many of them for hire. It is not the speed of all traffic, and it does not count vehicles.", "ใช้เฉพาะรถที่ติดตามได้ ซึ่งหลายคันเป็นรถรับจ้าง ไม่ใช่ความเร็วของรถทั้งหมด และไม่ได้นับจำนวนรถ")),
-        h("li", {}, L("It is one average for the area, not a speed for one road or one trip.", "เป็นค่าเฉลี่ยเดียวของทั้งพื้นที่ ไม่ใช่ความเร็วของถนนเส้นใดหรือการเดินทางครั้งใด")),
-        h("li", {}, L("These months were explored before the forecasts were scored, so the scores are not a clean final test. That needs 2026 data.", "เคยสำรวจข้อมูลช่วงนี้ก่อนให้คะแนน ผลจึงยังไม่ใช่การทดสอบสุดท้ายที่สะอาด ต้องใช้ข้อมูลปี 2026"))))));
+    panel);
   update();
   return view;
 }

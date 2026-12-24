@@ -1,6 +1,7 @@
 import { C, chart, hourLines, hover, legend, scale } from "../charts.js";
 import { MODEL_NAMES } from "../engine.js";
 import { L, clock, fill, h, int, modelName, monthName, pct, s, tabs } from "../ui.js";
+import { nextBand } from "../panel.js";
 import { yearMap } from "../yearmap.js";
 
 const WEAK = 0.87;
@@ -110,5 +111,6 @@ export function uncertainty(app) {
         h("li", {}, L("90% describes many forecasts together. It is not the chance that this one is right.", "90% อธิบายค่าคาดการณ์จำนวนมากรวมกัน ไม่ใช่โอกาสที่ครั้งนี้จะถูก")),
         h("li", {}, L("The method, split conformal prediction, gives a formal guarantee only when errors are interchangeable over time. Traffic errors are not, so coverage here is measured, not guaranteed.", "วิธีที่ใช้คือ split conformal prediction ซึ่งรับประกันได้เมื่อความคลาดเคลื่อนสลับลำดับเวลากันได้ แต่ข้อมูลจราจรไม่เป็นเช่นนั้น ตัวเลขที่นี่จึงเป็นค่าที่วัดได้ ไม่ใช่การรับประกัน")),
         h("li", {}, L("How uncertainty grows further ahead is not known. Only one-hour forecasts were built and tested.", "ยังไม่รู้ว่าความไม่แน่นอนเพิ่มขึ้นอย่างไรเมื่อพยากรณ์ไกลขึ้น เพราะสร้างและทดสอบเฉพาะล่วงหน้าหนึ่งชั่วโมง"))))),
+    nextBand(app, "uncertainty", true),
   ];
 }
