@@ -2,7 +2,7 @@
 
 `web/` is the product: ten pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
 
-**Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The version with the image classifier was built from commit `42c2378` (PR 7). All 34 browser tests passed on the live address. To go back, promote deployment `dpl_APhHZpxd3tkvMF43LBpmJEiWu59h` in Vercel.
+**Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The live version was built from `main` at commit `103acc1`, the merge of PR 7. All 34 browser tests passed on the live address, every file in `web/` matched `main`, and both networks answered on five emulated phones and tablets. No physical phone was used. To go back, promote deployment `dpl_APhHZpxd3tkvMF43LBpmJEiWu59h` in Vercel.
 
 ## Why a second front end
 
