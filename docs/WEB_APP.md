@@ -2,7 +2,7 @@
 
 `web/` is the product: twelve pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
 
-**Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The live version was built from `main` at commit `103acc1`, the merge of PR 7. All 34 browser tests passed on the live address, every file in `web/` matched `main`, and both networks answered on five emulated phones and tablets. No physical phone was used. To go back, promote deployment `dpl_APhHZpxd3tkvMF43LBpmJEiWu59h` in Vercel.
+**Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The live version was built from `main` at commit `a754673`, the merge of PR 9. All 41 browser tests passed on the live address, including a prediction from both networks, and every file in `web/` matched `main`. No physical phone was used. To go back, promote deployment `dpl_EPc7Yp2s36RWH18Xa7DTpzDPdctX` (PR 7) in Vercel.
 
 ## Why a second front end
 
@@ -84,7 +84,7 @@ SITE_URL=https://example.org/ npm run e2e                     # check a publishe
 | `deeptraffic.evaluate --verify` and `scripts.scene.evaluate --verify` | Both reproduced |
 | Lint and types | No errors |
 | Engine, file and shared-context tests | 24 passed |
-| Browser tests in Chromium, including sideways scrolling and axe on all twelve pages, moving between pages, and refresh | 41 passed locally |
+| Browser tests in Chromium, including sideways scrolling and axe on all twelve pages, moving between pages, and refresh | 41 passed, locally and on the live site |
 | The same browser tests in Chromium, Firefox and WebKit on GitHub | Passed |
 
 | Check before the classifier, 23 December 2026, Linux | Result |
@@ -105,6 +105,8 @@ SITE_URL=https://example.org/ npm run e2e                     # check a publishe
 The site runs on Vercel, project `deeptraffic`, root directory `web`. [`web/vercel.json`](../web/vercel.json) sets one build step, which downloads the files that are not in Git. If a hash is wrong the build fails and the old version stays online.
 
 GitHub Pages is a fallback: merge to `main`, set **Settings → Pages → Source** to **GitHub Actions**, then run the "Web app" workflow by hand with **publish** ticked.
+
+Merging to `main` does not publish by itself: start a production deployment of `main` in Vercel.
 
 After publishing again, run the browser tests with `SITE_URL` and open the page on a real phone.
 
