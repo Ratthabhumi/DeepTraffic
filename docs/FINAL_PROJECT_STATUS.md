@@ -6,8 +6,9 @@ As of 24 December 2026. DeepTraffic has two separate forecasting tracks and one 
 |---|---|---|
 | A. US benchmark | Vehicles per hour on I-94, one hour ahead | **CONDITIONAL GO** as a demo |
 | B. KMITL-area research | Speed of tracked vehicles on local roads, one day ahead | **CONDITIONAL GO** as a replay of 2024-2025 |
-| C. Scene classification | How dense traffic looks in one picture, Singapore cameras | **CONDITIONAL GO** as a course demo |
+| C. Scene classification | How dense traffic looks in one picture, Singapore cameras | **CONDITIONAL GO** as an academic demo and portfolio piece |
 | KMITL production service | | **NO-GO** |
+| Commercial use | | **NOT CLEARED**, see [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) |
 
 All three are in the browser app at <https://deeptraffic.vercel.app> ([details](WEB_APP.md)). The CO₂e scenario calculator belongs to neither track: it uses typed assumptions, because speed or US counts cannot give local emissions.
 
@@ -34,7 +35,8 @@ All three are in the browser app at <https://deeptraffic.vercel.app> ([details](
 
 - ResNet50 and EfficientNet-B0 were fine-tuned under the same settings and tested once ([report](scene/REPORT.md)). EfficientNet-B0 is better on familiar cameras (macro F1 0.881 against 0.834). On new cameras they are level (0.745 against 0.749).
 - It is separate from tracks A and B. Its answers are not an input to any forecast.
-- Not tested on Thai roads. Licence questions to settle before a sale are in [`DATASET.md`](scene/DATASET.md#licence).
+- Not tested on Thai roads. Licence questions to settle before a sale are in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md#open-questions-before-commercial-use).
+- Closeout check, 24 December 2026: every published score and confusion matrix was recalculated from `results/scene/test_predictions.csv` and matched. No picture, near-duplicate scene or new-test camera appears in two parts. No network was retrained or rerun on the test for this.
 
 ## Not done
 
@@ -45,9 +47,9 @@ All three are in the browser app at <https://deeptraffic.vercel.app> ([details](
 
 ## Release checklist, for the owner
 
-Done on 23 December 2026: PRs 1 to 5 are merged into `main`, the web checks pass there, and the live site serves the same files. The source code is all rights reserved ([`LICENSE`](../LICENSE)).
+Done by 24 December 2026: PRs 1 to 6 are merged, the web checks pass, and the image classifier (PR 7) is on the live site. The source code is all rights reserved ([`LICENSE`](../LICENSE)).
 
 Still open:
 
-1. Back up `models/models.pkl` and `checkpoints/scene/`.
+1. Keep a second backup of `models/models.pkl` and `checkpoints/scene/` away from this computer. The first is on another drive of the same computer, and all its SHA-256 hashes match.
 2. Run the user test before sharing the link widely.

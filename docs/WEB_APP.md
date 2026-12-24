@@ -2,11 +2,11 @@
 
 `web/` is the product: ten pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
 
-**Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The version with the image classifier was built from commit `42c2378` (PR 7). All 34 browser tests passed on the live address and every file in `web/` matched the repository. To go back, promote deployment `dpl_APhHZpxd3tkvMF43LBpmJEiWu59h` in Vercel.
+**Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The version with the image classifier was built from commit `42c2378` (PR 7). All 34 browser tests passed on the live address. To go back, promote deployment `dpl_APhHZpxd3tkvMF43LBpmJEiWu59h` in Vercel.
 
 ## Why a second front end
 
-Streamlit controls its own layout, so it could not reach the requested design or work well on phones. It also needs a server that sleeps when idle and about 1,130 MB of memory during setup. The new app is a folder of static files. Nothing runs on a server, no visitor data leaves the browser, and there is no build step.
+Streamlit controls its own layout, so it could not reach the requested design or work well on phones. It also needs a server that sleeps when idle and about 1,130 MB of memory during setup. The new app is a folder of static files. Nothing runs on a server, no visitor data leaves the browser, and the only build step downloads files that are not in Git.
 
 ## Pages
 
@@ -31,7 +31,6 @@ Streamlit controls its own layout, so it could not reach the requested design or
 | `evidence.json` | `results/`, `configs/frozen.json` | A test compares it with the committed files |
 | `volume.bin` | UCI I-94 hourly counts, CC BY 4.0 | SHA-256 of the source file |
 | `local.json` | `results/local_speed/` from PR 4 (commit c96cfe9), iTIC, CC BY 4.0 | A test recomputes error, coverage and range width for every method |
-
 | `scene.json` | `results/scene/` and the exported image networks | The export reruns all 1,255 test pictures. A test recomputes the scores from the confusion matrices |
 
 - **I-94:** the browser matches all 8,665 published forecasts and ranges for all four models, to the one decimal in the file.
