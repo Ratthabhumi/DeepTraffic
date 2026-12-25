@@ -50,7 +50,7 @@ All three are in the browser app at <https://deeptraffic.vercel.app> ([details](
 
 ## Release checklist, for the owner
 
-Done by 24 December 2026: PRs 1 to 11 are merged, the web checks pass on `main`, and the live site serves the same files. The source code is all rights reserved ([`LICENSE`](../LICENSE)).
+Done by 25 December 2026: PRs 1 to 13 are merged, the web checks pass on `main`, and the live site serves the same files. The source code is all rights reserved ([`LICENSE`](../LICENSE)).
 
 Still open:
 

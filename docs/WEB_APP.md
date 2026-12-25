@@ -2,7 +2,7 @@
 
 `web/` is the product: thirteen pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
 
-**Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The live version was built from `main` at commit `1c9e99c`, the merge of PR 11. All 42 browser tests passed on the live address, including a prediction from both networks, and every file in `web/` matched `main`. No physical phone was used. To go back, promote deployment `dpl_2cQ4G5HCjrnpUC8yxhUTzncLQhP5` (PR 9) in Vercel.
+**Status on 25 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The live version was built from `main` at commit `508ee1e`, the merge of PR 13. All 44 browser tests passed on the live address, including a prediction from both networks and a vehicle count, and every file in `web/` matched `main`. No physical phone was used. To go back, promote deployment `dpl_CrQXADBsTtSKJCnHTLH6jjbb25bm` (PR 11) in Vercel.
 
 ## Why a second front end
 
@@ -88,7 +88,7 @@ SITE_URL=https://example.org/ npm run e2e                     # check a publishe
 | Python tests | 203 passed |
 | Lint and types | No errors |
 | Engine, file, counting and shared-context tests | 30 passed |
-| Browser tests in Chromium, including sideways scrolling and axe on all thirteen pages and one count in the browser | 44 passed |
+| Browser tests in Chromium, including sideways scrolling and axe on all thirteen pages and one count in the browser | 44 passed, locally and on the live site |
 
 | Check, 24 December 2026, Windows, with the image classifier | Result |
 |---|---|
