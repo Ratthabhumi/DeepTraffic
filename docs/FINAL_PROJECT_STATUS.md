@@ -31,6 +31,7 @@ All three are in the browser app at <https://deeptraffic.vercel.app> ([details](
 | Are the ranges trustworthy? | The FCNN's 90% range held 90.4% of test hours, 87.8% at night and 81.2% in hours with 5-9 vehicles |
 | Is the test independent? | No. All of 2024-2025 was inspected before the experiment. The 2026 archive should be the final test, scored once, comparing the average, the FCNN and the level rule |
 | Is there an hourly forecast? | No. Knowing the hour just past lowers the error by 4.5%, under the 5% set beforehand, and no live speeds arrive ([replay](experiments/LOCAL_SPEED_NEXT_HOUR.md)) |
+| Is anything live? | One highway camera about 6 km from KMITL, counted on one computer. Each hour is an estimate from short clear pieces, accuracy not measured. The next-hour forecast repeats the hour before and is scored afterwards ([how](WEB_APP.md#live-camera-numbers)) |
 | Are there vehicle counts? | Only the city's one-day counts at 15 places within 5 km. The website shows them beside that day's speeds. They are too few to train on ([sources](data/LIVE_AND_LOCAL_SOURCES.md)) |
 
 ## Track C: scene classification

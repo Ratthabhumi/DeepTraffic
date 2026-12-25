@@ -16,12 +16,13 @@ import { scene } from "./views/scene.js";
 import { cnns } from "./views/cnns.js";
 import { speeds } from "./views/speeds.js";
 import { counts } from "./views/counts.js";
+import { live } from "./views/live.js";
 import { evidence } from "./views/evidence.js";
 import { Counter } from "./count.js";
 import { SceneModels } from "./scene.js";
 
 /** What draws each page in pages.js. @type {Record<string, (app: any, params: URLSearchParams) => any>} */
-const VIEWS = { overview, scene, cnns, patterns, counts, speeds, forecast, kmitl, evidence, models, uncertainty, method, carbon };
+const VIEWS = { overview, live, scene, cnns, patterns, counts, speeds, forecast, kmitl, evidence, models, uncertainty, method, carbon };
 
 const root = /** @type {HTMLElement} */ (document.getElementById("app"));
 /** @type {any} */

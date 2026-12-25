@@ -9,6 +9,7 @@ export function overview(app) {
   const test = evidence.test.models, cnn = site.test.models, trial = local.trial;
   const best = (/** @type {number[]} */ p) => site.classes[p.indexOf(Math.max(...p))];
   const entries = [
+    ["live", "live_estimate", L("Watch a road live", "ดูถนนสด"), L("How many vehicles pass now, and how many next hour?", "ตอนนี้มีรถผ่านกี่คัน แล้วชั่วโมงถัดไปล่ะ")],
     ["scene", "image_classified", L("Classify a picture", "จำแนกภาพถนน"), L("Does this road look free, moderate or heavy?", "ถนนในภาพนี้รถน้อย ปานกลาง หรือหนาแน่น")],
     ["patterns", "historical", L("Explore past traffic", "สำรวจข้อมูลย้อนหลัง"), L("When is a road busy, and when is it slow?", "ถนนมีรถมากเมื่อไร และวิ่งช้าเมื่อไร")],
     ["forecast", "predicted", L("Test a forecast", "ทดลองพยากรณ์"), L("What would the model have said, and was it right?", "โมเดลจะบอกว่าเท่าไร แล้วตรงกับความจริงไหม")],
@@ -58,7 +59,7 @@ export function overview(app) {
       ].map(([value, name, text, view]) => h("div", {}, h("dt", {}, h("span", { class: "figure" }, value), name), h("dd", { class: "stack" }, h("p", {}, text), h("p", {}, h("a", { href: link(view) }, L("See the evidence", "ดูหลักฐาน"), h("span", { class: "sr" }, `: ${name}`))))))))),
     h("section", { class: "band mist" }, h("div", { class: "wrap stack" },
       h("h2", { class: "display" }, L("Three areas, never mixed", "สามพื้นที่ ไม่นำมาปนกัน")),
-      h("p", { class: "lede" }, L("Each analysis has its own place, period and unit. None of them is live, and the picture networks have not been tested on Thai roads.", "แต่ละการวิเคราะห์มีสถานที่ ช่วงเวลา และหน่วยของตัวเอง ไม่มีข้อมูลสด และโมเดลอ่านภาพยังไม่ได้ทดสอบกับถนนไทย")),
+      h("p", { class: "lede" }, L("Each analysis has its own place, period and unit. None of these is live, and the picture networks have not been tested on Thai roads.", "แต่ละการวิเคราะห์มีสถานที่ ช่วงเวลา และหน่วยของตัวเอง ไม่มีข้อมูลสด และโมเดลอ่านภาพยังไม่ได้ทดสอบกับถนนไทย")),
       h("div", { class: "scroll", tabindex: 0, role: "region", "aria-label": placesName }, h("table", { class: "places" },
         h("thead", {}, h("tr", {}, [L("Analysis", "การวิเคราะห์"), L("Kind of result", "ประเภทของผล"), L("Place", "สถานที่"), L("Period", "ช่วงเวลา"), L("Unit", "หน่วย")].map((c) => h("th", { scope: "col" }, c)))),
         h("tbody", {}, places.map(([study, view]) => { const a = analyses[study]; return h("tr", {}, h("th", { scope: "row" }, h("a", { href: link(view) }, say(a.title))), h("td", {}, say(SOURCE_TYPES[a.source_type])),
