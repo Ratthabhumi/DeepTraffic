@@ -11,6 +11,8 @@ export const T = (en, th) => ({ en, th });
 /** @type {Record<string, Page>} */
 export const PAGES = {
   overview: { name: T("Overview", "ภาพรวม"), next: [] },
+  live: { name: T("Live camera", "กล้องสด"),
+    about: T("A highway camera near KMITL, counted and forecast hour by hour", "กล้องทางหลวงใกล้ KMITL นับรถและพยากรณ์ทีละชั่วโมง"), next: ["scene", "counts", "kmitl"] },
   scene: { name: T("Classify a picture", "จำแนกภาพ"), study: "scene",
     about: T("Give a road picture to one of two neural networks", "ให้โครงข่ายประสาทหนึ่งในสองตัวอ่านภาพถนน"), next: ["cnns", "counts", "evidence"] },
   cnns: { name: T("Two CNNs", "เทียบ CNN"),
@@ -40,6 +42,7 @@ export const PAGES = {
 /** The menu follows the reader's task, not the models. Each heading opens its first page. @type {{name: Text, pages: string[]}[]} */
 export const GROUPS = [
   { name: T("Overview", "ภาพรวม"), pages: ["overview"] },
+  { name: T("Live camera", "กล้องสด"), pages: ["live"] },
   { name: T("Analyze a picture", "วิเคราะห์ภาพ"), pages: ["scene", "cnns"] },
   { name: T("Explore past traffic", "สำรวจข้อมูลย้อนหลัง"), pages: ["patterns", "counts", "speeds"] },
   { name: T("Forecast", "พยากรณ์"), pages: ["forecast", "kmitl"] },
@@ -54,10 +57,12 @@ const COUNTS = T("One-day counts by Bangkok's traffic department near KMITL, 07:
   "จำนวนรถที่ กทม. นับจุดละวันเดียวใกล้ KMITL เวลา 07:00 ถึง 19:00 ปี 2023 ถึง 2026 ไม่มีมอเตอร์ไซค์ ไม่ใช่ข้อมูลสด และไม่ได้ป้อนเข้าโมเดลพยากรณ์");
 const SCENE = T("Classifies single still pictures. Learned from Singapore expressway cameras. Not live, and separate from the traffic forecasts.",
   "จำแนกภาพนิ่งทีละภาพ เรียนรู้จากกล้องทางด่วนสิงคโปร์ ไม่ใช่ข้อมูลสด และแยกจากส่วนพยากรณ์จราจร");
-const ALL = T("Nothing here is live. The pictures, the highway counts and the KMITL-area data come from three different places and are never combined.",
-  "ไม่มีข้อมูลสดในเว็บนี้ ภาพ จำนวนรถบนทางหลวง และข้อมูลรอบ KMITL มาจากสามแห่งต่างกัน และไม่นำมารวมกัน");
+const LIVE = T("Estimated from the Department of Highways camera PER-3-016, outbound, about 6 km from KMITL. A trial: its accuracy is not measured.",
+  "ค่าประมาณจากกล้องกรมทางหลวง PER-3-016 ขาออก ห่าง KMITL ราว 6 กม. เป็นการทดลอง ยังไม่ได้วัดความแม่น");
+const ALL = T("Only the Live camera page is live. The pictures, the US highway counts and the KMITL-area data are from the past, from different places, and are never combined.",
+  "มีเฉพาะหน้ากล้องสดที่เป็นข้อมูลสด ภาพ จำนวนรถบนทางหลวงสหรัฐฯ และข้อมูลรอบ KMITL เป็นข้อมูลในอดีตจากต่างสถานที่ และไม่นำมารวมกัน");
 const TYPED = T("A what-if calculator. It uses only the numbers you type, not a measurement or a forecast.",
   "เครื่องคำนวณสถานการณ์สมมติ ใช้เฉพาะตัวเลขที่คุณกรอก ไม่ใช่ค่าที่วัดหรือค่าพยากรณ์");
 
 /** The line under the menu: where this page's data comes from. @type {Record<string, Text>} */
-export const STRIP = { overview: ALL, evidence: ALL, scene: SCENE, cnns: SCENE, counts: COUNTS, speeds: KMITL, kmitl: KMITL, patterns: I94, forecast: I94, models: I94, uncertainty: I94, method: I94, carbon: TYPED };
+export const STRIP = { overview: ALL, live: LIVE, evidence: ALL, scene: SCENE, cnns: SCENE, counts: COUNTS, speeds: KMITL, kmitl: KMITL, patterns: I94, forecast: I94, models: I94, uncertainty: I94, method: I94, carbon: TYPED };

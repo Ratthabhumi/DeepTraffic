@@ -2,7 +2,7 @@
 
 `web/` is the product: thirteen pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
 
-**Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The live version was built from `main` at commit `1c9e99c`, the merge of PR 11. All 42 browser tests passed on the live address, including a prediction from both networks, and every file in `web/` matched `main`. No physical phone was used. To go back, promote deployment `dpl_2cQ4G5HCjrnpUC8yxhUTzncLQhP5` (PR 9) in Vercel.
+**Status on 25 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The live version was built from `main` at commit `508ee1e`, the merge of PR 13. All 44 browser tests passed on the live address, including a prediction from both networks and a vehicle count, and every file in `web/` matched `main`. No physical phone was used. To go back, promote deployment `dpl_CrQXADBsTtSKJCnHTLH6jjbb25bm` (PR 11) in Vercel.
 
 ## Why a second front end
 
@@ -88,7 +88,7 @@ SITE_URL=https://example.org/ npm run e2e                     # check a publishe
 | Python tests | 203 passed |
 | Lint and types | No errors |
 | Engine, file, counting and shared-context tests | 30 passed |
-| Browser tests in Chromium, including sideways scrolling and axe on all thirteen pages and one count in the browser | 44 passed |
+| Browser tests in Chromium, including sideways scrolling and axe on all thirteen pages and one count in the browser | 44 passed, locally and on the live site |
 
 | Check, 24 December 2026, Windows, with the image classifier | Result |
 |---|---|
@@ -120,6 +120,17 @@ GitHub Pages is a fallback: merge to `main`, set **Settings → Pages → Source
 
 Merging to `main` does not publish by itself: start a production deployment of `main` in Vercel.
 
+### Live camera numbers
+
+The numbers do not need a deployment. Two programs run on one computer:
+
+```powershell
+python -m scripts.live.camera_flow --hours 14
+python -m scripts.live.next_hour --watch --publish
+```
+
+The second one replaces the single commit on the `live-data` branch about every 5 minutes, and the page reads that file. If the file is older than 20 minutes the page says it is not live. To take the page's numbers down, stop both programs and delete the branch.
+
 After publishing again, run the browser tests with `SITE_URL` and open the page on a real phone.
 
 ## Privacy and licences
@@ -127,12 +138,14 @@ After publishing again, run the browser tests with `SITE_URL` and open the page 
 - `volume.bin`: hourly totals from a public sensor. UCI, CC BY 4.0.
 - `local.json`: hour, mean speed, number of vehicles, scores and network weights. No position, vehicle ID or road. Hours with fewer than 5 vehicles have no speed. iTIC, CC BY 4.0.
 - `counts.json`: city totals for one road and one day, no person or vehicle. The portal states no licence. The project owner said on 25 December 2026 that the data may be used.
-- The page sets no cookie and sends nothing about the visitor. It stores the chosen language in the browser.
+- `live.json` on the `live-data` branch: hourly totals and forecasts, no picture, person or number plate. Only the Live camera page asks GitHub for it, and GitHub then sees the visitor's address as any website does.
+- The page sets no cookie and otherwise sends nothing about the visitor. It stores the chosen language in the browser.
 - Fonts: SIL Open Font License, texts in `web/fonts/`. The source code is all rights reserved, see [`LICENSE`](../LICENSE).
 
 ## Limits
 
-- Both studies replay the past. Nothing is live.
+- Only the Live camera page is live. The highway and KMITL-area studies replay the past.
+- Live camera: one direction of one highway about 6 km from KMITL. Clear video arrives for only about 2 to 5% of the time, so each hour is an estimate. Its accuracy is not measured, night is untested, and the forecast is the hour before, not a trained model.
 - KMITL area: the network beats the weekday-hour average by 8.0%, but a one-line rule that follows the last 7 days scores the same 2.91 km/h. The page says so. The period was explored before scoring, so a clean test needs 2026 data.
 - KMITL area: speeds cover moving tracked vehicles only and read about 4.4 km/h high. The 90% range held 81.2% in hours with 5 to 9 vehicles. The page warns at hours of the day when that is common, before the hour is revealed.
 - City counts: single days, 07:00 to 19:00, no motorcycles. They are shown beside the speeds and are no input of any forecast.

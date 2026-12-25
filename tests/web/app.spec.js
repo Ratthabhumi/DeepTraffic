@@ -2,15 +2,24 @@ import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-const VIEWS = ["overview", "scene", "cnns", "patterns", "counts", "speeds", "forecast", "kmitl", "evidence", "models", "uncertainty", "carbon", "method"];
+const VIEWS = ["overview", "live", "scene", "cnns", "patterns", "counts", "speeds", "forecast", "kmitl", "evidence", "models", "uncertainty", "carbon", "method"];
 const verdict = (page) => page.locator(".verdict").first();
 
 /** Fails the test on any console error or broken request. */
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   page.on("pageerror", (error) => { throw error; });
+  await page.route("**/live-data/live.json", (route) => route.fulfill({ json: feedNow() })); // never the real feed
   page.on("console", (message) => { if (message.type() === "error" && !page.url().includes("fail=1")) throw new Error(message.text()); });
 });
+
+/** What the camera counter publishes, as if it had just run. */
+function feedNow() {
+  const now = Date.now(), name = (/** @type {number} */ back) => new Date(now + 7 * 3600e3 - back * 3600e3).toISOString().slice(0, 13);
+  const hour = (/** @type {number} */ back, /** @type {number} */ v) => ({ hour: name(back), vehicles_per_hour: v, standard_error: 250, seen_s: 150, finished: back > 0, enough: back > 0 });
+  return { updated: new Date(now - 60e3).toISOString(), camera: "PER-3-016", km_from_kmitl: 6, scored: 1, mean_abs_error: 400, hours: [hour(2, 3000), hour(1, 3400), hour(0, 900)],
+    forecasts: [{ hour: name(1), issued: "", vehicles_per_hour: 3000, method: "last_hour" }, { hour: name(0), issued: "", vehicles_per_hour: 3400, method: "last_hour" }] };
+}
 
 for (const locale of ["en-US", "th-TH"]) {
   test.describe(locale, () => {
@@ -266,6 +275,21 @@ test("the vehicles in a picture are counted on the device, close to the recorded
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
   expect(posts).toEqual([]);
+});
+
+test("the live page shows the count, the forecast and its check, and says when it is old", async ({ page }) => {
+  await page.goto("./#/live");
+  await expect(verdict(page)).toContainText("Live, updated 1 min ago");
+  await expect(verdict(page)).toContainText("Forecast for");
+  await expect(page.getByText("missed by 400 vehicles an hour")).toBeVisible();
+  const old = { ...feedNow(), updated: new Date(Date.now() - 90 * 60e3).toISOString() };
+  await page.route("**/live-data/live.json", (route) => route.fulfill({ json: old }));
+  await page.reload();
+  await expect(verdict(page)).toContainText("Not live right now");
+  await expect(verdict(page)).not.toContainText("Forecast for");
+  await page.route("**/live-data/live.json", (route) => route.fulfill({ status: 404 }));
+  await page.goto("./?fail=1#/live"); // the browser logs the 404
+  await expect(verdict(page)).toContainText("not publishing");
 });
 
 test("unsuitable files are refused with a reason", async ({ page }) => {

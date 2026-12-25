@@ -27,6 +27,7 @@ import { T } from "./pages.js";
 
 /** What kind of value a reader is looking at. */
 export const SOURCE_TYPES = {
+  live_estimate: T("Estimated live from a camera", "ประมาณสดจากกล้อง"),
   image_classified: T("Read from a picture", "อ่านจากภาพ"),
   historical: T("Recorded in the past", "บันทึกในอดีต"),
   predicted: T("Forecast, replayed on past data", "ค่าพยากรณ์ ทดลองกับข้อมูลในอดีต"),

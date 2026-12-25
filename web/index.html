@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com/Ratthabhumi/DeepTraffic/live-data/live.json; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>DeepTraffic: make sense of traffic</title>
 <meta name="description" content="Classify traffic camera pictures with ResNet50 or EfficientNet-B0 in your browser, explore how a US highway and the roads near KMITL behaved, and check forecasts against what happened. Every result shows its place, time, source and limits. Nothing is live.">
@@ -22,6 +22,7 @@
 <link rel="modulepreload" href="js/local.js">
 <link rel="modulepreload" href="js/scene.js">
 <link rel="modulepreload" href="js/count.js">
+<link rel="modulepreload" href="js/live.js">
 <link rel="modulepreload" href="js/ui.js">
 <link rel="modulepreload" href="js/charts.js">
 <link rel="modulepreload" href="js/pages.js">
@@ -42,6 +43,7 @@
 <link rel="modulepreload" href="js/views/scene.js">
 <link rel="modulepreload" href="js/views/speeds.js">
 <link rel="modulepreload" href="js/views/tally.js">
+<link rel="modulepreload" href="js/views/live.js">
 <link rel="modulepreload" href="js/views/uncertainty.js">
 <script type="module" src="js/main.js"></script>
 </head>
