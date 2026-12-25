@@ -63,6 +63,7 @@ desktop.ini
 # Committed evidence: forecasts and metrics, no observed volumes
 !/results/*.csv
 !/results/scene/*.csv
+!/results/local_counts/*.csv
 
 # Private user research: participant records stay on this machine
 /research/user_validation/participants/

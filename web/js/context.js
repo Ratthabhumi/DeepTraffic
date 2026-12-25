@@ -41,9 +41,11 @@ export const SAMPLES = {
 
 const PLACES = {
   i94: { id: "us-i94-westbound", name: T("I-94 westbound, one station in Minnesota, USA", "I-94 ขาไปทิศตะวันตก หนึ่งจุดในรัฐมินนิโซตา สหรัฐฯ") },
+  junctions: { id: "th-kmitl-junctions", name: T("Junctions and roadsides within 5 km of KMITL, Bangkok", "ทางแยกและริมถนนในระยะ 5 กม. จาก KMITL กรุงเทพฯ") },
   kmitl: { id: "th-kmitl-main-roads", name: T("Main roads in an area of about 7 by 4 km around KMITL, Bangkok, without Motorway 7", "ถนนสายหลักในพื้นที่ราว 7 x 4 กม. รอบ KMITL กรุงเทพฯ ไม่รวมมอเตอร์เวย์สาย 7") },
 };
 const VOLUME = { measurement: { id: "vehicle_volume", name: T("Number of vehicles", "จำนวนรถ") }, unit: { id: "vehicles_per_hour", name: T("vehicles per hour", "คันต่อชั่วโมง") } };
+const SURVEY = { measurement: VOLUME.measurement, unit: { id: "vehicles_per_12_hours", name: T("vehicles from 07:00 to 19:00", "คันตั้งแต่ 07:00 ถึง 19:00") } };
 const SPEED = { measurement: { id: "mean_speed", name: T("Average speed of moving, GPS-tracked vehicles", "ความเร็วเฉลี่ยของรถที่กำลังวิ่งและส่งสัญญาณ GPS") }, unit: { id: "km_per_hour", name: T("km/h", "กม./ชม.") } };
 const DENSITY = { measurement: { id: "visual_density", name: T("How dense the traffic looks", "ความหนาแน่นของรถที่เห็นในภาพ") }, unit: { id: "three_classes", name: T("one of three classes", "หนึ่งในสามระดับ") } };
 
@@ -143,6 +145,30 @@ export function volumeForecast(engine, now = null) {
   };
 }
 
+/**
+ * @param {any} data web/data/counts.json @param {{survey: any, road: number} | null} [now] the count on screen
+ * @returns {Analysis}
+ */
+export function countHistory(data, now = null) {
+  const dates = data.surveys.map((/** @type {any} */ s) => s.date).sort(), roads = data.surveys.flatMap((/** @type {any} */ s) => s.roads), road = now?.survey.roads[now.road];
+  const at = now && { id: `${PLACES.junctions.id}-${now.survey.date}-${now.survey.km}`, name: T(`${road.name.en} at: ${now.survey.site.en}, Bangkok`, `${road.name.th} จุด: ${now.survey.site.th} กรุงเทพฯ`) };
+  return {
+    analysis_type: "kmitl_counts", source_type: "historical", ...SURVEY, location: at ?? PLACES.junctions,
+    source: { ...data.source, licence: "no licence stated by the portal" },
+    title: T("Vehicle counts near KMITL", "จำนวนรถใกล้ KMITL"),
+    observed_at: null, coverage_period: now ? { from: now.survey.date, to: now.survey.date } : { from: dates[0], to: dates[dates.length - 1] },
+    model: T("None. Counts published by the city, shown as they are", "ไม่มี แสดงจำนวนที่ กทม. เผยแพร่ตามเดิม"),
+    result: road ? T(`${whole(road.total)} vehicles in 12 hours`, `${whole(road.total)} คันใน 12 ชั่วโมง`) : T(`${roads.length} road counts on ${new Set(dates).size} days`, `นับถนน ${roads.length} ครั้ง ใน ${new Set(dates).size} วัน`),
+    uncertainty: T("The city gives no error for these counts, and one day cannot show how much days differ.", "กทม. ไม่ได้ระบุความคลาดเคลื่อน และข้อมูลวันเดียวบอกไม่ได้ว่าแต่ละวันต่างกันแค่ไหน"),
+    evidence_reference: { page: "counts", text: T("In every row used here, the periods and vehicle types add up to the published total.", "ทุกแถวที่ใช้ ผลรวมของทุกช่วงเวลาและทุกประเภทรถตรงกับยอดรวมที่เผยแพร่") },
+    limitations: [
+      T("Motorcycles are missing from the source. They are not zero.", "ต้นทางไม่มีข้อมูลมอเตอร์ไซค์ ไม่ได้แปลว่าไม่มีมอเตอร์ไซค์"),
+      T("Each count covers one day, 07:00 to 19:00. Nights, weekends and other days may differ.", "แต่ละครั้งนับวันเดียว 07:00 ถึง 19:00 กลางคืน วันหยุด และวันอื่นอาจต่างไป"),
+      T("A few days cannot train or test a forecast, so no forecast on this site uses these counts.", "ข้อมูลไม่กี่วันใช้ฝึกหรือทดสอบโมเดลไม่ได้ จึงไม่มีค่าพยากรณ์ใดในเว็บนี้ใช้จำนวนเหล่านี้"),
+    ],
+  };
+}
+
 const SPEED_LIMITS = [
   T("It replays the past. The archive is published months later, so nothing here is live.", "เป็นการย้อนดูอดีต ข้อมูลเผยแพร่ช้าหลายเดือน จึงไม่ใช่ข้อมูลสด"),
   T("It follows tracked vehicles only, many of them for hire. It is not the speed of all traffic, and it does not count vehicles.", "ใช้เฉพาะรถที่ติดตามได้ ซึ่งหลายคันเป็นรถรับจ้าง ไม่ใช่ความเร็วของรถทั้งหมด และไม่ได้นับจำนวนรถ"),
@@ -192,7 +218,7 @@ export function analyses(app) {
   return {
     scene: sceneAnalysis(app.scene.site),
     i94_history: volumeHistory(app.engine), i94_forecast: volumeForecast(app.engine),
-    kmitl_history: speedHistory(app.local), kmitl_forecast: speedForecast(app.local),
+    kmitl_counts: countHistory(app.counts), kmitl_history: speedHistory(app.local), kmitl_forecast: speedForecast(app.local),
   };
 }
 

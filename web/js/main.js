@@ -15,11 +15,13 @@ import { method } from "./views/method.js";
 import { scene } from "./views/scene.js";
 import { cnns } from "./views/cnns.js";
 import { speeds } from "./views/speeds.js";
+import { counts } from "./views/counts.js";
 import { evidence } from "./views/evidence.js";
+import { Counter } from "./count.js";
 import { SceneModels } from "./scene.js";
 
 /** What draws each page in pages.js. @type {Record<string, (app: any, params: URLSearchParams) => any>} */
-const VIEWS = { overview, scene, cnns, patterns, speeds, forecast, kmitl, evidence, models, uncertainty, method, carbon };
+const VIEWS = { overview, scene, cnns, patterns, counts, speeds, forecast, kmitl, evidence, models, uncertainty, method, carbon };
 
 const root = /** @type {HTMLElement} */ (document.getElementById("app"));
 /** @type {any} */
@@ -31,19 +33,21 @@ async function load() {
     if (!response.ok) throw new Error(`${name}: ${response.status}`);
     return response;
   };
-  const [volume, weights, published, recorded, site] = await Promise.all([
+  const [volume, weights, published, recorded, site, junctions, counter] = await Promise.all([
     get("volume.bin").then((r) => r.arrayBuffer()),
     get("models.json").then((r) => r.json()),
     get("evidence.json").then((r) => r.json()),
     get("local.json").then((r) => r.json()),
     get("scene.json").then((r) => r.json()),
+    get("counts.json").then((r) => r.json()),
+    get("counter.json").then((r) => r.json()),
   ]);
   const engine = new Engine(volume, weights, published);
   /** @type {Map<string, any>} */
   const scores = new Map();
   /** @type {any} */
   const loaded = {
-    engine, evidence: published, local: new LocalSpeed(recorded), scene: new SceneModels(site),
+    engine, evidence: published, local: new LocalSpeed(recorded), scene: new SceneModels(site), counts: junctions, counter: new Counter(counter),
     /** Every test hour, forecast again in this browser. @param {string} model */
     score(model) {
       if (!scores.has(model)) scores.set(model, engine.score(model));
@@ -94,6 +98,7 @@ function footer() {
       L(", UCI Machine Learning Repository, CC BY 4.0. Collapsed here to one count per hour.", ", UCI Machine Learning Repository, CC BY 4.0 เว็บนี้รวมข้อมูลเป็นหนึ่งค่าต่อชั่วโมง")),
       h("p", {}, L("Speeds near KMITL: ", "ความเร็วรอบ KMITL: "), h("a", { href: "https://itic.longdo.com/opendata/probe-data/" }, "iTIC Foundation"),
         L(", CC BY 4.0, reduced here to hourly averages. Roads: © OpenStreetMap contributors, ODbL.", ", CC BY 4.0 เว็บนี้ใช้เฉพาะค่าเฉลี่ยรายชั่วโมง ถนน: © OpenStreetMap contributors, ODbL")),
+      h("p", {}, L("Counts near KMITL: ", "จำนวนรถใกล้ KMITL: "), h("a", { href: "https://data.bangkok.go.th/dataset/traffic_volume2568" }, L("Traffic and Transportation Department, Bangkok", "สำนักการจราจรและขนส่ง กรุงเทพมหานคร")), "."),
       h("p", {}, L("Camera pictures: ", "ภาพจากกล้อง: "), h("a", { href: "https://www.kaggle.com/datasets/rahat52/traffic-density-singapore" }, "Traffic Density Singapore"), L(", GFDL 1.3; Land Transport Authority, Singapore, ", ", GFDL 1.3; Land Transport Authority สิงคโปร์, "), h("a", { href: "https://data.gov.sg/open-data-licence" }, "Open Data Licence"), ".")),
     h("p", {}, h("a", { href: "https://github.com/Ratthabhumi/DeepTraffic" }, L("Source code", "ซอร์สโค้ด")), " · ", h("a", { href: "https://github.com/Ratthabhumi/DeepTraffic/blob/main/THIRD_PARTY_NOTICES.md" }, L("Licences", "สัญญาอนุญาต")))));
 }

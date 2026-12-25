@@ -2,8 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-const VIEWS = ["overview", "scene", "cnns", "patterns", "speeds", "forecast", "kmitl", "evidence", "models", "uncertainty", "carbon", "method"];
-const verdict = (page) => page.locator(".verdict");
+const VIEWS = ["overview", "scene", "cnns", "patterns", "counts", "speeds", "forecast", "kmitl", "evidence", "models", "uncertainty", "carbon", "method"];
+const verdict = (page) => page.locator(".verdict").first();
 
 /** Fails the test on any console error or broken request. */
 test.beforeEach(async ({ page }) => {
@@ -27,6 +27,7 @@ for (const locale of ["en-US", "th-TH"]) {
       });
     }
     test("no accessibility violations", async ({ page }) => {
+      test.setTimeout(90_000);
       for (const view of VIEWS) {
         await page.goto(`./#/${view}`);
         await expect(page.locator("main h1")).toBeVisible();
@@ -247,6 +248,26 @@ test("an uploaded picture gets the recorded answer from both networks", async ({
   expect(posts).toEqual([]); // the picture stays on the device
 });
 
+const counter = JSON.parse(readFileSync(new URL("../../web/data/counter.json", import.meta.url), "utf8"));
+
+test("the vehicles in a picture are counted on the device, close to the recorded count", async ({ page }) => {
+  test.setTimeout(240_000);
+  const posts = [];
+  page.on("request", (request) => { if (request.method() !== "GET") posts.push(request.url()); });
+  await page.goto("./#/scene?sample=dense");
+  const button = page.getByRole("button", { name: "Count vehicles" });
+  await expect(button).toBeEnabled();
+  await button.click();
+  const shown = page.locator(".verdict").nth(1);
+  await expect(shown.locator(".number")).toBeVisible({ timeout: 200_000 });
+  const recorded = Object.values(counter.samples.dense).reduce((/** @type {number} */ a, /** @type {any} */ b) => a + b, 0);
+  expect(Math.abs(Number(await shown.locator(".number").textContent()) - recorded)).toBeLessThanOrEqual(2); // browsers decode a JPEG a little differently
+  await expect(shown).toContainText("not vehicles per hour");
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id} ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
+  expect(posts).toEqual([]);
+});
+
 test("unsuitable files are refused with a reason", async ({ page }) => {
   await page.goto("./#/scene");
   const picker = page.locator("#picture"), alert = page.locator("main [role=alert]");
@@ -302,11 +323,12 @@ test("the first page leads to all three jobs and tells the places apart", async 
     await expect(page.locator("main h1")).toContainText("Make sense");
   }
   const rows = page.locator(".places tbody tr");
-  await expect(rows).toHaveCount(5);
+  await expect(rows).toHaveCount(6);
   await expect(rows.nth(1)).toContainText("Minnesota, USA");
   await expect(rows.nth(1)).toContainText("vehicles per hour");
-  await expect(rows.nth(3)).toContainText("KMITL, Bangkok");
-  await expect(rows.nth(3)).toContainText("km/h");
+  await expect(rows.nth(3)).toContainText("vehicles from 07:00 to 19:00");
+  await expect(rows.nth(4)).toContainText("KMITL, Bangkok");
+  await expect(rows.nth(4)).toContainText("km/h");
 });
 
 test("every analysis states its place, unit, source and limits", async ({ page }) => {
@@ -339,9 +361,25 @@ test("links to another place say not to compare, links to the same place do not"
   await expect(next.getByRole("link", { name: /KMITL, next day/ })).toContainText("Do not compare: different places, different measures");
   await expect(next.getByRole("link", { name: /I-94 models/ })).not.toContainText("compare");
   await page.goto("./#/evidence");
-  await expect(page.locator(".study")).toHaveCount(5);
+  await expect(page.locator(".study")).toHaveCount(6);
   await expect(page.locator(".pairs > div").first()).toContainText("nothing else here");
   await expect(page.locator(".pairs > div").nth(1)).toContainText("May be compared with: Highway forecast, one hour ahead");
+});
+
+test("a junction count leads to the speed and the forecast of the same day", async ({ page }) => {
+  await page.goto("./#/counts");
+  await expect(verdict(page).locator(".number")).toHaveText("29,731");
+  await expect(verdict(page)).toContainText("Motorcycles are not in the city's table");
+  await page.getByRole("radio", { name: "Chao Khun Thahan", exact: true }).check({ force: true });
+  await expect(verdict(page).locator(".number")).toHaveText("20,047");
+  await expect(about(page)).toContainText("20,047 vehicles in 12 hours");
+  await page.getByRole("link", { name: "See the forecast for this day" }).click();
+  await expect(verdict(page)).toContainText("19 November 2025, 17:00");
+  await page.goto("./#/counts?s=2026-05-15_1.17");
+  await expect(page.getByText("No speeds for this day.")).toBeVisible();
+  await page.getByLabel("Place and date").selectOption({ label: "KMITL, central library, 30 Apr 2024" });
+  await expect(verdict(page).locator(".number")).toHaveText("11,022");
+  await expect(page.getByRole("link", { name: "See two years of speeds" })).toBeVisible();
 });
 
 test("the recorded speeds change with year and weekday", async ({ page }) => {

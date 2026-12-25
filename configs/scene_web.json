@@ -1,5 +1,5 @@
 {
-  "note": "Files the site needs that are not in Git. scripts/fetch_web_assets.mjs downloads and checks them. Models are written by scripts/scene/export_web.py; ONNX Runtime Web 1.31.1 is MIT licensed.",
+  "note": "Files the site needs that are not in Git. scripts/fetch_web_assets.mjs downloads and checks them. Models are written by scripts/scene/export_web.py; ONNX Runtime Web 1.31.1 is MIT licensed. The counting model is D-FINE small, Apache 2.0, unchanged, see scripts/scene/browser_count.py.",
   "files": {
     "web/vendor/ort.wasm.min.mjs": {
       "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs",
@@ -25,6 +25,11 @@
       "url": "https://github.com/Ratthabhumi/DeepTraffic/releases/download/scene-models-v1/efficientnet_b0-01218970.onnx",
       "bytes": 8594754,
       "sha256": "012189700aa40030ea8c98cb517c8987fba745757b06d2aeafcb8a6a4d1d4d85"
+    },
+    "web/models/dfine-s-cd8a49a9.onnx": {
+      "url": "https://huggingface.co/onnx-community/dfine_s_coco-ONNX/resolve/a3cf03147a9b86c78475139115c8ac142577352d/onnx/model.onnx",
+      "bytes": 41535197,
+      "sha256": "cd8a49a945feda6d28c6304ae8ae85c2759ba1d78a5a83a22c5ce8db82ef7238"
     }
   }
 }

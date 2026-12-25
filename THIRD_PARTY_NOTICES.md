@@ -32,6 +32,7 @@ ResNet50 (`IMAGENET1K_V2`) and EfficientNet-B0 (`IMAGENET1K_V1`) come from torch
 | Software | Licence | Text |
 |---|---|---|
 | ONNX Runtime Web 1.31.1, © Microsoft Corporation | MIT | [`web/licenses/onnxruntime-LICENSE.txt`](web/licenses/onnxruntime-LICENSE.txt), and [notices of its own components](https://github.com/microsoft/onnxruntime/blob/v1.31.1/ThirdPartyNotices.txt) |
+| D-FINE small, trained on COCO, by the [D-FINE authors](https://github.com/Peterande/D-FINE), [ONNX conversion](https://huggingface.co/onnx-community/dfine_s_coco-ONNX) unchanged | Apache 2.0 | [Licence](https://www.apache.org/licenses/LICENSE-2.0) |
 | Archivo and Anuphan fonts | SIL Open Font License 1.1 | `web/fonts/*-LICENSE.txt` |
 
 ## Software used for training and checks only

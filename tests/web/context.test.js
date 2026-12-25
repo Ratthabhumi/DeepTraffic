@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { REASONS, SAMPLES, SOURCE_TYPES, analyses, comparable, sceneAnalysis, speedForecast, volumeForecast } from "../../web/js/context.js";
+import { REASONS, SAMPLES, SOURCE_TYPES, analyses, comparable, sceneAnalysis, countHistory, speedForecast, volumeForecast } from "../../web/js/context.js";
 import { Engine } from "../../web/js/engine.js";
 import { LocalSpeed } from "../../web/js/local.js";
 import { GROUPS, PAGES, STRIP } from "../../web/js/pages.js";
@@ -11,8 +11,8 @@ const file = (/** @type {string} */ name) => readFileSync(new URL(`../../web/dat
 const json = (/** @type {string} */ name) => JSON.parse(file(name).toString());
 const volume = file("volume.bin");
 const engine = new Engine(volume.buffer.slice(volume.byteOffset, volume.byteOffset + volume.byteLength), json("models.json"), json("evidence.json"));
-const local = new LocalSpeed(json("local.json")), site = json("scene.json");
-const all = analyses({ engine, local, scene: { site } });
+const local = new LocalSpeed(json("local.json")), site = json("scene.json"), counts = json("counts.json");
+const all = analyses({ engine, local, scene: { site }, counts });
 const FIELDS = ["analysis_type", "source_type", "title", "source", "location", "observed_at", "coverage_period", "measurement", "unit", "model", "result", "uncertainty", "evidence_reference", "limitations"].sort();
 
 /** Fails on any text that lacks a language or shows a broken value. @param {any} value @param {string} path */
@@ -49,11 +49,21 @@ test("only the same place, measure and period may be compared", () => {
     if (i < j && comparable(a, b).ok) pairs.push(`${i} ${j}`);
   }
   assert.deepEqual(pairs, ["i94_forecast i94_history", "kmitl_forecast kmitl_history"]);
+  // City counts stand apart from both the area's speeds and the US highway.
+  assert.deepEqual(comparable(all.kmitl_counts, all.kmitl_history).reasons, ["place", "measure"]);
+  assert.deepEqual(comparable(all.kmitl_counts, all.i94_history).reasons, ["place", "measure", "time"]);
   assert.deepEqual(comparable(all.i94_history, all.kmitl_history).reasons, ["place", "measure", "time"]);
   // Even at the same place and time, a picture is not a speed.
   const picture = { ...sceneAnalysis(site, { sample: "light" }), location: all.kmitl_history.location, observed_at: "2025-06-01T08:00" };
   assert.deepEqual(comparable(picture, all.kmitl_history).reasons, ["measure"]);
   for (const reason of Object.values(REASONS)) readable(reason, "reason");
+});
+
+test("a count on screen carries its own place, day and total", () => {
+  const survey = counts.surveys.find((/** @type {any} */ s) => s.date === "2025-11-19"), a = countHistory(counts, { survey, road: 0 });
+  assert.deepEqual([a.result?.en, a.coverage_period], ["29,731 vehicles in 12 hours", { from: "2025-11-19", to: "2025-11-19" }]);
+  assert.match(a.location?.name.en ?? "", /Chalong Krung at: Chao Khun Thahan and Chalong Krung/);
+  readable(a, "count");
 });
 
 test("an uploaded picture claims no place, time or source", () => {

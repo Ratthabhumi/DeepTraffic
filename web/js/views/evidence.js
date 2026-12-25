@@ -10,7 +10,7 @@ export function evidence(app) {
   const pageOf = (/** @type {string} */ study) => /** @type {string} */ (Object.keys(PAGES).find((key) => PAGES[key].study === study));
   return [
     h("section", {}, pageHead(L("What stands behind each result", "อะไรอยู่เบื้องหลังแต่ละผล"),
-      L("Five analyses from three places. Each one is described the same way, so you can see what it is, how well it was tested and where it stops.", "การวิเคราะห์ห้าแบบจากสามแห่ง อธิบายด้วยรูปแบบเดียวกัน เพื่อให้เห็นว่าคืออะไร ทดสอบมาดีแค่ไหน และใช้ได้ถึงตรงไหน"))),
+      L("Six analyses from three areas. Each one is described the same way, so you can see what it is, how well it was tested and where it stops.", "การวิเคราะห์หกแบบจากสามพื้นที่ อธิบายด้วยรูปแบบเดียวกัน เพื่อให้เห็นว่าคืออะไร ทดสอบมาดีแค่ไหน และใช้ได้ถึงตรงไหน"))),
     h("section", { class: "wrap pad-end stack-lg" }, all.map(([study, a]) => h("article", { class: "study stack", id: `about-${study}` },
       h("h2", { class: "title" }, say(a.title)),
       facts(a, { unknown: L("Depends on the picture you give it", "ขึ้นกับภาพที่คุณใส่") }),
