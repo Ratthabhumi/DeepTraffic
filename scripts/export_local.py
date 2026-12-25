@@ -20,7 +20,7 @@ ROOT = Path(__file__).parents[1]
 QUALITY = ["period", "hours", "min_vehicles", "usable_hours", "usable_pct", "worst_month_pct", "usable_pct_by_hour",
            "vehicles_per_hour_quantiles", "missing_runs", "sampling_error", "stops_effect_by_hour"]
 SCORES = ["mae", "rmse", "mae_gain_over_baseline"]
-FILES = ["hourly.csv", "baselines.json", "quality.json", "models.json", "gain_check.json", "fcnn.json", "test_predictions.csv"]
+FILES = ["hourly.csv", "baselines.json", "quality.json", "models.json", "gain_check.json", "fcnn.json", "test_predictions.csv", "next_hour.json"]
 
 
 def hundredths(text):
@@ -69,6 +69,8 @@ def export(source):
         "vehicles": [int(float(r["vehicles"] or 0)) for r in rows],
         "baselines": baselines,
         "trial": trial(source),
+        # A replay that also knows the hour just past. It missed the 5% gain set beforehand, so it is shown and not offered.
+        "next_hour": json.loads((source / "next_hour.json").read_text(encoding="utf-8")),
         "quality": {**{k: quality[k] for k in QUALITY},
                     "with_stops_difference": quality["sensitivity"]["speed_with_stops"]["mean_difference"],
                     "monthly": [{"month": m["month"], "usable_pct": m["usable_pct"]} for m in quality["monthly"]]},

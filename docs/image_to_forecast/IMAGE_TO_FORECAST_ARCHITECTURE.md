@@ -21,6 +21,7 @@ Picture ──> existing density classifier ──────> density record, 
 | Classes and preprocessing | `configs/scene.json`, `deeptraffic/scene.py` | `load_square(path)`, `normalise(squares)`, `build(name)`; classes `free_flow`, `moderate`, `heavy` |
 | Training and scoring | `scripts/scene/prepare.py`, `train.py`, `evaluate.py` | Writes `results/scene/*.json`, `manifest.csv` and `test_predictions.csv` |
 | Browser models | `scripts/scene/export_web.py`, `web/data/scene.json` | ONNX input `image` (1, 3, 224, 224), output `logits` (1, 3) |
+| Browser counting | `web/js/count.js`, `web/js/count-worker.js` | `Counter.count(pixels, progress)` returns `{found: {type, confidence, box}[], ms}` for one picture. Not connected to a forecast |
 | Browser inference | `web/js/scene.js`, `web/js/scene-worker.js` | `SceneModels.predict(name, pixels, progress)` returns `{probabilities: number[3], ms}` |
 | Page | `web/js/views/scene.js` | Keeps the picture and answer in memory only. Nothing is stored or sent |
 

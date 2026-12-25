@@ -10,7 +10,7 @@ export const say = (text) => L(text.en, text.th);
 const date = (/** @type {string} */ iso) => day(new Date(iso.slice(0, 10) + "T00:00Z"), { day: "numeric", month: "long", year: "numeric" });
 
 /** @param {Analysis} a */
-export const period = (a) => (a.coverage_period ? L(`${date(a.coverage_period.from)} to ${date(a.coverage_period.to)}`, `${date(a.coverage_period.from)} ถึง ${date(a.coverage_period.to)}`) : null);
+export const period = (a) => (a.coverage_period ? a.coverage_period.from === a.coverage_period.to ? date(a.coverage_period.from) : L(`${date(a.coverage_period.from)} to ${date(a.coverage_period.to)}`, `${date(a.coverage_period.from)} ถึง ${date(a.coverage_period.to)}`) : null);
 
 /** Whether two results can stand side by side, in words. @param {Analysis} a @param {Analysis} b */
 export function relation(a, b) {

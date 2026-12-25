@@ -104,7 +104,7 @@ Later data is dropped when the file is loaded, so a step cannot see a period it 
 - The test year has 99.7% of its hours recorded and no flagged hours. Data with faulty sensors would be harder.
 - The models know nothing about crashes, roadworks or weather.
 - **User evidence is thin.** One person outside the project tried the app and understood the range, the missing-data message and the US limitation, but not which hour is less certain relative to its traffic ([findings](research/user_validation/findings_v1.md), [design decisions](research/user_validation/ux_requirements.md)). The browser app and the CO₂e calculator have not been tested with anyone. A five-minute test for 5 to 8 people is ready in [`docs/user_validation.md`](docs/user_validation.md) (Thai).
-- There are no vehicle counts for KMITL, only average speeds of GPS-tracked vehicles nearby. A request to the campus office is drafted but not sent ([`docs/OPRE_DATA_REQUEST_DRAFT.md`](docs/OPRE_DATA_REQUEST_DRAFT.md), Thai). `python -m deeptraffic.local_data FILE.csv` checks a file against the [proposed format](docs/KMITL_DATA_DICTIONARY.md) when one arrives.
+- Vehicle counts near KMITL exist only for single days: Bangkok counted 15 places within 5 km on 15 days, without motorcycles. The website shows them. They cannot train a forecast. A request to the campus office is drafted but not sent ([`docs/OPRE_DATA_REQUEST_DRAFT.md`](docs/OPRE_DATA_REQUEST_DRAFT.md), Thai). `python -m deeptraffic.local_data FILE.csv` checks a file against the [proposed format](docs/KMITL_DATA_DICTIONARY.md) when one arrives.
 - Normal traffic comes from 2012 to 2016, so it may lag later changes in traffic.
 
 The next step for the model is to test whether recent weather and the volume at T−2 improve winter and holiday intervals.
@@ -113,7 +113,7 @@ The next step for the model is to test whether recent weather and the volume at 
 
 Hogue, J. (2019). *Metro Interstate Traffic Volume* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5X60B. Licensed under CC BY 4.0. The Phase 1 audit is in [`reports/dataset_audit.md`](reports/dataset_audit.md).
 
-Speeds near KMITL: iTIC Foundation, [probe data](https://itic.longdo.com/opendata/probe-data/), CC BY 4.0, reduced to hourly averages. Roads: © OpenStreetMap contributors, ODbL. Camera pictures: [Traffic Density Singapore](https://www.kaggle.com/datasets/rahat52/traffic-density-singapore), rahat52, GFDL 1.3, used for training and not included here. Example pictures in `web/samples/`: Land Transport Authority, Singapore Open Data Licence 1.0. Fonts in `web/fonts/`: Archivo and Anuphan, SIL Open Font License.
+Speeds near KMITL: iTIC Foundation, [probe data](https://itic.longdo.com/opendata/probe-data/), CC BY 4.0, reduced to hourly averages. Roads: © OpenStreetMap contributors, ODbL. Counts near KMITL: [Traffic and Transportation Department, Bangkok](https://data.bangkok.go.th/dataset/traffic_volume2568), no licence stated. Camera pictures: [Traffic Density Singapore](https://www.kaggle.com/datasets/rahat52/traffic-density-singapore), rahat52, GFDL 1.3, used for training and not included here. Example pictures in `web/samples/`: Land Transport Authority, Singapore Open Data Licence 1.0. Fonts in `web/fonts/`: Archivo and Anuphan, SIL Open Font License.
 
 ## Source code licence
 

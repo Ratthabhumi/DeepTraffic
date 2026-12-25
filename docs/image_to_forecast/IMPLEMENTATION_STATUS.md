@@ -1,6 +1,6 @@
 # Implementation status: image to forecast
 
-25 December 2026. Not merged or deployed. No existing file, model, dataset or page was changed.
+25 December 2026. No existing model or dataset was changed. The website gained a rough counter on its picture page.
 
 **In short:** the format and its checks exist, and a pretrained detector now counts vehicles in still pictures as a trial. On 100 Singapore pictures checked by a person it finds most vehicles, but too few motorcycles and distant vehicles. No picture can feed a forecast yet.
 
@@ -31,8 +31,6 @@ Evidence:
 | Real pictures through the adapter | The three example pictures ran through both ONNX networks once, by hand. The probabilities matched the published ones to four decimals | Not an automatic test, because the model files are not in Git |
 | Vehicle counting in a picture | Faster R-CNN from torchvision, trained on COCO, plus RT-DETRv2-S trained on UVH-26 for motorcycles. Neither was changed. Scored on 100 checked Singapore pictures, below | Thai roads, and any motorcycle-heavy traffic. The comparison was made by a one-off script that is not in the repository |
 | Checking page | Adding, removing, changing type, saving and scoring worked in Chromium. One person checked all 100 pictures with it | A second person, to show how far people differ |
-
-The browser checks (`npm test`, `npm run e2e`) were not run, because no web file changed.
 
 ## Not implemented
 
@@ -81,6 +79,21 @@ The small RT-DETRv2 model of the Indian Institute of Science ([UVH-26](https://h
 The first table gives 66% for the first detector because it also accepts a motorcycle found under another type.
 
 Of 32 motorcycle boxes that nobody had marked, 16 look like real motorcycles that the person overlooked. This was read by eye by the assistant, not by the person. Counting them, the combination finds 58 of 77 (75%), the first detector 38 of 77 (49%), and 58 of the 61 drawn boxes are right.
+
+## The smaller counter on the website
+
+The counter above needs a computer with Python. The website uses D-FINE small instead (Apache 2.0, unchanged, 41.5 MB), on the same five views. The code is [`web/js/count.js`](../../web/js/count.js), and [`scripts/scene/browser_count.py`](../../scripts/scene/browser_count.py) scores it on the same marked pictures. It is clearly weaker, so the page calls the count rough and shows every box.
+
+| | All 100 pictures | 45 pictures from other camera views |
+|---|---|---|
+| Marked vehicles found | 74% | 73% |
+| Boxes that match a marked vehicle | 85% | 86% |
+| Motorcycles found, type also right | 37 of 61 | 12 of 23 |
+| Average counting error per picture | 5.7 | 6.6 |
+
+- The confidence limit of 0.4 gave the lowest counting error on the other 55 pictures.
+- One view takes about 2 seconds in Chromium on the project computer, so a picture takes about 10. A phone will be slower and was not tried.
+- The count stays on the page. It is not saved, not sent and not given to a forecast.
 
 ## Next smallest step
 

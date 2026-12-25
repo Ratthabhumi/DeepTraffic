@@ -2,6 +2,7 @@ import { C, bars } from "../charts.js";
 import { SAMPLES, sceneAnalysis } from "../context.js";
 import { about } from "../panel.js";
 import { LIMITS, decode, problem } from "../scene.js";
+import { tally } from "./tally.js";
 import { L, className, cnnName, fill, h, int, link, pageHead, pct, tabs } from "../ui.js";
 
 const REPO = "https://github.com/Ratthabhumi/DeepTraffic";
@@ -18,10 +19,10 @@ export function scene(app, params) {
   const { site } = app.scene, names = Object.keys(site.models);
   const keys = site.samples.map((/** @type {string} */ file) => file.replace(".jpg", ""));
   // The picture and its answers live in memory, so visiting another page or changing the language keeps them. A refresh forgets them.
-  /** @type {{model: string, picture: {canvas: HTMLCanvasElement, pixels: ImageData, name: string, sample: string | null} | null, answers: Record<string, any>, running: string | null, share: number, turn: number, draw: () => void, tick: () => void}} */
-  const now = app.picture ??= { model: "efficientnet_b0", picture: null, answers: {}, running: null, share: -1, turn: 0, draw() {}, tick() {} }; // the smaller download first
+  /** @type {{model: string, picture: {canvas: HTMLCanvasElement, pixels: ImageData, name: string, sample: string | null} | null, answers: Record<string, any>, running: string | null, share: number, turn: number, draw: () => void, tick: () => void, count: any, counting: boolean, countShare: number, drawCount: () => void, tickCount: () => void}} */
+  const now = app.picture ??= { model: "efficientnet_b0", picture: null, answers: {}, running: null, share: -1, turn: 0, draw() {}, tick() {}, count: null, counting: false, countShare: -1, drawCount() {}, tickCount() {} }; // the smaller download first
   let open = true;
-  app.leave.push(() => { open = false; now.draw = now.tick = () => {}; });
+  app.leave.push(() => { open = false; now.draw = now.tick = now.drawCount = now.tickCount = () => {}; });
 
   const input = h("input", { type: "file", id: "picture", accept: LIMITS.types.join(","), "aria-describedby": "picture-note", onchange: () => { if (input.files[0]) take(input.files[0], input.files[0].name); } });
   const drop = h("label", { class: "drop", for: "picture",
@@ -67,6 +68,7 @@ export function scene(app, params) {
       if (mine !== now.turn) return; // a newer choice won
       now.picture = { ...next, name, sample };
       now.answers = {};
+      now.count = null;
       if (open) history.replaceState(null, "", link("scene", sample ? { sample } : undefined));
       fill(complaint);
     } catch (error) {
@@ -76,6 +78,7 @@ export function scene(app, params) {
       return;
     }
     now.draw();
+    now.drawCount();
   }
 
   async function run() {
@@ -171,6 +174,7 @@ export function scene(app, params) {
           h("p", { class: "note" }, L("Singapore expressway cameras, 23 December 2026, 18:11. Newer than the training pictures and not labelled.", "กล้องทางด่วนสิงคโปร์ 23 ธ.ค. 2026 เวลา 18:11 ใหม่กว่าภาพที่ใช้ฝึก และไม่มีเฉลย")))),
       h("div", { class: "row run" }, tabs(L("Network", "โมเดล"), names.map((n) => [n, cnnName(n)]), now.model, (v) => { now.model = v; draw(); }), button),
       h("div", { class: "bench" }, preview, verdict), both),
+    tally(app, now, () => open),
     panel,
     h("section", { class: "band mist" }, h("div", { class: "wrap split" },
       h("div", { class: "stack" }, h("h2", { class: "display" }, L("How often is it right?", "ตอบถูกบ่อยแค่ไหน")),

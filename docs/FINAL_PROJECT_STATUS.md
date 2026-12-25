@@ -30,11 +30,14 @@ All three are in the browser app at <https://deeptraffic.vercel.app> ([details](
 | Does machine learning add value? | The FCNN's MAE is 2.91 km/h against 3.17 for the weekday-hour average. A one-line rule that follows the last 7 days also scores 2.91, so a neural network is not shown to be needed ([trial](experiments/LOCAL_SPEED_MODEL_TRIAL.md)) |
 | Are the ranges trustworthy? | The FCNN's 90% range held 90.4% of test hours, 87.8% at night and 81.2% in hours with 5-9 vehicles |
 | Is the test independent? | No. All of 2024-2025 was inspected before the experiment. The 2026 archive should be the final test, scored once, comparing the average, the FCNN and the level rule |
+| Is there an hourly forecast? | No. Knowing the hour just past lowers the error by 4.5%, under the 5% set beforehand, and no live speeds arrive ([replay](experiments/LOCAL_SPEED_NEXT_HOUR.md)) |
+| Are there vehicle counts? | Only the city's one-day counts at 15 places within 5 km. The website shows them beside that day's speeds. They are too few to train on ([sources](data/LIVE_AND_LOCAL_SOURCES.md)) |
 
 ## Track C: scene classification
 
 - ResNet50 and EfficientNet-B0 were fine-tuned under the same settings and tested once ([report](scene/REPORT.md)). EfficientNet-B0 is better on familiar cameras (macro F1 0.881 against 0.834). On new cameras they are level (0.745 against 0.749).
 - It is separate from tracks A and B. Its answers are not an input to any forecast.
+- The website can also count the vehicles in one picture with a separate, unchanged detector. A count belongs to that picture only, and its accuracy on Thai roads is not measured ([status](image_to_forecast/IMPLEMENTATION_STATUS.md)).
 - Not tested on Thai roads. Licence questions to settle before a sale are in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md#open-questions-before-commercial-use).
 - Closeout check, 24 December 2026: every published score and confusion matrix was recalculated from `results/scene/test_predictions.csv` and matched. No picture, near-duplicate scene or new-test camera appears in two parts. No network was retrained or rerun on the test for this.
 

@@ -60,11 +60,12 @@ Square corners, 2px borders on controls, 1px dividers and no drop shadows. Colou
 |---|---|
 | `.button`, `.button.plain` | 3rem high, weight 650. One filled button per group. Colours invert inside `.on-dark` |
 | `tabs()` | Radio buttons in a `fieldset`, so arrow keys work. Filled royal when selected |
-| `dataset()` | Keeps the task and changes the place, on the past-traffic and forecast pages. States the unit of each |
+| `dataset()` | Keeps the task and changes the place, on the past-traffic and forecast pages. Three columns when the task has three places. States the unit of each |
 | `.section-nav` | Second row of the header with the pages of the open menu group. Hidden on phones, where the menu lists every page under its group heading |
 | `.drop` | File picker with a dashed border, for click, keyboard and drag. The limits stand below it and problems appear beside it |
 | `.samples` | Three example pictures, as buttons on the picture page and as links with recorded answers on the Overview. State the source, the date and that they are not labelled |
 | `.preview` | The chosen picture on ink, next to the verdict. It is drawn from the pixels the network reads |
+| `tally()` | Counts vehicles in the chosen picture: white and royal boxes on a copy of the picture, the number and types in the verdict. Always says it is one moment, not a flow |
 | `.answer`, `.shares` | The class name, then one white bar for each class. Always show all three shares |
 | `.matrix` | Confusion matrix: label in rows, answer in columns, count and row share in each cell. Darker blue is a larger share |
 | `.field`, `.step`, `.check` | Visible label, 3rem controls, native inputs |

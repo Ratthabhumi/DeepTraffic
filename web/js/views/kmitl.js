@@ -148,6 +148,7 @@ export function kmitl(app, params) {
 
   const best = trial.models[trial.selected], ranges = best.range, gain = best.mae_gain_over_baseline;
   const noise = Math.sqrt(evidence.sampling_noise_in_test_error.sampling_variance);
+  const soon = local.nextHour.test;
   const doubts = [
     [`±${one(best.half_width)}`, L("Forecast uncertainty, km/h", "ความไม่แน่นอนของค่าคาดการณ์ (กม./ชม.)"),
       L(`Nine in ten errors from July to September were smaller than this. From October to December the range held ${pct(ranges.coverage, 1)}.`, `ค่าคลาดเคลื่อน 9 ใน 10 ครั้งช่วง ก.ค.–ก.ย. เล็กกว่านี้ ส่วนช่วง ต.ค.–ธ.ค. ช่วงนี้ครอบคลุมค่าจริง ${pct(ranges.coverage, 1)}`)],
@@ -199,6 +200,15 @@ export function kmitl(app, params) {
         h("div", { class: "stack" }, h("h3", {}, L("Measured speeds inside the range, by tracked vehicles", "ความเร็วจริงที่อยู่ในช่วง แยกตามจำนวนรถ")), coverage(["5-9", "10-19", "20+"].map((k) => [L(`${k.replace("-", " to ")} vehicles`, `${k.replace("-", " ถึง ")} คัน`), m.vehicles[k]]), L("Coverage by number of vehicles", "ความครอบคลุมตามจำนวนรถ"))),
         h("div", { class: "stack" }, h("h3", {}, L("By month", "แยกตามเดือน")), coverage(Object.entries(m.month).map(([k, v]) => [monthName(k), v]), L("Coverage by month", "ความครอบคลุมรายเดือน")))),
       h("p", { class: "note" }, L("Red bars are below 87%.", "แท่งสีแดงคือต่ำกว่า 87%")))),
+    h("section", { class: "band mist" }, h("div", { class: "wrap split" },
+      h("div", { class: "stack" }, h("h2", { class: "title" }, L("Why there is no hourly forecast yet", "ทำไมยังไม่มีพยากรณ์รายชั่วโมง")),
+        h("p", {}, L(`We tried it on the same months. Knowing the hour just past cuts the average miss by ${soon.gain_of_selected_over_day_ahead_fcnn.pct.toFixed(1)}%. The bar set before the trial was 5%, so the page keeps the day-ahead forecast.`,
+          `เราลองแล้วกับเดือนชุดเดียวกัน การรู้ความเร็วของชั่วโมงที่เพิ่งผ่านไปลดค่าที่พลาดเฉลี่ยได้ ${soon.gain_of_selected_over_day_ahead_fcnn.pct.toFixed(1)}% แต่เกณฑ์ที่ตั้งไว้ก่อนทดลองคือ 5% หน้านี้จึงยังใช้การพยากรณ์ล่วงหน้าหนึ่งวัน`)),
+        h("p", {}, L("It would also need speeds as they happen. The archive arrives months later, so today an hourly forecast could only replay the past.", "อีกอย่างคือต้องมีความเร็วแบบทันเวลา แต่ข้อมูลชุดนี้เผยแพร่ช้าหลายเดือน ตอนนี้พยากรณ์รายชั่วโมงจึงทำได้แค่ย้อนดูอดีต"))),
+      h("div", { class: "stack" }, h("h3", {}, L("Mean absolute error, km/h", "ค่าคลาดเคลื่อนเฉลี่ย (MAE) กม./ชม.")),
+        bars([[L("Network, one hour ahead", "โครงข่าย ล่วงหน้า 1 ชม."), soon.mae.fcnn_next_hour, C.ink], [L("One-line rule, one hour ahead", "กฎบรรทัดเดียว ล่วงหน้า 1 ชม."), soon.mae.rule_next_hour, C.ink], [L("Network, one day ahead", "โครงข่าย ล่วงหน้า 1 วัน"), soon.mae.fcnn_day_ahead, C.royal]]
+          .map(([label, value, color]) => ({ label, value, text: value.toFixed(2), color })), { max: 4.4, label: L("Mean absolute error, one hour and one day ahead", "ค่าคลาดเคลื่อนเฉลี่ย ล่วงหน้า 1 ชั่วโมงและ 1 วัน") }),
+        h("p", { class: "note" }, L(`The ${int(soon.hours)} hours from October to December 2025 that every method could forecast. Slightly fewer than in the chart above, so the day-ahead figure differs a little.`, `${int(soon.hours)} ชั่วโมงใน ต.ค.–ธ.ค. 2025 ที่ทุกวิธีพยากรณ์ได้ จำนวนไม่เท่ากราฟด้านบน ตัวเลขล่วงหน้าหนึ่งวันจึงต่างกันเล็กน้อย`))))),
     panel);
   update();
   return view;

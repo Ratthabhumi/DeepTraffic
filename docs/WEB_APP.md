@@ -1,6 +1,6 @@
 # Browser app
 
-`web/` is the product: twelve pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
+`web/` is the product: thirteen pages in Thai and English that run the tested models in the reader's browser. The Streamlit app (`app.py`) still works and is unchanged.
 
 **Status on 24 December 2026: READY WITH MINOR LIMITATIONS, live at <https://deeptraffic.vercel.app>.** The live version was built from `main` at commit `1c9e99c`, the merge of PR 11. All 42 browser tests passed on the live address, including a prediction from both networks, and every file in `web/` matched `main`. No physical phone was used. To go back, promote deployment `dpl_2cQ4G5HCjrnpUC8yxhUTzncLQhP5` (PR 9) in Vercel.
 
@@ -13,13 +13,14 @@ Streamlit controls its own layout, so it could not reach the requested design or
 | Page | What it does |
 |---|---|
 | Overview | What the site does, three ways to start, example pictures, a real day to drag through, test scores, and the place, period and unit of every analysis |
-| Classify a picture | Upload a picture or take an example, choose ResNet50 or EfficientNet-B0, and see the class, the confidence and all three shares |
+| Classify a picture | Upload a picture or take an example, choose ResNet50 or EfficientNet-B0, and see the class, the confidence and all three shares. A separate detector can then count and mark the vehicles |
 | Two CNNs | Test scores, confusion matrices, learning curves, cost, dataset and limits of the two image networks |
 | I-94 counts | Weekly rhythm and unusual days, 2012 to 2018 |
+| KMITL counts | Bangkok's one-day junction counts within 5 km of the campus, by period and type, with the speed of the area on the same day and a link to that day's forecast |
 | KMITL speeds | Average speed by weekday and hour in 2024 and 2025, and how much was recorded |
 | I-94, next hour | Any hour of the I-94 test year, four models, reveal, changed inputs, a table |
-| KMITL, next day | Average speed one day ahead for October to December 2025 from a neural network, XGBoost or a plain average, with four separate kinds of uncertainty |
-| What to trust | Source, place, period, unit, test and limits of all five analyses, and which may be compared |
+| KMITL, next day | Average speed one day ahead for October to December 2025 from a neural network, XGBoost or a plain average, with four separate kinds of uncertainty, and why there is no hourly forecast |
+| What to trust | Source, place, period, unit, test and limits of all six analyses, and which may be compared |
 | I-94 models | Error, coverage and range width, overall and by condition |
 | I-94 uncertainty | Where ranges held and failed |
 | I-94 method | Data split, network, limits, and a button that reruns the whole test |
@@ -27,7 +28,7 @@ Streamlit controls its own layout, so it could not reach the requested design or
 
 ## One description for every result
 
-The three engines stay separate. What they share is how a result is introduced, in `web/js/context.js`: kind of result, source, place, time, measure and unit, method, result, uncertainty, evidence and limits. The values come from the published data files. A fact that is not known, such as the place of an uploaded picture, is empty and the page says so.
+The engines stay separate. What they share is how a result is introduced, in `web/js/context.js`: kind of result, source, place, time, measure and unit, method, result, uncertainty, evidence and limits. The values come from the published data files. A fact that is not known, such as the place of an uploaded picture, is empty and the page says so.
 
 `comparable()` lets two results stand side by side only for the same place, the same measure and overlapping dates. Links between analyses show its answer. `web/js/pages.js` holds the menu, the source line and the next steps of every page.
 
@@ -41,6 +42,8 @@ The chosen hour is kept in the address and for the visit. A chosen picture and i
 | `evidence.json` | `results/`, `configs/frozen.json` | A test compares it with the committed files |
 | `volume.bin` | UCI I-94 hourly counts, CC BY 4.0 | SHA-256 of the source file |
 | `local.json` | `results/local_speed/` from PR 4 (commit c96cfe9), iTIC, CC BY 4.0 | A test recomputes error, coverage and range width for every method |
+| `counts.json` | `results/local_counts/near_kmitl.csv`, Bangkok's Traffic and Transportation Department | A test repeats the export. Every row adds up to its published total |
+| `counter.json` | `results/scene/browser_counter.json`, written by `scripts/scene/browser_count.py` | A test compares it with the committed file and the pinned model |
 | `scene.json` | `results/scene/` and the exported image networks | The export reruns all 1,255 test pictures. A test recomputes the scores from the confusion matrices |
 
 - **I-94:** the browser matches all 8,665 published forecasts and ranges for all four models, to the one decimal in the file.
@@ -57,14 +60,16 @@ The chosen hour is kept in the address and for the visit. A chosen picture and i
 
 ```bash
 python -m scripts.export_site
-python -m scripts.export_local    # add --source DIR until PR 4 is merged
+python -m scripts.export_local
+python -m scripts.export_counts
 ```
 
 ## Image classifier
 
 - `web/js/scene.js` prepares the picture exactly as the training code does (a test compares it with Pillow), and `web/js/scene-worker.js` runs ONNX Runtime Web 1.31.1 in a worker. The picture is never sent anywhere; a browser test fails if any request other than GET is made.
 - Accepted files: JPG, PNG or WebP, up to 10 MB, at least 64 pixels on each side.
-- **Files outside Git:** the two networks (47.2 and 8.6 MB) and ONNX Runtime (14.9 MB). `npm run assets` downloads them and checks each SHA-256 in [`configs/scene_web.json`](../configs/scene_web.json). The networks are assets of the GitHub release `scene-models-v1`.
+- **Counting:** `web/js/count.js` and `web/js/count-worker.js` run D-FINE small (Apache 2.0, unchanged) on the whole picture and four overlapping quarters. It is a different and smaller method than the Python counter in `scripts/scene/count.py`, so it has its own score. The count belongs to one picture. Nothing passes it to a forecast.
+- **Files outside Git:** the two networks (47.2 and 8.6 MB), the detector (41.5 MB, from a fixed Hugging Face revision) and ONNX Runtime (14.9 MB). `npm run assets` downloads them and checks each SHA-256 in [`configs/scene_web.json`](../configs/scene_web.json). The networks are assets of the GitHub release `scene-models-v1`.
 - A network is downloaded only when somebody presses Predict with it.
 - Report: [`docs/scene/REPORT.md`](scene/REPORT.md). Dataset and licences: [`docs/scene/DATASET.md`](scene/DATASET.md).
 
@@ -77,6 +82,13 @@ npx playwright install chromium
 npm run lint && npm run types && npm test && npm run e2e
 SITE_URL=https://example.org/ npm run e2e                     # check a published copy
 ```
+
+| Check, 25 December 2026, Windows, with the KMITL counts and picture counting | Result |
+|---|---|
+| Python tests | 203 passed |
+| Lint and types | No errors |
+| Engine, file, counting and shared-context tests | 30 passed |
+| Browser tests in Chromium, including sideways scrolling and axe on all thirteen pages and one count in the browser | 44 passed |
 
 | Check, 24 December 2026, Windows, with the image classifier | Result |
 |---|---|
@@ -114,6 +126,7 @@ After publishing again, run the browser tests with `SITE_URL` and open the page 
 
 - `volume.bin`: hourly totals from a public sensor. UCI, CC BY 4.0.
 - `local.json`: hour, mean speed, number of vehicles, scores and network weights. No position, vehicle ID or road. Hours with fewer than 5 vehicles have no speed. iTIC, CC BY 4.0.
+- `counts.json`: city totals for one road and one day, no person or vehicle. The portal states no licence. The project owner said on 25 December 2026 that the data may be used.
 - The page sets no cookie and sends nothing about the visitor. It stores the chosen language in the browser.
 - Fonts: SIL Open Font License, texts in `web/fonts/`. The source code is all rights reserved, see [`LICENSE`](../LICENSE).
 
@@ -122,5 +135,7 @@ After publishing again, run the browser tests with `SITE_URL` and open the page 
 - Both studies replay the past. Nothing is live.
 - KMITL area: the network beats the weekday-hour average by 8.0%, but a one-line rule that follows the last 7 days scores the same 2.91 km/h. The page says so. The period was explored before scoring, so a clean test needs 2026 data.
 - KMITL area: speeds cover moving tracked vehicles only and read about 4.4 km/h high. The 90% range held 81.2% in hours with 5 to 9 vehicles. The page warns at hours of the day when that is common, before the hour is revealed.
+- City counts: single days, 07:00 to 19:00, no motorcycles. They are shown beside the speeds and are no input of any forecast.
+- Counting in a picture: scored on Singapore pictures by one person. Its accuracy on Thai roads is not measured.
 - Nobody has tested this app yet. The usability sessions in [`user_validation.md`](user_validation.md) are still pending.
 - Safari itself, a screen reader and a physical phone have not been tried. WebKitGTK shares an engine with Safari but is not Safari.

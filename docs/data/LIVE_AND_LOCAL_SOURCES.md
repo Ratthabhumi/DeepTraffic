@@ -6,7 +6,7 @@ Checked on 25 December 2026. "Tested" means the address was opened on that day. 
 
 | Missing | Found | State |
 |---|---|---|
-| Vehicle counts on local roads | **Bangkok's junction counts**, on 14 dated days within about 5 km of KMITL | In hand, stored outside Git |
+| Vehicle counts on local roads | **Bangkok's junction counts**, on 14 dated days within about 5 km of KMITL | On the website. Source files stay outside Git |
 | Live speeds | iTIC live feed | Needs an account |
 | A fixed camera nearby | Department of Highways camera PER-3-016, about 6 km away | Stream is public, terms of use not found. Nothing recorded |
 | A next-hour forecast | Tried on past data: error 4.5% lower than the day-ahead FCNN | Below the 5% limit ([trial](../experiments/LOCAL_SPEED_NEXT_HOUR.md)) |
@@ -30,7 +30,7 @@ Checked on 25 December 2026. "Tested" means the address was opened on that day. 
 - **No motorcycles.** The columns are car, van, bus, minibus, truck and three-wheeler, so the totals are not all traffic.
 - **Two single days do not show a trend.** The rise at Lat Krabang 54 may come from the day chosen.
 - **Errors in the source:** some coordinates are wrong (one local junction is placed in central Bangkok), 212 rows have no readable date, and 103 row totals differ from the sum of their parts or could not be compared. Check places by name as well.
-- **Licence:** the portal says "not specified". The files stay outside Git until the city confirms the terms.
+- **Licence:** the portal says "not specified". On 25 December 2026 the project owner said the data may be used. The 37 rows near KMITL are in `results/local_counts/near_kmitl.csv` and on the website, with the source named. A written confirmation from the city is still worth having.
 
 Get them with `python scripts/acquisition/bma_volume.py`.
 

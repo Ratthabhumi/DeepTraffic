@@ -13,7 +13,7 @@ export function overview(app) {
     ["patterns", "historical", L("Explore past traffic", "สำรวจข้อมูลย้อนหลัง"), L("When is a road busy, and when is it slow?", "ถนนมีรถมากเมื่อไร และวิ่งช้าเมื่อไร")],
     ["forecast", "predicted", L("Test a forecast", "ทดลองพยากรณ์"), L("What would the model have said, and was it right?", "โมเดลจะบอกว่าเท่าไร แล้วตรงกับความจริงไหม")],
   ];
-  const places = [["scene", "scene"], ["i94_history", "patterns"], ["i94_forecast", "forecast"], ["kmitl_history", "speeds"], ["kmitl_forecast", "kmitl"]];
+  const places = [["scene", "scene"], ["i94_history", "patterns"], ["i94_forecast", "forecast"], ["kmitl_counts", "counts"], ["kmitl_history", "speeds"], ["kmitl_forecast", "kmitl"]];
   const placesName = L("Data behind each analysis", "ข้อมูลเบื้องหลังแต่ละการวิเคราะห์");
   return [
     h("section", { class: "hero on-dark" }, h("div", { class: "wrap" },
@@ -36,6 +36,14 @@ export function overview(app) {
             h("span", {}, same ? [h("b", {}, className(answers[0][1])), L("both networks", "ทั้งสองโมเดล")] : [h("b", {}, L("They disagree", "ตอบไม่ตรงกัน")), answers.map(([n, a]) => h("i", {}, `${cnnName(n)}: `, h("em", {}, className(a))))]));
         })),
         h("p", { class: "note" }, L("Recorded answers for three Singapore cameras, 23 December 2026. The pictures have no label, so nobody can say who is right.", "คำตอบที่บันทึกไว้ของกล้องสามตัวในสิงคโปร์ 23 ธ.ค. 2026 ภาพไม่มีเฉลย จึงบอกไม่ได้ว่าโมเดลใดถูก"))))),
+    h("section", { class: "band mist" }, h("div", { class: "wrap stack" },
+      h("h2", { class: "display" }, L("Follow the roads around KMITL", "ไล่ดูถนนรอบ KMITL")),
+      h("p", { class: "lede" }, L("From how many vehicles were counted, to how fast they moved, to what a forecast would have said. Each step links to the next.", "เริ่มจากมีรถกี่คัน วิ่งเร็วแค่ไหน ไปจนถึงโมเดลจะพยากรณ์ว่าอย่างไร แต่ละหน้าพาไปหน้าถัดไปได้")),
+      h("nav", { class: "jump", "aria-label": L("Around KMITL", "รอบ KMITL") }, [
+        ["counts", L("How many pass", "มีรถผ่านกี่คัน"), L("City counts at junctions near the campus, on single days", "จำนวนรถที่ กทม. นับตามแยกใกล้สถาบัน เฉพาะบางวัน")],
+        ["speeds", L("How fast they move", "รถวิ่งเร็วแค่ไหน"), L("Average speed by weekday and hour, 2024 and 2025", "ความเร็วเฉลี่ยตามวันและเวลา ปี 2024 และ 2025")],
+        ["kmitl", L("What a day-ahead forecast says", "ถ้าพยากรณ์ล่วงหน้าหนึ่งวัน"), L("Pick a past hour and compare the forecast with the measured speed", "เลือกชั่วโมงในอดีต แล้วเทียบค่าพยากรณ์กับความเร็วที่วัดได้")],
+      ].map(([view, title, text]) => h("a", { href: link(view) }, h("b", {}, title), h("span", {}, text)))))),
     replay(app),
     h("section", { class: "band" }, h("div", { class: "wrap stack" },
       h("h2", { class: "display" }, L("How well does it work?", "ทำได้ดีแค่ไหน")),
@@ -49,7 +57,7 @@ export function overview(app) {
           L(`One day ahead, October to December 2025. A one-line rule that follows the last 7 days does as well, so a neural network is not shown to be needed.`, `ล่วงหน้าหนึ่งวัน ต.ค. ถึง ธ.ค. 2025 กฎบรรทัดเดียวที่ตาม 7 วันล่าสุดทำได้เท่ากัน จึงยังไม่ได้แสดงว่าจำเป็นต้องใช้โครงข่ายประสาท`), "kmitl"],
       ].map(([value, name, text, view]) => h("div", {}, h("dt", {}, h("span", { class: "figure" }, value), name), h("dd", { class: "stack" }, h("p", {}, text), h("p", {}, h("a", { href: link(view) }, L("See the evidence", "ดูหลักฐาน"), h("span", { class: "sr" }, `: ${name}`))))))))),
     h("section", { class: "band mist" }, h("div", { class: "wrap stack" },
-      h("h2", { class: "display" }, L("Three places, never mixed", "สามแห่ง ไม่นำมาปนกัน")),
+      h("h2", { class: "display" }, L("Three areas, never mixed", "สามพื้นที่ ไม่นำมาปนกัน")),
       h("p", { class: "lede" }, L("Each analysis has its own place, period and unit. None of them is live, and the picture networks have not been tested on Thai roads.", "แต่ละการวิเคราะห์มีสถานที่ ช่วงเวลา และหน่วยของตัวเอง ไม่มีข้อมูลสด และโมเดลอ่านภาพยังไม่ได้ทดสอบกับถนนไทย")),
       h("div", { class: "scroll", tabindex: 0, role: "region", "aria-label": placesName }, h("table", { class: "places" },
         h("thead", {}, h("tr", {}, [L("Analysis", "การวิเคราะห์"), L("Kind of result", "ประเภทของผล"), L("Place", "สถานที่"), L("Period", "ช่วงเวลา"), L("Unit", "หน่วย")].map((c) => h("th", { scope: "col" }, c)))),

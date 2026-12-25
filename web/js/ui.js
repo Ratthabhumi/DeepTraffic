@@ -115,12 +115,13 @@ export function link(view, params) {
   return `#/${view}${query}`;
 }
 
-/** Which place the reader is looking at, for the same task. The two never share a chart or a unit. @param {"forecast" | "kmitl" | "patterns" | "speeds"} current */
+/** Which place the reader is looking at, for the same task. The two never share a chart or a unit. @param {"forecast" | "kmitl" | "patterns" | "counts" | "speeds"} current */
 export function dataset(current) {
   const ahead = current === "forecast" || current === "kmitl";
   return h("nav", { class: "dataset", "aria-label": L("Dataset", "ชุดข้อมูล") }, h("ul", {}, [
     [ahead ? "forecast" : "patterns", L("US highway I-94", "ทางหลวง I-94 สหรัฐฯ"), ahead ? L("Vehicles per hour, 1 hour ahead", "จำนวนรถต่อชั่วโมง ล่วงหน้า 1 ชม.") : L("Vehicles per hour, 2012 to 2018", "จำนวนรถต่อชั่วโมง 2012 ถึง 2018")],
     [ahead ? "kmitl" : "speeds", L("Roads near KMITL", "ถนนรอบ KMITL"), ahead ? L("Average speed, 1 day ahead", "ความเร็วเฉลี่ย ล่วงหน้า 1 วัน") : L("Average speed, 2024 and 2025", "ความเร็วเฉลี่ย 2024 และ 2025")],
+    ...(ahead ? [] : [["counts", L("Junctions near KMITL", "ทางแยกใกล้ KMITL"), L("Vehicles in 12 hours, single days", "จำนวนรถใน 12 ชั่วโมง เฉพาะบางวัน")]]),
   ].map(([view, name, text]) => h("li", {}, h("a", { href: link(view), "aria-current": view === current ? "true" : null }, h("b", {}, name), h("span", {}, text))))));
 }
 

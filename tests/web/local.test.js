@@ -46,6 +46,6 @@ test("a missing input gives no forecast", () => {
 });
 
 test("the file holds hourly totals and no vehicle identifier", () => {
-  assert.deepEqual(Object.keys(data).sort(), ["baselines", "quality", "source_sha256", "speed", "start", "trial", "vehicles"]);
+  assert.deepEqual(Object.keys(data).sort(), ["baselines", "next_hour", "quality", "source_sha256", "speed", "start", "trial", "vehicles"]);
   assert.ok(data.speed.every((v, i) => (v === null) === (data.vehicles[i] < data.quality.min_vehicles)));
 });

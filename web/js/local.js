@@ -19,6 +19,7 @@ export class LocalSpeed {
     this.evidence = data.baselines;
     this.trial = data.trial;
     this.quality = data.quality;
+    this.nextHour = data.next_hour;
     this.origin = Date.parse(data.start + "T00:00Z");
     /** @type {(number | null)[]} */
     this.speed = data.speed.map((/** @type {number | null} */ v) => (v === null ? null : v / 100));
