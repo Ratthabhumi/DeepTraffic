@@ -13,6 +13,14 @@ npm run assets    # download the image models and ONNX Runtime, about 70 MB
 python -m http.server 8123 --bind 127.0.0.1 --directory web   # then open http://127.0.0.1:8123
 ```
 
+![The forecast page: 6,501 vehicles for 17:00 on 15 May 2018, with a range from 6,137 to 6,864](docs/screenshots/forecast.png)
+
+*The forecast page, replaying past data from a US highway. The real count stays hidden until you ask for it.*
+
+## Contents
+
+[Results](#forecast-results) · [Traffic scenes](#traffic-scene-classification) · [Run it](#run-it) · [How it works](#how-it-works) · [Tests](#tests) · [Limitations](#limitations) · [Data](#data)
+
 ## Forecast results
 
 Test period: October 2017 to September 2018, 8,665 hours, scored once after all settings were committed. Volumes are vehicles per hour.
@@ -76,6 +84,23 @@ The browser app is live on Vercel; [`docs/WEB_APP.md`](docs/WEB_APP.md#publish) 
 
 ## How it works
 
+```mermaid
+flowchart LR
+    raw["I-94 hourly counts<br>UCI, 2012 to 2018"] --> audit["Dataset audit<br>and time split"]
+    audit --> select["Select settings<br>train + validation"]
+    select --> calibrate["Refit and calibrate<br>90% ranges"]
+    calibrate --> evaluate["Score the test year<br>once"]
+    evaluate --> results["Committed results"]
+    calibrate --> streamlit["Streamlit replay app"]
+    calibrate --> export["Export, checked against<br>the committed results"]
+    results --> export
+    export --> web["Browser app<br>no server"]
+    scene["Singapore camera pictures"] --> cnn["ResNet50 and<br>EfficientNet-B0"]
+    cnn --> web
+```
+
+The picture classifiers and the forecasts share the website and nothing else. No picture feeds a forecast.
+
 | Step | Data it can load | Output |
 |---|---|---|
 | `deeptraffic/select.py` | Train and validation | `configs/frozen.json`, `results/validation.json` |
@@ -95,6 +120,18 @@ Later data is dropped when the file is loaded, so a step cannot see a period it 
 **Normal traffic.** The app compares each forecast with the training-split median for the same hour and day type (workday, or weekend and US holiday), without the hours the audit flagged. "More" or "less than normal" means the forecast is outside the middle half of those training values. Validation, calibration and test volumes are never used ([`deeptraffic/reference.py`](deeptraffic/reference.py)).
 
 **CO₂e scenario.** Vehicles × distance × a published Thai emission factor per km, shown for a low, base and high distance. It does not use the forecast, because the forecast counts US vehicles. The result is an estimate under assumptions, never a measurement ([`docs/carbon_method.md`](docs/carbon_method.md)).
+
+## Tests
+
+```bash
+python -m pytest                  # data, models, intervals, exports
+npm ci && npm run assets          # once, for the web checks
+npm run lint && npm run types
+npm test                          # JavaScript units
+npm run e2e                       # browser tests
+```
+
+GitHub Actions runs the web checks on every push to `main`. The Python tests run locally and are not in CI.
 
 ## Limitations
 
