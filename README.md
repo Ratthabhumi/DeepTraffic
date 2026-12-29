@@ -85,7 +85,7 @@ The browser app is live on Vercel; [`docs/WEB_APP.md`](docs/WEB_APP.md#publish) 
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     raw["I-94 hourly counts<br>UCI, 2012 to 2018"] --> audit["Dataset audit<br>and time split"]
     audit --> select["Select settings<br>train + validation"]
     select --> calibrate["Refit and calibrate<br>90% ranges"]
