@@ -1,0 +1,42 @@
+{
+  "note": "Traffic scene classification. Fixed before the test images were scored; there was no hyperparameter search.",
+  "dataset": {
+    "name": "Traffic Density Singapore",
+    "url": "https://www.kaggle.com/datasets/rahat52/traffic-density-singapore",
+    "download": "https://www.kaggle.com/api/v1/datasets/download/rahat52/traffic-density-singapore",
+    "zip_sha256": "ad75df3e1145ab73cf7b4de274562703807301c2046147d84d9d73105a272cdb",
+    "camera_frame_sizes": [[640, 360], [640, 480], [320, 240]]
+  },
+  "classes": ["free_flow", "moderate", "heavy"],
+  "class_map": {"Empty": "free_flow", "Low": "free_flow", "Medium": "moderate", "High": "heavy", "Traffic Jam": "heavy"},
+  "split": {
+    "seed": 42,
+    "camera_cluster_distance": 0.4,
+    "same_camera_clusters_merged_by_eye": [[9, 10], [17, 18]],
+    "near_duplicate_mean_abs_difference": 6.0,
+    "unseen_camera_folds": 5,
+    "seen_camera_folds": 6
+  },
+  "preprocess": {
+    "size": 224,
+    "resize": "whole frame squeezed to a square, PIL bilinear with antialiasing, no crop",
+    "mean": [0.485, 0.456, 0.406],
+    "std": [0.229, 0.224, 0.225]
+  },
+  "augment_train_only": {"horizontal_flip": 0.5, "rotate_degrees": 5, "scale": [0.9, 1.15], "translate": 0.05, "brightness_contrast_saturation": 0.3, "grayscale": 0.1, "random_erasing": 0.25},
+  "train": {
+    "seed": 42,
+    "batch_size": 32,
+    "loss": "cross entropy, class weights inversely proportional to training frequency",
+    "optimizer": "AdamW",
+    "weight_decay": 0.0001,
+    "stage1": {"what": "new classification head only", "epochs": 3, "lr_head": 0.001},
+    "stage2": {"what": "head plus the later backbone blocks", "max_epochs": 15, "patience": 4, "lr_head": 0.0003, "lr_backbone": 0.0001, "schedule": "cosine to 5% over max_epochs"},
+    "batch_norm": "ImageNet running statistics kept fixed in both stages",
+    "select_on": "validation macro F1"
+  },
+  "models": {
+    "resnet50": {"weights": "ResNet50_Weights.IMAGENET1K_V2", "unfreeze": ["layer3", "layer4"]},
+    "efficientnet_b0": {"weights": "EfficientNet_B0_Weights.IMAGENET1K_V1", "unfreeze": ["features.4", "features.5", "features.6", "features.7", "features.8"]}
+  }
+}

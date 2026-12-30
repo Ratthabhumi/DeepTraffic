@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตรวจจำนวนรถ</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, "Leelawadee UI", sans-serif; background: #f5f6f7; color: #1c2024 }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px }
+  h1 { font-size: 20px; margin: 0 0 4px } p { margin: 4px 0 12px }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 }
+  button { font: inherit; padding: 8px 14px; min-height: 44px; border: 1px solid #8a9199; border-radius: 6px; background: #fff; color: inherit; cursor: pointer }
+  button:hover { background: #e9edf1 } button:focus-visible { outline: 3px solid #1f6fd1; outline-offset: 2px }
+  button[aria-pressed=true] { border-width: 3px; padding: 6px 12px; font-weight: 600 }
+  .main { background: #1f5fb5; border-color: #1f5fb5; color: #fff } .main:hover { background: #174a8f }
+  .key { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 1px solid #333 }
+  svg { width: 100%; height: auto; display: block; background: #ddd; cursor: crosshair; touch-action: manipulation }
+  rect { fill: transparent; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer } rect:hover { fill: #ffffff55 }
+  .off { stroke-dasharray: 3 3; opacity: .45 }
+  output { font-weight: 600 }
+</style>
+<main>
+  <h1>ตรวจจำนวนรถที่ระบบนับ</h1>
+  <p>เลือกประเภทก่อน แล้วคลิกจุดที่ระบบพลาดเพื่อเพิ่มรถ คลิกกรอบที่ผิดเพื่อลบ คลิกซ้ำเพื่อคืน ถ้าประเภทผิดให้เปิด “แก้ประเภท” แล้วคลิกกรอบ นับเฉพาะรถที่คุณดูออกว่าเป็นรถ</p>
+  <div class="bar" id="types"></div>
+  <svg id="view"></svg>
+  <div class="bar"><output id="sum"></output></div>
+  <div class="bar">
+    <button id="back">ก่อนหน้า</button><button id="ok" class="main">ถูกต้องแล้ว ไปภาพถัดไป</button><button id="next">ข้าม</button><button id="reset">รีเซ็ตภาพนี้</button>
+    <span id="at"></span><button id="save">บันทึกไฟล์ผลตรวจ</button>
+  </div>
+</main>
+<script>
+const P = /*PICTURES*/[];
+const T = { car: ["รถยนต์ / รถตู้", "#00e676"], motorcycle: ["มอเตอร์ไซค์", "#ff5252"], bus: ["รถบัส", "#18ffff"], truck: ["รถบรรทุก", "#ffea00"] };
+const KEY = "deeptraffic-count-review", $ = (id) => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+let S = {}; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* storage is off: the saved file still works */ }
+let at = Math.max(0, P.findIndex((p) => !S[p.file]?.done)), type = "car", retype = false;
+const state = () => S[P[at].file] ??= { done: false, removed: [], retyped: {}, added: [] };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* as above */ } };
+function change(edit) { const s = state(); edit(s); s.done = false; store(); draw(); }
+function shape(x, y, w, h, kind, off, click) {
+  const r = document.createElementNS(NS, "rect");
+  for (const [k, v] of Object.entries({ x, y, width: w, height: h, stroke: T[kind][1] })) r.setAttribute(k, v);
+  if (off) r.classList.add("off");
+  r.onclick = (e) => { e.stopPropagation(); click(); };
+  $("view").append(r);
+}
+function draw() {
+  const p = P[at], s = state(), v = $("view"), n = Object.fromEntries(Object.keys(T).map((k) => [k, 0]));
+  v.setAttribute("viewBox", `0 0 ${p.width} ${p.height}`);
+  v.replaceChildren();
+  const i = document.createElementNS(NS, "image");
+  i.setAttribute("href", p.src); i.setAttribute("width", p.width); i.setAttribute("height", p.height); v.append(i);
+  p.found.map((f, k) => [f, k]).sort(([a], [b]) => (b[2][2] - b[2][0]) * (b[2][3] - b[2][1]) - (a[2][2] - a[2][0]) * (a[2][3] - a[2][1])).forEach(([[kind, , b], k]) => {
+    const off = s.removed.includes(k), now = s.retyped[k] ?? kind;
+    if (!off) n[now]++;
+    shape(b[0], b[1], b[2] - b[0], b[3] - b[1], now, off, () => change((c) => {
+      if (retype && !off) { if (type === kind) delete c.retyped[k]; else c.retyped[k] = type; }
+      else c.removed = off ? c.removed.filter((r) => r !== k) : [...c.removed, k];
+    }));
+  });
+  s.added.forEach((a, k) => { n[a.type]++; shape(a.x - 5, a.y - 5, 10, 10, a.type, false, () => change((c) => { if (retype) a.type = type; else c.added.splice(k, 1); })); });
+  $("types").replaceChildren(...Object.entries(T).map(([k, [name, colour]]) => {
+    const b = document.createElement("button"), dot = document.createElement("span");
+    dot.className = "key"; dot.style.background = colour; b.append(dot, name); b.setAttribute("aria-pressed", k === type);
+    b.onclick = () => { type = k; draw(); }; return b;
+  }), Object.assign(document.createElement("button"), { textContent: "แก้ประเภท", onclick: () => { retype = !retype; draw(); } }));
+  $("types").lastChild.setAttribute("aria-pressed", retype);
+  $("sum").textContent = `รวม ${Object.values(n).reduce((a, b) => a + b)} คัน: ` + Object.entries(n).map(([k, c]) => `${T[k][0]} ${c}`).join(", ");
+  $("at").textContent = `ภาพ ${at + 1} จาก ${P.length} ตรวจแล้ว ${Object.values(S).filter((x) => x.done).length} ภาพ${s.done ? " (ภาพนี้ตรวจแล้ว)" : ""}`;
+}
+const go = (d) => { at = Math.min(P.length - 1, Math.max(0, at + d)); draw(); };
+$("view").onclick = (e) => {
+  const q = new DOMPoint(e.clientX, e.clientY).matrixTransform($("view").getScreenCTM().inverse());
+  change((s) => s.added.push({ type, x: Math.round(q.x), y: Math.round(q.y) }));
+};
+$("back").onclick = () => go(-1); $("next").onclick = () => go(1);
+$("ok").onclick = () => { state().done = true; store(); go(1); };
+$("reset").onclick = () => { delete S[P[at].file]; retype = false; store(); draw(); };
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: "application/json" })); a.download = "corrections.json"; a.click();
+};
+draw();
+</script>
+</html>

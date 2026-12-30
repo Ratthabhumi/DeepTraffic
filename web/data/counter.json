@@ -1,0 +1,52 @@
+{
+ "model": {
+  "name": "D-FINE small (COCO)",
+  "file": "models/dfine-s-cd8a49a9.onnx",
+  "bytes": 41535197,
+  "sha256": "cd8a49a945feda6d28c6304ae8ae85c2759ba1d78a5a83a22c5ce8db82ef7238",
+  "size": 640,
+  "confidence": 0.4
+ },
+ "test": {
+  "all": {
+   "pictures": 100,
+   "vehicles": 2537,
+   "found": 0.7414,
+   "boxes_right": 0.8538,
+   "mean_abs_error": 5.66,
+   "bias": -3.34,
+   "motorcycles": 61,
+   "motorcycles_found": 0.6066
+  },
+  "other_views": {
+   "pictures": 45,
+   "vehicles": 1306,
+   "found": 0.7335,
+   "boxes_right": 0.8646,
+   "mean_abs_error": 6.58,
+   "bias": -4.4,
+   "motorcycles": 23,
+   "motorcycles_found": 0.5217
+  }
+ },
+ "samples": {
+  "dense": {
+   "motorcycle": 4,
+   "car": 27,
+   "bus": 1,
+   "truck": 2
+  },
+  "light": {
+   "motorcycle": 11,
+   "car": 9,
+   "bus": 2,
+   "truck": 2
+  },
+  "medium": {
+   "motorcycle": 0,
+   "car": 25,
+   "bus": 1,
+   "truck": 1
+  }
+ }
+}
