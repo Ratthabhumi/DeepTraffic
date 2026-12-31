@@ -197,14 +197,21 @@ def collect(hours, keep=None):
         time.sleep(0.7)
 
 
-def hourly():
+def hourly(folder=None):
     """{hour: (vehicles per hour, standard error, seconds seen)}"""
     groups = {}
-    for path in sorted(OUT.glob("2*.jsonl")):
+    for path in sorted((folder or OUT).glob("2*.jsonl")):
         for line in path.read_text(encoding="utf-8").splitlines():
             piece = json.loads(line)
             groups.setdefault(piece["time"][:13], []).append(piece)
     return {hour: rate(pieces) for hour, pieces in groups.items()}
+
+
+def last_video(folder):
+    """When the newest counted piece arrived, or None. A camera that is down adds nothing."""
+    paths = sorted(folder.glob("2*.jsonl"))
+    lines = paths[-1].read_text(encoding="utf-8").splitlines() if paths else []
+    return json.loads(lines[-1])["time"] if lines else None
 
 
 def main():

@@ -292,6 +292,20 @@ test("the live page shows the count, the forecast and its check, and says when i
   await expect(verdict(page)).toContainText("not publishing");
 });
 
+test("the live page opens on the backup camera when the first one is down, and keeps them apart", async ({ page }) => {
+  const now = feedNow(), backup = { ...now, camera: "PER-16-012", km_from_kmitl: 27, last_video: now.updated, scored: 0, mean_abs_error: null, hours: now.hours.map((x) => ({ ...x, vehicles_per_hour: 70 })), forecasts: [] };
+  const feed = { ...now, last_video: new Date(Date.now() - 90 * 60e3).toISOString(), backup };
+  await page.route("**/live-data/live.json", (route) => route.fulfill({ json: feed }));
+  await page.goto("./#/live");
+  await expect(page.getByRole("radio", { name: "Backup, Samut Prakan" })).toBeChecked();
+  await expect(verdict(page).locator(".number")).toHaveText("70");
+  await expect(page.getByText("about 27 km from KMITL. It is not the road near KMITL.")).toBeVisible();
+  await page.getByRole("radio", { name: "6 km from KMITL", exact: true }).click();
+  await expect(verdict(page)).toContainText("Not live right now");
+  await expect(verdict(page).locator(".number")).toHaveText("3,400");
+  await expect(page.getByText("missed by 400 vehicles an hour")).toBeVisible();
+});
+
 test("unsuitable files are refused with a reason", async ({ page }) => {
   await page.goto("./#/scene");
   const picker = page.locator("#picture"), alert = page.locator("main [role=alert]");

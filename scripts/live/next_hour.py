@@ -7,6 +7,9 @@ Step 1 of a real forecast: until the camera has a week of hours, the forecast is
 ended. After that it is the average of the same hour on earlier days. Both are deliberately simple.
 A trained model has to beat them first. Forecasts are written down before the hour is known and are
 never changed afterwards. An hour with less than a minute of video is missing, not zero.
+
+The backup camera is another road. It has its own hours, forecasts and score under "backup" in
+live.json, and nothing of it reaches the numbers of the first camera.
 """
 
 import argparse
@@ -16,10 +19,11 @@ import os
 import subprocess
 import time
 
-from scripts.live.camera_flow import OUT, ZONE, hourly
+from scripts.live.camera_flow import BACKUP, CAMERA, OUT, ZONE, hourly, last_video
 
 ENOUGH_S, DAYS, LATE = 60, 7, dt.timedelta(minutes=10)
 KEY = "%Y-%m-%dT%H"
+CAMERAS = ((CAMERA.removesuffix("-OUT"), 6, OUT), (BACKUP["CAMERA"], 27, BACKUP["OUT"]))  # name, km from KMITL, folder
 BRANCH, PUBLISH_S = "refs/heads/live-data", 290
 
 
@@ -47,25 +51,33 @@ def update(measured, issued, now):
     return made and {"hour": target.strftime(KEY), "issued": now.isoformat(timespec="seconds"), "vehicles_per_hour": round(made[0]), "method": made[1]}
 
 
-def summary(measured, issued, now):
+def summary(measured, issued, now, camera="PER-3-016", km=6, seen=None):
     """What the website shows: the last 48 hours, the forecasts, and how they did."""
     good, first = usable(measured, now), (now - dt.timedelta(hours=48)).strftime(KEY)
     hours = [{"hour": h, "vehicles_per_hour": None if r is None else round(r), "standard_error": None if e is None else round(e), "seen_s": round(s),
               "finished": h < now.strftime(KEY), "enough": h in good} for h, (r, e, s) in sorted(measured.items()) if h >= first]
     scored = [abs(f["vehicles_per_hour"] - good[f["hour"]]) for f in issued if f["hour"] in good]
-    return {"updated": now.isoformat(timespec="seconds"), "camera": "PER-3-016", "km_from_kmitl": 6, "hours": hours, "forecasts": issued[-48:],
+    return {"updated": now.isoformat(timespec="seconds"), "camera": camera, "km_from_kmitl": km, "last_video": seen, "hours": hours, "forecasts": issued[-48:],
             "scored": len(scored), "mean_abs_error": round(sum(scored) / len(scored)) if scored else None}
 
 
-def step(now):
-    path = OUT / "forecasts.jsonl"
+def one(now, camera, km, folder):
+    """The summary of one camera, from its own folder only."""
+    path = folder / "forecasts.jsonl"
     issued = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
-    measured = hourly()
+    measured = hourly(folder)
     if new := update(measured, issued, now):
         issued.append(new)
         with open(path, "a", encoding="utf-8") as out:
             out.write(json.dumps(new) + "\n")
-    data = summary(measured, issued, now)
+    return summary(measured, issued, now, camera, km, last_video(folder))
+
+
+def step(now):
+    first, backup = CAMERAS
+    data = one(now, *first)
+    if backup[2].exists():
+        data["backup"] = one(now, *backup)
     (OUT / "live.json").write_text(json.dumps(data) + "\n", encoding="utf-8", newline="\n")
     return data
 
@@ -87,7 +99,7 @@ def main():
     while True:
         try:
             data = step(dt.datetime.now(ZONE))
-            print(data["updated"], data["hours"][-1:], data["forecasts"][-1:], flush=True)
+            print(data["updated"], *[(d["camera"], d["last_video"], d["hours"][-1:], d["forecasts"][-1:]) for d in (data, data.get("backup")) if d], flush=True)
             if args.publish and (sent is None or time.monotonic() - sent >= PUBLISH_S):
                 publish(OUT / "live.json")
                 sent = time.monotonic()
