@@ -146,6 +146,7 @@ After publishing again, run the browser tests with `SITE_URL` and open the page 
 
 - Only the Live camera page is live. The highway and KMITL-area studies replay the past.
 - Live camera: one direction of one highway about 6 km from KMITL. Clear video arrives for only about 2 to 5% of the time, so each hour is an estimate. Its accuracy is not measured, night is untested, and the forecast is the hour before, not a trained model.
+- Backup camera PER-16-012 (Highway 3, Samut Prakan, about 27 km from KMITL): collected with `camera_flow --backup` into its own folder since 31 December 2026, because the server of PER-3-016 kept going down. It is another road, so its numbers are not on the website and never join those of PER-3-016. At night it found about 70% of 14 vehicles counted by eye, on the same short sample its limit was chosen on. Daylight is not checked.
 - KMITL area: the network beats the weekday-hour average by 8.0%, but a one-line rule that follows the last 7 days scores the same 2.91 km/h. The page says so. The period was explored before scoring, so a clean test needs 2026 data.
 - KMITL area: speeds cover moving tracked vehicles only and read about 4.4 km/h high. The 90% range held 81.2% in hours with 5 to 9 vehicles. The page warns at hours of the day when that is common, before the hour is revealed.
 - City counts: single days, 07:00 to 19:00, no motorcycles. They are shown beside the speeds and are no input of any forecast.

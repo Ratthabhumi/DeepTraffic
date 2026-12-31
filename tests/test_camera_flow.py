@@ -34,3 +34,22 @@ def test_only_seen_seconds_count():
 
 def test_the_road_leaves_out_the_pavement_and_the_other_direction():
     assert flow.inside(900, 400) and not flow.inside(1230, 400) and not flow.inside(700, 230)
+
+
+def test_the_backup_camera_keeps_its_own_folder_and_only_sets_known_names():
+    assert flow.BACKUP["OUT"] != flow.OUT and flow.BACKUP["CAMERA"] != flow.CAMERA
+    assert all(hasattr(flow, name) for name in flow.BACKUP)
+    road = flow.BACKUP["ROAD"]
+    assert flow.inside(300, 260, road) and not flow.inside(600, 200, road) and not flow.inside(60, 300, road)
+
+
+def test_a_piece_sent_again_under_a_new_name_is_counted_once(monkeypatch, tmp_path):
+    clock = iter([0, 0, 0, 99999])
+    monkeypatch.setattr(flow.time, "time", lambda: next(clock))
+    monkeypatch.setattr(flow.time, "sleep", lambda s: None)
+    monkeypatch.setattr(flow, "detector", lambda: None)
+    monkeypatch.setattr(flow, "OUT", tmp_path)
+    monkeypatch.setattr(flow, "read", lambda path, find: [(1.5, {"car": 8})])
+    monkeypatch.setattr(flow, "get", lambda url: b"chunks.m3u8" if url.endswith("playlist.m3u8") else b"a_1.ts\nb_1.ts" if url.endswith("chunks.m3u8") else b"video")
+    flow.collect(1)
+    assert sum(len(p.read_text().splitlines()) for p in tmp_path.glob("*.jsonl")) == 1
