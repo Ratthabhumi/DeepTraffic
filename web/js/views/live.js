@@ -25,7 +25,8 @@ const CAMERAS = {
     about: () => L("Backup camera PER-16-012, Sukhumvit Road km 59 in Samut Prakan, about 27 km from KMITL. It is not the road near KMITL.", "กล้องสำรอง PER-16-012 ถนนสุขุมวิท กม. 59 สมุทรปราการ ห่างสถาบันราว 27 กม. ไม่ใช่ถนนใกล้สถาบัน"),
     limits: () => [
       L("Only the first 1.5 seconds of each 10-second piece are read, at most about 15% of an hour. The hourly number is scaled up from those seconds.", "อ่านเฉพาะ 1.5 วินาทีแรกของวิดีโอทุก 10 วินาที หรือไม่เกินราว 15% ของชั่วโมง จำนวนต่อชั่วโมงจึงขยายจากช่วงที่เห็น"),
-      L("It counts too few at night: about 70% of 14 vehicles counted by eye, in the same short sample used to set it up. Most motorcycles are missed. Daylight has not been checked.", "กลางคืนนับขาด เจอราว 70% ของรถ 14 คันที่นับด้วยตา จากตัวอย่างสั้น ๆ ชุดเดียวกับที่ใช้ปรับค่า มอเตอร์ไซค์ส่วนใหญ่ไม่ถูกนับ และยังไม่ได้ตรวจกลางวัน"),
+      L("By day it finds most cars and trucks but few motorcycles: about 95% of 68 and about 27% of 18, counted by eye in five minutes of one morning. Together it reads about 19% low.", "กลางวันเจอรถยนต์และรถบรรทุกเกือบครบ แต่เจอมอเตอร์ไซค์น้อย คือราว 95% จาก 68 คัน และราว 27% จาก 18 คัน เทียบกับการนับด้วยตา 5 นาทีในเช้าวันเดียว รวมแล้วนับขาดราว 19%"),
+      L("At night it finds about 70% of 14 vehicles counted by eye, in the same short sample used to set it up. Night numbers are too low.", "กลางคืนเจอราว 70% ของรถ 14 คันที่นับด้วยตา จากตัวอย่างสั้น ๆ ชุดเดียวกับที่ใช้ปรับค่า ตัวเลขกลางคืนจึงต่ำกว่าจริง"),
     ],
   },
 };
