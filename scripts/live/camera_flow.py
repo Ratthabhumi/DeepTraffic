@@ -2,6 +2,7 @@
 
     python -m scripts.live.camera_flow --hours 2             # collect, then print what was seen
     python -m scripts.live.camera_flow --hours 2 --backup    # the backup camera, kept in its own folder
+    python -m scripts.live.camera_flow --hours 2 --min-buri  # the Min Buri camera, kept in its own folder
 
 The public stream arrives in short sharp pieces, often 0.2 s, that cover only a few percent of the
 time. So this is a sample: vehicles are followed inside each piece, every crossing of eight lines
@@ -31,6 +32,7 @@ LINES = (260, 290, 320, 360, 400, 440, 480, 520)  # image heights. Traffic drive
 ROAD = ((0, 620), (0, 720), (1185, 720), (1185, 215), (960, 215))  # this direction only, without the pavement
 CROP, STEP_S, GAP_S, CONFIDENCE = (240, 100, 1280, 720), 0.15, 0.3, 0.4
 WINDOW_S = None  # read only this much from the start of each piece, None for all of it
+EVERY_S = None  # read only the newest piece, then wait this long, None to read every piece
 OUT = data_dir() / "processed" / "live_flow"
 
 # Highway 3 (Sukhumvit) km 59+560, Samut Prakan, about 27 km from KMITL, added when the server of the
@@ -45,6 +47,20 @@ BACKUP = {
     "CONFIDENCE": 0.25,  # 0.4 missed about half of the vehicles seen by eye at night, 0.25 about 30% (14 vehicles)
     "WINDOW_S": 1.5,  # pieces last 10 s and arrive whole, more than a processor can read in time
     "OUT": data_dir() / "processed" / "live_flow_per16012",
+}
+
+# Highway 304 km 41+180, Min Buri, the side marked IN, about 9 km from KMITL. A third road on a third server.
+MIN_BURI = {
+    "CAMERA": "PER-9-027-IN",
+    "BASE": "https://camerai1.iticfoundation.org/pass2/streaming2.highwaytraffic.go.th/PER-9/PER_9_027_IN.stream/",
+    "LINES": (150, 170, 190, 210, 235, 260, 285, 310),
+    "ROAD": ((108, 112), (150, 112), (300, 180), (500, 268), (768, 385), (768, 432), (205, 432), (150, 260)),
+    "CROP": (60, 90, 700, 432),
+    "STEP_S": 0.1,
+    "CONFIDENCE": 0.25,
+    "WINDOW_S": 1.5,
+    "EVERY_S": 20,  # three cameras share one processor, and reading every piece halved what the other two saw
+    "OUT": data_dir() / "processed" / "live_flow_per9027",
 }
 
 
@@ -172,7 +188,7 @@ def collect(hours, keep=None):
             chunks = None
             time.sleep(2)
             continue
-        for name in names:
+        for name in names[-1:] if EVERY_S else names:
             if name in seen:
                 continue
             now = dt.datetime.now(ZONE)
@@ -194,7 +210,7 @@ def collect(hours, keep=None):
             with open(OUT / f"{now:%Y-%m-%d}.jsonl", "a", encoding="utf-8") as out:
                 for seconds, crossed in found:
                     out.write(json.dumps({"time": now.isoformat(timespec="seconds"), "camera": CAMERA, "seconds": round(seconds, 3), "crossings": crossed}) + "\n")
-        time.sleep(0.7)
+        time.sleep(EVERY_S or 0.7)
 
 
 def hourly(folder=None):
@@ -219,9 +235,11 @@ def main():
     parser.add_argument("--hours", type=float, default=0)
     parser.add_argument("--keep", type=pathlib.Path, help="also keep the video pieces here, to check the counts by eye")
     parser.add_argument("--backup", action="store_true", help="read the backup camera PER-16-012 instead")
+    parser.add_argument("--min-buri", action="store_true", help="read the Min Buri camera PER-9-027 instead")
     args = parser.parse_args()
-    if args.backup:
-        globals().update(BACKUP)
+    if args.backup and args.min_buri:
+        parser.error("choose one camera")
+    globals().update(BACKUP if args.backup else MIN_BURI if args.min_buri else {})
     collect(args.hours, args.keep)
     for hour, (r, e, s) in hourly().items():
         print(hour, "not enough seen" if r is None else f"{r:,.0f} vehicles/h, standard error {e:,.0f}", f"({s:.0f} s seen)")

@@ -122,11 +122,12 @@ Merging to `main` does not publish by itself: start a production deployment of `
 
 ### Live camera numbers
 
-The numbers do not need a deployment. Three programs run on one computer:
+The numbers do not need a deployment. Four programs run on one computer:
 
 ```powershell
 python -m scripts.live.camera_flow --hours 14
 python -m scripts.live.camera_flow --hours 14 --backup
+python -m scripts.live.camera_flow --hours 14 --min-buri
 python -m scripts.live.next_hour --watch --publish
 ```
 
@@ -148,6 +149,7 @@ After publishing again, run the browser tests with `SITE_URL` and open the page 
 - Only the Live camera page is live. The highway and KMITL-area studies replay the past.
 - Live camera: one direction of one highway about 6 km from KMITL. Clear video arrives for only about 2 to 5% of the time, so each hour is an estimate. Its accuracy is not measured, night is untested, and the forecast is the hour before, not a trained model.
 - Backup camera PER-16-012 (Highway 3, Samut Prakan, about 27 km from KMITL): collected with `camera_flow --backup` into its own folder since 31 December 2026, because the server of PER-3-016 kept going down. It is another road, so the Live camera page shows it as a separate choice, with its own hours, forecasts and score, and its numbers never join those of PER-3-016. The page opens on the first camera that is counting now. At night it found about 70% of 14 vehicles counted by eye, on the same short sample its limit was chosen on. By day, on 1 January 2027 from 09:00 to 09:05 (33 pieces, 325 s, every frame, settings fixed beforehand), it counted 64.8 of 68 cars and trucks (95%) and 4.8 of 18 motorcycles (27%), together 69.5 of 86 (81%). One person counted by eye on one short morning sample, so other hours and weather are not covered. Reading only 1.5 s of each piece gave the same rate on average (763 against 770 an hour), but a single five-minute stretch swings widely.
+- Min Buri camera PER-9-027 (Highway 304 km 41+180, the side marked IN, about 9 km from KMITL): collected with `camera_flow --min-buri` into its own folder since 2 January 2027 and shown as a third choice, never joined to the others. Only the newest piece is read, about every 20 seconds or more, because the cameras share one processor. On 2 January 2027 from 09:11 to 09:19 (24 pieces, 35 s read, settings fixed beforehand) it counted 153 line crossings against about 161.5 by eye (95%). Cars, buses and trucks gave 131 against 125.5 and motorcycles 22 against 36 (61%). One reviewer compared the first and last picture of each piece, so borderline crossings are approximate. It is a very small sample: night and rain are not covered, and its stream was down for at least 12 hours before this.
 - KMITL area: the network beats the weekday-hour average by 8.0%, but a one-line rule that follows the last 7 days scores the same 2.91 km/h. The page says so. The period was explored before scoring, so a clean test needs 2026 data.
 - KMITL area: speeds cover moving tracked vehicles only and read about 4.4 km/h high. The 90% range held 81.2% in hours with 5 to 9 vehicles. The page warns at hours of the day when that is common, before the hour is revealed.
 - City counts: single days, 07:00 to 19:00, no motorcycles. They are shown beside the speeds and are no input of any forecast.

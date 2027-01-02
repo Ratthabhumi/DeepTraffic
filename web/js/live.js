@@ -2,7 +2,7 @@
 
 /** @typedef {{hour: string, vehicles_per_hour: number | null, standard_error: number | null, seen_s: number, finished: boolean, enough: boolean}} Hour */
 /** @typedef {{hour: string, issued: string, vehicles_per_hour: number, method: string}} Issued */
-/** @typedef {{updated: string, camera: string, km_from_kmitl: number, hours: Hour[], forecasts: Issued[], scored: number, mean_abs_error: number | null, last_video?: string | null, backup?: Feed}} Feed */
+/** @typedef {{updated: string, camera: string, km_from_kmitl: number, hours: Hour[], forecasts: Issued[], scored: number, mean_abs_error: number | null, last_video?: string | null, min_buri?: Feed, backup?: Feed}} Feed */
 
 /** Written by scripts/live/next_hour.py on the counting computer. */
 export const FEED = "https://raw.githubusercontent.com/Ratthabhumi/DeepTraffic/live-data/live.json";
@@ -11,8 +11,8 @@ export const FRESH_MINUTES = 20;
 /** The hour name in Bangkok, such as 2026-12-25T16. @param {number} ms */
 const hourName = (ms) => new Date(ms + 7 * 3600e3).toISOString().slice(0, 13);
 
-/** The cameras in the file, each with its own road, hours and forecasts. @param {Feed} feed @returns {Feed[]} */
-export const cameras = (feed) => (feed.backup ? [feed, feed.backup] : [feed]);
+/** The cameras in the file, nearest to KMITL first, each with its own road, hours and forecasts. @param {Feed} feed @returns {Feed[]} */
+export const cameras = (feed) => [feed, feed.min_buri, feed.backup].filter((c) => c !== undefined);
 
 /** The camera to open first: the first one that is counting now. @param {Feed} feed @param {number} now */
 export const openWith = (feed, now) => (cameras(feed).find((c) => state(c, now).live) ?? feed).camera;

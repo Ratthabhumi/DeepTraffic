@@ -45,7 +45,7 @@ Get them with `python scripts/acquisition/bma_volume.py`.
 
 ## Cameras
 
-The [iTIC camera list](https://camera.longdo.com/feed/?command=json) has 292 entries. The nearest to KMITL are the two directions of PER-3-016 (13.697, 100.732), about 6 km away, owned by the Department of Highways. The next is about 15 km away.
+The [iTIC camera list](https://camera.longdo.com/feed/?command=json) has 292 entries. The nearest to KMITL are the two directions of PER-3-016 (13.697, 100.732), about 6 km away, owned by the Department of Highways. The list leaves some out: the [department's own page](https://highwaytraffic.go.th/DOHWeb/Home.aspx) also shows PER-9-028 (Highway 3119, about 5 km) and PER-9-027 (Highway 304, Min Buri, about 9 km). On 2 January 2027 PER-9-027 gave pictures and PER-9-028 did not answer.
 
 - The playlist opens without an account. No picture or video was viewed or saved, because no terms for recording or analysis were found.
 - It is outside the roads in our speed data, so it could test the counter on Thai traffic but not feed the KMITL forecast.
