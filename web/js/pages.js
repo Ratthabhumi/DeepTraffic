@@ -57,8 +57,8 @@ const COUNTS = T("One-day counts by Bangkok's traffic department near KMITL, 07:
   "จำนวนรถที่ กทม. นับจุดละวันเดียวใกล้ KMITL เวลา 07:00 ถึง 19:00 ปี 2023 ถึง 2026 ไม่มีมอเตอร์ไซค์ ไม่ใช่ข้อมูลสด และไม่ได้ป้อนเข้าโมเดลพยากรณ์");
 const SCENE = T("Classifies single still pictures. Learned from Singapore expressway cameras. Not live, and separate from the traffic forecasts.",
   "จำแนกภาพนิ่งทีละภาพ เรียนรู้จากกล้องทางด่วนสิงคโปร์ ไม่ใช่ข้อมูลสด และแยกจากส่วนพยากรณ์จราจร");
-const LIVE = T("Estimated from Department of Highways cameras on two different roads, about 6 and 27 km from KMITL, shown one at a time. A trial: do not rely on the numbers.",
-  "ค่าประมาณจากกล้องกรมทางหลวงบนถนนสองเส้น ห่าง KMITL ราว 6 และ 27 กม. แสดงทีละกล้อง เป็นการทดลอง อย่าเพิ่งใช้อ้างอิง");
+const LIVE = T("Estimated from Department of Highways cameras on three different roads, about 6, 9 and 27 km from KMITL, shown one at a time. A trial: do not rely on the numbers.",
+  "ค่าประมาณจากกล้องกรมทางหลวงบนถนนสามเส้น ห่าง KMITL ราว 6, 9 และ 27 กม. แสดงทีละกล้อง เป็นการทดลอง อย่าเพิ่งใช้อ้างอิง");
 const ALL = T("Only the Live camera page is live. The pictures, the US highway counts and the KMITL-area data are from the past, from different places, and are never combined.",
   "มีเฉพาะหน้ากล้องสดที่เป็นข้อมูลสด ภาพ จำนวนรถบนทางหลวงสหรัฐฯ และข้อมูลรอบ KMITL เป็นข้อมูลในอดีตจากต่างสถานที่ และไม่นำมารวมกัน");
 const TYPED = T("A what-if calculator. It uses only the numbers you type, not a measurement or a forecast.",
