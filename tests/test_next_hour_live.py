@@ -49,19 +49,21 @@ def test_publishing_keeps_one_commit_with_one_file(tmp_path):
     assert git("show", f"{next_hour.BRANCH}:live.json") == '{"updated": 1}\n'
 
 
-def test_the_backup_camera_keeps_its_own_hours_and_forecasts(tmp_path, monkeypatch):
+def test_each_other_camera_keeps_its_own_hours_and_forecasts(tmp_path, monkeypatch):
     folders = []
-    for name, cars in (("first", 8), ("second", 16)):
+    for name, cars in (("first", 8), ("second", 16), ("third", 24)):
         folder = tmp_path / name
         folder.mkdir()
         rows = [{"time": f"2026-12-25T16:{m:02d}:00+07:00", "seconds": 60, "crossings": {"car": cars}} for m in range(3)]
         (folder / "2026-12-25.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
         folders.append(folder)
-    monkeypatch.setattr(next_hour, "CAMERAS", (("A", 6, folders[0]), ("B", 27, folders[1])))
+    monkeypatch.setattr(next_hour, "FIRST", ("A", 6, folders[0]))
+    monkeypatch.setattr(next_hour, "OTHERS", {"backup": ("B", 27, folders[1]), "min_buri": ("C", 9, folders[2]), "absent": ("D", 1, tmp_path / "none")})
     monkeypatch.setattr(next_hour, "OUT", folders[0])
     data = next_hour.step(NOW)
     assert (data["camera"], data["hours"][0]["vehicles_per_hour"], data["forecasts"][0]["vehicles_per_hour"]) == ("A", 60, 60)
     second = data["backup"]
     assert (second["camera"], second["km_from_kmitl"], second["hours"][0]["vehicles_per_hour"], second["forecasts"][0]["vehicles_per_hour"]) == ("B", 27, 120, 120)
+    assert (data["min_buri"]["camera"], data["min_buri"]["hours"][0]["vehicles_per_hour"]) == ("C", 180) and "absent" not in data
     assert second["last_video"] == "2026-12-25T16:02:00+07:00"
     assert len((folders[0] / "forecasts.jsonl").read_text().splitlines()) == len((folders[1] / "forecasts.jsonl").read_text().splitlines()) == 1

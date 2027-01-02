@@ -20,6 +20,15 @@ const CAMERAS = {
       L("Its server is often down for hours. Those hours stay empty.", "เซิร์ฟเวอร์ของกล้องนี้ล่มบ่อยครั้งละหลายชั่วโมง ชั่วโมงเหล่านั้นจะเว้นว่างไว้"),
     ],
   },
+  "PER-9-027": {
+    tab: () => L("9 km, Min Buri", "9 กม. มีนบุรี"),
+    about: () => L("Camera PER-9-027, the inbound side of Highway 304 at km 41 in Min Buri, about 9 km from KMITL.", "กล้อง PER-9-027 ทางหลวง 304 กม. 41 มีนบุรี ฝั่งขาเข้า ห่างสถาบันราว 9 กม."),
+    limits: () => [
+      L("Only 1.5 seconds are read about every 20 seconds or more, at most about 7% of an hour. The hourly number is scaled up from those seconds.", "อ่านภาพครั้งละ 1.5 วินาที ทุก 20 วินาทีหรือนานกว่านั้น หรือไม่เกินราว 7% ของชั่วโมง จำนวนต่อชั่วโมงจึงขยายจากช่วงที่เห็น"),
+      L("On one morning its total was about 5% below a count by eye, from only 35 seconds of video. It found cars and trucks well but only about 6 in 10 motorcycles.", "เช้าวันหนึ่งนับรวมได้ต่ำกว่าการนับด้วยตาราว 5% จากวิดีโอเพียง 35 วินาที เจอรถยนต์และรถบรรทุกได้ดี แต่เจอมอเตอร์ไซค์ราว 6 ใน 10"),
+      L("It has not been checked at night or in rain.", "ยังไม่ได้ตรวจตอนกลางคืนหรือตอนฝนตก"),
+    ],
+  },
   "PER-16-012": {
     tab: () => L("Backup, Samut Prakan", "กล้องสำรอง สมุทรปราการ"),
     about: () => L("Backup camera PER-16-012, Sukhumvit Road km 59 in Samut Prakan, about 27 km from KMITL. It is not the road near KMITL.", "กล้องสำรอง PER-16-012 ถนนสุขุมวิท กม. 59 สมุทรปราการ ห่างสถาบันราว 27 กม. ไม่ใช่ถนนใกล้สถาบัน"),

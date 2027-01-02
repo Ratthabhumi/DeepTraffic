@@ -30,4 +30,7 @@ test("the page opens on the camera that is counting and keeps the two apart", ()
   assert.equal(openWith({ ...feed, last_video: "2026-12-25T12:00:00+07:00", backup }, now), "PER-16-012");
   assert.equal(openWith({ ...feed, last_video: null, updated: "2026-12-25T12:00:00+07:00" }, now), "PER-3-016");
   assert.deepEqual(cameras({ ...feed, backup }).map((c) => c.camera), ["PER-3-016", "PER-16-012"]);
+  const min_buri = { ...backup, camera: "PER-9-027" }, all = { ...feed, last_video: "2026-12-25T12:00:00+07:00", backup, min_buri };
+  assert.deepEqual(cameras(all).map((c) => c.camera), ["PER-3-016", "PER-9-027", "PER-16-012"]);
+  assert.equal(openWith(all, now), "PER-9-027"); // the nearest one that is counting
 });

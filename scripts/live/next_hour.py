@@ -8,8 +8,8 @@ ended. After that it is the average of the same hour on earlier days. Both are d
 A trained model has to beat them first. Forecasts are written down before the hour is known and are
 never changed afterwards. An hour with less than a minute of video is missing, not zero.
 
-The backup camera is another road. It has its own hours, forecasts and score under "backup" in
-live.json, and nothing of it reaches the numbers of the first camera.
+The Min Buri and backup cameras are other roads. Each has its own hours, forecasts and score under
+"min_buri" and "backup" in live.json, and nothing of them reaches the numbers of the first camera.
 """
 
 import argparse
@@ -19,11 +19,12 @@ import os
 import subprocess
 import time
 
-from scripts.live.camera_flow import BACKUP, CAMERA, OUT, ZONE, hourly, last_video
+from scripts.live.camera_flow import BACKUP, CAMERA, MIN_BURI, OUT, ZONE, hourly, last_video
 
 ENOUGH_S, DAYS, LATE = 60, 7, dt.timedelta(minutes=10)
 KEY = "%Y-%m-%dT%H"
-CAMERAS = ((CAMERA.removesuffix("-OUT"), 6, OUT), (BACKUP["CAMERA"], 27, BACKUP["OUT"]))  # name, km from KMITL, folder
+FIRST = (CAMERA.removesuffix("-OUT"), 6, OUT)  # name, km from KMITL, folder
+OTHERS = {"min_buri": (MIN_BURI["CAMERA"].removesuffix("-IN"), 9, MIN_BURI["OUT"]), "backup": (BACKUP["CAMERA"], 27, BACKUP["OUT"])}
 BRANCH, PUBLISH_S = "refs/heads/live-data", 290
 
 
@@ -74,10 +75,10 @@ def one(now, camera, km, folder):
 
 
 def step(now):
-    first, backup = CAMERAS
-    data = one(now, *first)
-    if backup[2].exists():
-        data["backup"] = one(now, *backup)
+    data = one(now, *FIRST)
+    for key, camera in OTHERS.items():
+        if last_video(camera[2]):  # a camera that never gave a picture is left out
+            data[key] = one(now, *camera)
     (OUT / "live.json").write_text(json.dumps(data) + "\n", encoding="utf-8", newline="\n")
     return data
 
@@ -99,7 +100,7 @@ def main():
     while True:
         try:
             data = step(dt.datetime.now(ZONE))
-            print(data["updated"], *[(d["camera"], d["last_video"], d["hours"][-1:], d["forecasts"][-1:]) for d in (data, data.get("backup")) if d], flush=True)
+            print(data["updated"], *[(d["camera"], d["last_video"], d["hours"][-1:], d["forecasts"][-1:]) for d in (data, *(data.get(key) for key in OTHERS)) if d], flush=True)
             if args.publish and (sent is None or time.monotonic() - sent >= PUBLISH_S):
                 publish(OUT / "live.json")
                 sent = time.monotonic()

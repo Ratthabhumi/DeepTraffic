@@ -306,6 +306,19 @@ test("the live page opens on the backup camera when the first one is down, and k
   await expect(page.getByText("missed by 400 vehicles an hour")).toBeVisible();
 });
 
+test("the live page offers the Min Buri camera with its own numbers and fits a narrow phone", async ({ page }) => {
+  const now = feedNow(), other = (/** @type {string} */ camera, /** @type {number} */ km, /** @type {number} */ n) => ({ ...now, camera, km_from_kmitl: km, last_video: now.updated, hours: now.hours.map((x) => ({ ...x, vehicles_per_hour: n })), forecasts: [] });
+  const feed = { ...now, last_video: new Date(Date.now() - 90 * 60e3).toISOString(), min_buri: other("PER-9-027", 9, 1900), backup: other("PER-16-012", 27, 70) };
+  await page.route("**/live-data/live.json", (route) => route.fulfill({ json: feed }));
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("./#/live");
+  await expect(page.getByRole("radio", { name: "9 km, Min Buri" })).toBeChecked();
+  await expect(verdict(page).locator(".number")).toHaveText("1,900");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole("radio", { name: "Backup, Samut Prakan" }).click();
+  await expect(verdict(page).locator(".number")).toHaveText("70");
+});
+
 test("unsuitable files are refused with a reason", async ({ page }) => {
   await page.goto("./#/scene");
   const picker = page.locator("#picture"), alert = page.locator("main [role=alert]");

@@ -43,6 +43,26 @@ def test_the_backup_camera_keeps_its_own_folder_and_only_sets_known_names():
     assert flow.inside(300, 260, road) and not flow.inside(600, 200, road) and not flow.inside(60, 300, road)
 
 
+def test_the_min_buri_camera_keeps_its_own_folder_and_side_of_the_road():
+    assert len({str(o) for o in (flow.OUT, flow.BACKUP["OUT"], flow.MIN_BURI["OUT"])}) == 3
+    assert all(hasattr(flow, name) for name in flow.MIN_BURI)
+    road = flow.MIN_BURI["ROAD"]
+    assert flow.inside(300, 300, road) and not flow.inside(540, 190, road) and not flow.inside(80, 350, road)
+
+
+def test_a_slower_camera_reads_only_the_newest_piece(monkeypatch, tmp_path):
+    clock, waits, asked = iter([0, 0, 99999]), [], []
+    monkeypatch.setattr(flow.time, "time", lambda: next(clock))
+    monkeypatch.setattr(flow.time, "sleep", waits.append)
+    monkeypatch.setattr(flow, "detector", lambda: None)
+    monkeypatch.setattr(flow, "OUT", tmp_path)
+    monkeypatch.setattr(flow, "EVERY_S", 20)
+    monkeypatch.setattr(flow, "read", lambda path, find: [(1.5, {"car": 8})])
+    monkeypatch.setattr(flow, "get", lambda url: asked.append(url) or (b"chunks.m3u8" if url.endswith("playlist.m3u8") else b"a_1.ts\nb_1.ts" if url.endswith("chunks.m3u8") else b"video"))
+    flow.collect(1)
+    assert [u[-6:] for u in asked if u.endswith(".ts")] == ["b_1.ts"] and waits == [20]
+
+
 def test_a_piece_sent_again_under_a_new_name_is_counted_once(monkeypatch, tmp_path):
     clock = iter([0, 0, 0, 99999])
     monkeypatch.setattr(flow.time, "time", lambda: next(clock))
